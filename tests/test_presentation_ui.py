@@ -12,6 +12,7 @@ class PresentationTests(unittest.TestCase):
     def test_player_hud_stays_below_the_playable_ground(self):
         r=SimpleNamespace(text=Mock(),hp_trail=1.,hints_enabled=False,clock=0)
         r.hero={'idle':SimpleNamespace(h=1024,clip_draw=Mock())}
+        r.hero_data={'animations':{'idle':{'frames':[{'rect':[0,400,200,200],'anchor':[90,190]}]}}}
         skin=GameUI.__new__(GameUI);skin.r=r
         for name in ('frame','icon','bar','key','seal'):setattr(skin,name,Mock())
         g=Game(104);g.start();g.notices=[];g.transition_banner=0

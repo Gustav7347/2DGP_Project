@@ -208,9 +208,22 @@ class Renderer:
         image=self.hero[name]
         scale=height/anim['referenceBodyHeight']
         left,top,w,h=f['rect']; ax,ay=f['anchor']
+        if name=='run' and frame is None and len(anim['frames'])==4:
+            # This atlas alternates contact and flight drawings. Keep the
+            # original planted height and give only the airborne pose an arc.
+            _,phase=sample_frame(anim,seconds)
+            if i in (1,3):y+=math.sin(math.pi*phase)*5*height/148
         image.opacify(alpha)
         image.clip_composite_draw(left,image.h-top-h,w,h,0,'h' if facing<0 else '',
             x+facing*(w/2-ax)*scale,y+(ay-h/2)*scale,w*scale,h*scale)
+        if name=='parry' and i in (3,6) and weapon:
+            # The short exposed edge stays attached to the original grip
+            # during the draw preparation, where the steel is easily lost.
+            gx,gy=f['grip'];tx,ty=f['tip']
+            p2.draw_line(x+facing*(gx+(tx-gx)*.26-ax)*scale,
+                         y+(ay-gy-(ty-gy)*.26)*scale,
+                         x+facing*(tx-ax)*scale,y+(ay-ty)*scale,
+                         189,201,209,round(165*alpha))
         image.opacify(1.)
 
     def draw_planted_run(self,image,anim,index,seconds,x,y,facing,height,alpha,lx,ly):

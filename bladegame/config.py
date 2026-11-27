@@ -45,7 +45,8 @@ BOSS_PHASE2_WINDUP, BOSS_FOLLOWUP_WINDUP = .85, .46
 CLEAR_WAIT, WAITING_DISTANCE = .75, 72.
 ENEMIES = {
     'sword': {'hp':44., 'damage':12., 'speed':111., 'windup':.65, 'reach':117., 'stop':90., 'thrust_speed':110.},
-    'spear': {'hp':52., 'damage':15., 'speed':88., 'windup':.78, 'reach':205., 'stop':170., 'thrust_speed':110.},
+    # Active spear tip is about 124 world pixels from the body anchor.
+    'spear': {'hp':52., 'damage':15., 'speed':88., 'windup':.78, 'reach':124., 'stop':110., 'thrust_speed':110.},
     'boss': {'hp':420., 'damage':24., 'speed':108., 'windup':.76, 'reach':175., 'stop':140., 'thrust_speed':340.},
 }
 BOSS_THRUST_REACH = 250.

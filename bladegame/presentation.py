@@ -95,7 +95,11 @@ class GameUI:
         # The swordsman's portrait anchors the vitality strip.
         self.frame('panel',22,16,480,78)
         image=r.hero['idle']
-        image.clip_draw(79,image.h-275,185,185,64,56,76,76)
+        # Read the standing pose from the active atlas, including its local anchor.
+        left,top,_,_=r.hero_data['animations']['idle']['frames'][0]['rect']
+        anchor_x=r.hero_data['animations']['idle']['frames'][0]['anchor'][0]
+        crop=116
+        image.clip_draw(left+round(anchor_x)-crop//2,image.h-top-crop,crop,crop,64,56,76,76)
         p2.draw_line(101,18,101,91,*GOLD,210)
         p2.draw_line(105,91,406,91,*GOLD,155)
         style=C.STYLES[p.style][0] if p.style else '검객'

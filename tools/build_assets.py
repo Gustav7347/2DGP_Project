@@ -105,10 +105,11 @@ def build_enemies():
         for i in range(6):
             x0=round((i%3)*image.width/3); x1=round((i%3+1)*image.width/3)
             y0=round((i//3)*image.height/2); y1=round((i//3+1)*image.height/2)
+            if name=='spear' and i==3: x1=x0+566  # The original spear tip crosses the cell boundary.
             cell=image.crop((x0,y0,x1,y1))
             box=bounds(cell)
             # Root stays around the torso, independent of blade length.
-            anchor=[(box[0]+box[2])*.5 if i==5 else (x1-x0)*.42,box[3]]
+            anchor=[(box[0]+box[2])*.5 if i==5 else round(image.width/3)*.42,box[3]]
             frames.append({'rect':[x0,y0,x1-x0,y1-y0],'anchor':anchor,'bounds':box})
         b=frames[0]['bounds']
         data[name]={'file':name+'.png','size':list(image.size),'referenceBodyHeight':b[3]-b[1],'frames':frames}
