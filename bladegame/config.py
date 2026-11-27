@@ -1,10 +1,10 @@
 """Initial playable balance. Times are seconds, distances are world pixels."""
 WIDTH, HEIGHT = 1280, 720
-SOUND_FILES = {**{f'swing{i}':f'blade-swing-v16-{i}.wav' for i in range(1,4)},
-               **{f'parry{i}':f'parry-v9-{i}.wav' for i in range(1,4)},
-               **{f'impact{i}':f'presentation-v2-impact-{i}.wav' for i in range(1,4)},
-               'echo':'presentation-v2-impact-1.wav','counter':'presentation-v2-impact-3.wav',
-               'hurt':'impact-2-soft.wav','reward':'presentation-v2-select.wav',
+SOUND_FILES = {**{f'swing{i}':f'external-swing-{i}.wav' for i in range(1,4)},
+               **{f'parry{i}':f'external-parry-{i}.wav' for i in range(1,4)},
+               **{f'impact{i}':f'external-impact-{i}.wav' for i in range(1,4)},
+               'echo':'external-impact-1.wav','counter':'external-impact-3.wav',
+               'hurt':'external-impact-2.wav','reward':'presentation-v2-select.wav',
                'footstep1':'presentation-v2-footstep-1.wav','footstep2':'presentation-v2-footstep-2.wav',
                'jump':'presentation-v2-jump.wav','land':'presentation-v2-land.wav'}
 GROUND = 112.0

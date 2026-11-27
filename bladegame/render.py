@@ -117,21 +117,27 @@ class Renderer:
             if event is self.last_event: break
             fresh.append(event)
         names={'player_hit':'hurt','reward_selected':'reward','jumped':'jump','landed':'land'}
+        clashes=('parry','boss_parry','sword_parry')
         parried=any(event['kind']=='parry' for event in fresh)
         countered=any(event['kind']=='counter' for event in fresh)
-        if parried:self.stop_sound(0)
         played=set()
         if step in self.sounds and not any(e['kind'] in ('jumped','landed') for e in fresh):
             self.play_sound(step);played.add(step)
+        clash_pending=any(event['kind'] in clashes for event in fresh)
+        clash_played=False
         for event in reversed(fresh):
             k=names.get(event['kind'])
             if event['kind']=='swing': k=f'swing{event.get("combo",1)}'
             elif event['kind']=='enemy_hit':
                 k=event['impact'] if event.get('impact') in ('echo','counter') else f'impact{min(3,max(1,event.get("combo",1)))}'
-            elif event['kind']=='parry':
+            elif event['kind'] in clashes:
+                if clash_played:continue
+                self.stop_sound(0)
+                clash_played=True
                 self.audio_counter+=1
                 k=f'parry{1+self.audio_counter%3}'
             if (countered or (parried and event.get('hit',{}).get('reason')=='counter_cost')) and k=='hurt':continue
+            if clash_pending and k and k.startswith('swing'):continue
             if k in self.sounds and k not in played:
                 self.play_sound(k); played.add(k)
         if game.state=='reward' and self.last_state!='reward' and 'reward' in self.sounds:

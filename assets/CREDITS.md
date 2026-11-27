@@ -62,3 +62,13 @@ UI 아이콘은 **Lorc / [Game-icons.net](https://game-icons.net)**, [CC BY3.0](
 Windows 맑은 고딕은 설치된 시스템 글꼴을 읽으며 게임 폴더에 재배포하지 않는다.
 
 v26 주인공 질주(run-v26.png)와 제동 자세(brake-v26.png)는 기존 주인공 복장을 참조한 내장 imagegen 생성물이다. 질주 후보 8칸에서 7자세를 선택하고 발·손·칼 기준점을 개별 등록했다.
+
+## 외부 원본 전투 효과음
+
+StarNinjas의 [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes)와 Kenney의 [Impact Sounds](https://kenney.nl/assets/impact-sounds)는 CC0다. 아래 원본을 겹치거나 합성하지 않고 각각 모노 44.1kHz 16비트 WAV로 변환했다. 앞 무음, 길이, 음량, 가장자리 페이드만 조정했다.
+
+| 적용 파일 순서 | 제작자 | 원본 파일 |
+| --- | --- | --- |
+| external-swing-1~3 | StarNinjas | sword.4.ogg, sword.6.ogg, sword.3.ogg |
+| external-parry-1~3 | Kenney | impactMetal_light_002.ogg, impactMetal_medium_001.ogg, impactMetal_light_004.ogg |
+| external-impact-1~3 | Kenney | impactSoft_medium_001.ogg, impactSoft_medium_002.ogg, impactSoft_heavy_001.ogg |

@@ -65,5 +65,17 @@ class PolishIterationTests(unittest.TestCase):
         stop.assert_called_once_with(0)
         self.assertNotEqual(r.sound_channel('echo')[0],r.sound_channel('counter')[0])
 
+    def test_enemy_clash_has_priority_over_the_canceled_swing(self):
+        for clash in ('boss_parry','sword_parry'):
+            with self.subTest(clash=clash):
+                r=Renderer.__new__(Renderer)
+                r.muted=False;r.last_event=None;r.last_state='playing';r.audio_counter=0
+                r.sounds={name:object() for name in ('swing1','parry2')}
+                game=SimpleNamespace(state='playing',events=[{'kind':'swing','combo':1},{'kind':clash}])
+                with patch.object(r,'play_sound') as play,patch.object(r,'stop_sound') as stop:
+                    r.sound(game)
+                play.assert_called_once_with('parry2')
+                stop.assert_called_once_with(0)
+
 
 if __name__=='__main__':unittest.main()
