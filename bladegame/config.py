@@ -49,7 +49,7 @@ ENEMIES = {
     'boss': {'hp':420., 'damage':24., 'speed':108., 'windup':.76, 'reach':175., 'stop':140., 'thrust_speed':340.},
 }
 BOSS_THRUST_REACH = 250.
-BOSS_PATTERNS = {1:['slash','thrust'], 2:['combo','chain','thrust','slash']}
+BOSS_PATTERNS = {1:['slash','thrust'], 2:['combo','guard','chain','thrust','slash']}
 STYLES = {
     'blood': ('혈인', '잃은 체력에 비례해 공격 피해 증가'),
     'moon': ('반월', '패링 시 회복 · 일반 적 기절\n보스는 3회 성공 시 기절'),
@@ -66,8 +66,8 @@ AUGMENTS = {
 STAGES = [
     {'name':'절벽 아래', 'subtitle':'잃어버린 도장으로 가는 첫 걸음', 'width':2050,
      'waves':[['sword'],['sword','sword']],
-     'encounters':[{'trigger':0,'positions':[720],'name':'첫 검', 'hint':'베기가 닿기 직전, 적을 바라보고 패링'},
-                   {'trigger':1080,'positions':[1430,1690],'name':'돌길의 두 검', 'hint':'앞선 적을 상대하고 다음 공격을 읽어라'}],
+     'encounters':[{'trigger':0,'positions':[720],'name':'첫 검', 'hint':'검이 내려올 때 우클릭', 'duel':'lesson'},
+                   {'trigger':1080,'positions':[1430,1690],'name':'돌길의 두 검', 'hint':'검을 거두면 연타를 멈추고 되베기를 읽어라', 'duel':'riposte'}],
      'platforms':[(540,205,180),(900,300,185),(1210,205,185),(1570,230,190)]},
     {'name':'산길', 'subtitle':'긴 창의 사거리를 읽어라', 'width':2350,
      'waves':[['spear'],['sword','spear'],['spear','sword']],
@@ -85,3 +85,12 @@ STAGES = [
      'waves':[['boss']],
      'encounters':[{'trigger':0,'positions':[850],'name':'도장주', 'hint':'공격의 끝을 읽어라 · 체력 절반에서 2페이즈'}], 'platforms':[]},
 ]
+
+BOSS_GUARD_TIME = .65
+BOSS_PARRY_LOCK = .40
+
+PRISMS = {
+    'wave': ('월파', '베기마다 전방에 검기 발사\n패링 직후 첫 검기는 커지고 관통'),
+    'rain': ('검우', '패링마다 칼 한 자루 저장 · 최대 3\n다음 베기에 앞쪽으로 낙검'),
+    'shades': ('잔영군', '패링한 자리에 잔영 저장 · 최대 3\n다음 베기에 잔영도 함께 공격'),
+}

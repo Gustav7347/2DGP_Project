@@ -338,6 +338,7 @@ class Renderer:
             if not (enemy.boss and enemy.state=='stunned' and enemy.deflect_left<=.15):
                 return enemy.kind+'-parried',deflect_frame(enemy.deflect_left)
         if enemy.boss and enemy.alive:
+            if enemy.state=='guard': return 'boss-parried',3
             if enemy.state=='stunned': return 'boss-extra',1
             if enemy.state=='transition': return 'boss-extra',2
             if enemy.state=='windup' and enemy.current_attack=='thrust': return 'boss-extra',0
@@ -348,6 +349,7 @@ class Renderer:
         elif enemy.state=='stunned': i=4
         elif enemy.state=='windup': i=2
         elif enemy.state=='active': i=3
+        elif enemy.state=='guard' and enemy.kind=='sword': return 'sword-parried',3
         elif enemy.hurt>0: i=4
         elif enemy.state=='recovery' and enemy.kind=='sword' and enemy.strike_spent and enemy.elapsed<.085: i=3
         elif enemy.state=='approach' and enemy.moving:
@@ -394,6 +396,7 @@ class Renderer:
             box(x-27,enemy.y+155,54,5,(15,19,25))
             box(x-26,enemy.y+156,52*enemy.hp/enemy.max_hp,3,RED)
         self.skin.enemy_cue(enemy,x)
+        if enemy.state=='guard':self.text('받아치기 준비',x,enemy.y+(242 if enemy.boss else 217),18,GOLD,True)
 
     def contact_point(self,context,hint):
         return parry_contact(self.hero_data['animations']['parry'],self.hero_data['weapon'],
@@ -403,21 +406,24 @@ class Renderer:
     def deflected_weapon(self,enemy,frame,data,camera):
         scale=(182 if enemy.boss else 144)/data['referenceBodyHeight'];ax,ay=frame['anchor'];hx,hy=frame['grip']
         gx=enemy.x+enemy.facing*(hx-ax)*scale;gy=enemy.y+(ay-hy)*scale
-        contact=self.contact_point(enemy.deflect_context,enemy.deflect_context['hint'])
-        elapsed=.22-enemy.deflect_left;u=max(0.,min(1.,(elapsed-.035)/.09));u=u*u*(3-2*u)
-        # Boss keeps a compact forward guard; lifting behind its head silhouettes
-        # the blade across the face instead of showing a controlled brace.
-        raised_x=gx+enemy.facing*20 if enemy.boss else enemy.x-enemy.facing*80
-        if enemy.kind=='sword' and enemy.deflect_left<=.105 and enemy.state in ('stunned','recovery'):
-            # The grip follows the shoulder drawing. Let the tip turn outward as balance returns.
-            recovery=max(0.,min(1.,(.62-enemy.timer)/.45))
-            raised_x-=enemy.facing*85*recovery
-        tx=contact[0]*(1-u)+raised_x*u
-        ty=contact[1]*(1-u)+(enemy.y+(225 if enemy.boss else 200))*u
-        settle=0. if enemy.kind=='sword' else max(0.,min(1.,(elapsed-.16)/.06))
-        tx=tx*(1-settle)+(gx+enemy.facing*100)*settle
-        ty=ty*(1-settle)+(gy-45)*settle
-        angle=math.atan2(ty-gy,tx-gx)
+        if enemy.state=='guard':
+            angle=math.atan2(104,enemy.facing*15)
+        else:
+            contact=self.contact_point(enemy.deflect_context,enemy.deflect_context['hint'])
+            elapsed=.22-enemy.deflect_left;u=max(0.,min(1.,(elapsed-.035)/.09));u=u*u*(3-2*u)
+            # Boss keeps a compact forward guard; lifting behind its head silhouettes
+            # the blade across the face instead of showing a controlled brace.
+            raised_x=gx+enemy.facing*20 if enemy.boss else enemy.x-enemy.facing*80
+            if enemy.kind=='sword' and enemy.deflect_left<=.105 and enemy.state in ('stunned','recovery'):
+                # The grip follows the shoulder drawing. Let the tip turn outward as balance returns.
+                recovery=max(0.,min(1.,(.62-enemy.timer)/.45))
+                raised_x-=enemy.facing*85*recovery
+            tx=contact[0]*(1-u)+raised_x*u
+            ty=contact[1]*(1-u)+(enemy.y+(225 if enemy.boss else 200))*u
+            settle=0. if enemy.kind=='sword' else max(0.,min(1.,(elapsed-.16)/.06))
+            tx=tx*(1-settle)+(gx+enemy.facing*100)*settle
+            ty=ty*(1-settle)+(gy-45)*settle
+            angle=math.atan2(ty-gy,tx-gx)
         if enemy.kind=='sword':
             weapon=self.hero_data['weapon'];image=self.enemy_deflected_sword
             rect=[0,0,image.w,image.h];ws=112/weapon['bladeLength']
@@ -513,10 +519,23 @@ class Renderer:
             self.support_piece(3,x+width*.28,top-74,width*.44,62,.48)
 
     def effects(self, game, camera):
+        for wave in game.waves_in_flight:
+            x=wave['x']-camera;y=wave['y']
+            radius=58 if wave['large'] else 34
+            self.draw_fx('sword-slash',.22,x,y,radius/45,wave['facing'],alpha=.86,color=TEAL)
+        for x,y,facing in game.player.prism_marks:
+            if game.player.prism=='shades':
+                self.draw_hero('parry',0,x-camera,y,facing,frame=1,alpha=.28,weapon=False)
         for e in game.effects:
             x=e['x']-camera; y=e['y']; t=1-e['life']/e['max_life']
             a=round((1-t)*235)
-            if e['kind']=='slash':
+            if e['kind']=='prism_rain':
+                self.draw_fx('sword-slash',.07+t*.48,x,y+145*(1-t),.90,1,alpha=.85,color=GOLD)
+                p2.draw_line(x,y+146*(1-t),x,y+78+146*(1-t),*GOLD,a)
+            elif e['kind']=='prism_shade':
+                self.draw_hero('attack',.25,x,y,e['facing'],frame=4,alpha=.64*(1-t))
+                self.draw_fx('sword-slash',.07+t*.48,x+e['facing']*40,y+90,1.65,e['facing'],alpha=.56,color=TEAL)
+            elif e['kind']=='slash':
                 # Baked sword poses use the authored slash FX at contact.
                 face=e.get('facing',1)
                 scale=e.get('reach',165)/61
@@ -719,6 +738,12 @@ class Renderer:
             progress=min(1.,p.action_time/C.HEAL_TIME)
             box(p.x-camera-24,p.y+158,48,4,(25,35,40),220)
             box(p.x-camera-24,p.y+158,48*progress,4,TEAL,230)
+        if p.prism and game.state=='playing':
+            self.text(C.PRISMS[p.prism][0],p.x-camera,p.y+186,18,TEAL,True)
+            if p.prism_marks:
+                count=1 if p.prism=='wave' else len(p.prism_marks)
+                for i in range(count):
+                    box(p.x-camera+(i-(count-1)/2)*12-3,p.y+168,6,9,GOLD)
         self.effects(game,camera)
         if game.state!='reward' and not game.result_visible:
             self.hud(game,camera,mouse)

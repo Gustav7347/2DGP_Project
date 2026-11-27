@@ -180,14 +180,20 @@ class GameUI:
 
     def reward(self,g):
         r=self.r;rect(0,0,1280,720,DARK,239)
-        r.text('전투 스타일' if g.stage_index==0 else '증강 선택',100,630,48,PALE,display=True)
-        r.text('전투 스타일을 하나 고른다' if g.stage_index==0 else '다음 전투에 가져갈 증강을 고른다',103,574,20,MUTED)
-        catalog=C.STYLES if g.stage_index==0 else C.AUGMENTS
+        r.text('프리즘 증강' if g.choices[0] in C.PRISMS else '전투 스타일' if g.stage_index==0 else '증강 선택',100,630,48,PALE,display=True)
+        r.text('첫 전투에 가져갈 힘을 고른다' if g.choices[0] in C.PRISMS else '전투 스타일을 하나 고른다' if g.stage_index==0 else '다음 전투에 가져갈 증강을 고른다',103,574,20,MUTED)
+        prism=g.choices[0] in C.PRISMS
+        catalog=C.PRISMS if prism else C.STYLES if g.stage_index==0 else C.AUGMENTS
         for i,key in enumerate(g.choices):
             x=100+i*370;selected=i==r.ui.reward_focus;self.frame('card',x,180,340,320)
             if selected:
                 rect(x,180,7,320,RED);p2.draw_rectangle(x,180,x+340,500,*PALE,255);rect(x,490,340,10,RED)
             r.text(str(i+1),x+28,462,24,PALE if selected else MUTED,display=True)
+            if prism:
+                r.text(catalog[key][0],x+23,416,36,PALE,display=True)
+                for line,text in enumerate(catalog[key][1].splitlines()):
+                    self.block(text,x+28,351-line*60,284,20,PALE)
+                continue
             # Each lesson pairs a drawn stance with its small school seal.
             pose,frame={'blood':('attack',4),'moon':('attack2',3),'chain':('attack3',4),
                         'counter':('parry',3),'echo':('attack2',4),'bleed':('attack',3),
@@ -208,7 +214,7 @@ class GameUI:
         r.text('현재 선택  '+catalog[current][0],104,130,24,PALE,display=True)
         r.text('← → 선택 · 클릭/ENTER 확정',665,130,20,MUTED)
         r.text('F1 설명',1174-r.text_width('F1 설명',20),130,20,MUTED)
-        r.text('체력 유지 / 회복약 충전',104,51,20,TEAL)
+        r.text('선택하면 첫 전투 시작' if prism else '체력 유지 / 회복약 충전',104,51,20,TEAL)
         r.text('1~3 바로 확정',1174-r.text_width('1~3 바로 확정',20),51,20,MUTED)
 
     def button(self,label,x,y,w,h,selected,value=''):

@@ -13,7 +13,8 @@ class CombatTests(unittest.TestCase):
         self.g.start()
         self.p=self.g.player
         self.p.invulnerable=0
-        self.e=self.g.enemies[0]
+        # Generic combat rules use a stock sword enemy, not the opening lesson.
+        self.e=Enemy(99,'sword',0)
         self.e.x=self.p.x+85
         self.g.enemies=[self.e]
 

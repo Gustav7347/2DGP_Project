@@ -24,7 +24,7 @@ class Interface:
             labels=[('volume','효과음'),('mute','음소거'),('shake','화면 흔들림'),('hints','처음 조작 안내'),('back','돌아가기')]
             return [(a,b,390,440-i*68,500,52) for i,(a,b) in enumerate(labels)]
         if game.state=='title':
-            labels=[('start','도장으로 향한다'),('help','조작과 전투'),('settings','설정'),('quit','게임 종료')]
+            labels=[('start','정규 · 도장으로 향한다'),('help','조작과 전투'),('settings','설정'),('chaos','난장 · 프리즘 증강'),('quit','게임 종료')]
             return [(a,b,100,300-i*62,490,50) for i,(a,b) in enumerate(labels)]
         if game.state=='paused':
             labels=[('resume','계속하기'),('help','조작과 전투'),('settings','설정'),('restart','처음부터'),('title','제목 화면')]
@@ -66,8 +66,9 @@ class Interface:
         if not getattr(renderer,'muted',True) and 'reward' in getattr(renderer,'sounds',{}):
             renderer.play_sound('reward')
         action=buttons[index][0]
-        if action in ('start','restart'):
-            game.start();self.page='main';self.focus=self.reward_focus=0
+        if action in ('start','restart','chaos'):
+            mode='chaos' if action=='chaos' else 'normal' if game.state=='title' else None
+            game.start(mode);self.page='main';self.focus=self.reward_focus=0
         elif action=='resume':game.toggle_pause();self.focus=0
         elif action=='title':game.state='title';self.page='main';self.focus=0
         elif action=='help':self.open_help(game)

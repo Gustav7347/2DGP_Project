@@ -60,6 +60,9 @@ class Player:
     attack_enhanced: bool = False
     combo_index: int = 0
     attack_queue: float = 0.
+    attack_lock: float = 0.
+    prism: str = ""
+    prism_marks: list = field(default_factory=list)
     attack_sounded: bool = False
     lunge_applied: float = 0.
     recoil_left: float = 0.
@@ -109,6 +112,8 @@ class Enemy:
     transitioned: bool = False
     pattern: str = 'slash'
     pattern_count: int = 0
+    duel: str = ""
+    guard_used: bool = False
     combo_index: int = 0
     strike_spent: bool = False
     windup_total: float = .65
@@ -218,7 +223,8 @@ class Game:
     def effect(self, kind, x, y, seconds=.35, **values):
         self.effects.append({'kind':kind,'x':x,'y':y,'life':seconds,'max_life':seconds,**values})
 
-    def start(self):
+    def start(self, mode=None):
+        self.mode=mode or getattr(self,"mode","normal")
         self.player = Player()
         self.time = 0.0
         self.events = []
@@ -228,6 +234,9 @@ class Game:
         self.practiced=set()
         self._enter_stage(0)
         self.event('run_started')
+        if self.mode=='chaos':
+            self.state='reward'
+            self.choices=list(C.PRISMS)
 
     def _enter_stage(self, index):
         self.stage_index = index
@@ -236,6 +245,8 @@ class Game:
         self.choices = []
         self.enemies = []
         self.strikes = []
+        self.waves_in_flight = []
+        self.player.prism_marks.clear()
         self.effects = []
         self.notices = []
         self.attack_owner = None
@@ -264,9 +275,12 @@ class Game:
     def _spawn_wave(self):
         kinds = self.stage['waves'][self.wave_index]
         positions = self.encounter['positions']
-        for kind,x in zip(kinds,positions):
+        duel=self.encounter.get('duel','') if getattr(self,'mode','normal')=='normal' else ''
+        for index,(kind,x) in enumerate(zip(kinds,positions)):
             hp = C.ENEMIES[kind]['hp']
-            enemy=Enemy(self.next_uid,kind,float(x),hp=hp,max_hp=hp)
+            variant=duel if index==0 else ''
+            if variant=='lesson':hp=60.
+            enemy=Enemy(self.next_uid,kind,float(x),hp=hp,max_hp=hp,duel=variant)
             if self.wave_index>0:
                 enemy.state,enemy.timer='arriving',C.ARRIVAL_TIME
                 self.effect('land',enemy.x,enemy.y+2,C.ARRIVAL_TIME,power=1.)
@@ -278,6 +292,12 @@ class Game:
     def choose(self, index):
         if self.state != 'reward' or not 0 <= index < len(self.choices): return False
         choice = self.choices[index]
+        if choice in C.PRISMS:
+            self.player.prism=choice
+            self.choices=[]
+            self.state='playing'
+            self.event('prism_selected',choice=choice)
+            return True
         if self.stage_index == 0:
             self.player.style = choice
         else:
@@ -336,6 +356,7 @@ class Game:
                 self.strikes.remove(strike)
                 self._resolve_strike(strike)
                 if self.hit_stop>0:return
+        self._advance_prism_waves(dt)
         for enemy in self.enemies:
             self._update_enemy(enemy,dt)
             if self.state=='dead' or self.hit_stop>0: break
@@ -361,6 +382,7 @@ class Game:
             p.stacks=max(0,p.stacks-loss)
             p.decay_fraction-=loss
         p.action_time+=dt
+        p.attack_lock=max(0.,p.attack_lock-dt)
         self._advance_recoil(p,dt)
         # An accepted final-recovery click stays latched until recovery completes.
         if p.action!='attack' or p.combo_index!=2:
@@ -403,10 +425,12 @@ class Game:
                     self.event('counter')
                 if 'echo' in p.augments:
                     self._resolve_strike(Strike(rect,damage*C.ECHO_DAMAGE,kind='counter' if p.attack_counter else 'normal',enhanced=p.attack_enhanced,combo_index=p.combo_index,facing=p.facing))
-                    self.strikes.append(Strike(rect,damage*C.ECHO_DAMAGE,C.ECHO_DELAY,'echo',p.attack_enhanced,p.combo_index,p.facing))
+                    if p.attack_lock<=0:self.strikes.append(Strike(rect,damage*C.ECHO_DAMAGE,C.ECHO_DELAY,'echo',p.attack_enhanced,p.combo_index,p.facing))
                 else: self._resolve_strike(Strike(rect,damage,kind='counter' if p.attack_counter else 'normal',enhanced=p.attack_enhanced,combo_index=p.combo_index,facing=p.facing))
+                if p.attack_lock>0:return
                 self.effect('slash',p.x+p.facing*43,p.y+85,.30 if p.combo_index==2 else .25,facing=p.facing,reach=reach,
                             enhanced=p.attack_enhanced or p.attack_counter,combo=p.combo_index)
+                self._prism_attack(damage)
                 self.event('attack',combo=p.combo_index+1)
             if p.attack_fired and p.combo_index<2 and p.attack_queue>0 and p.action_time>=attack['link']:
                 if c.move: p.facing=1 if c.move>0 else -1
@@ -433,7 +457,7 @@ class Game:
             p.jump_buffer=p.attack_queue=0.
             self.event('heal_started')
         if not transition:
-            if c.attack and p.action=='idle':
+            if c.attack and p.action=='idle' and p.attack_lock<=0:
                 self._begin_attack()
         p.moving=bool(c.move) and not transition and p.action!='heal'
         if p.moving:
@@ -502,15 +526,76 @@ class Game:
         fraction=(old/actor.recoil_time)**2-(actor.recoil_left/actor.recoil_time)**2
         actor.x=max(40.,min(self.stage['width']-40,actor.x+actor.recoil_distance*fraction))
 
+    def _prism_attack(self, damage):
+        p=self.player
+        if p.prism=='wave':
+            large=bool(p.prism_marks)
+            self.waves_in_flight.append(dict(x=p.x+p.facing*55,y=p.y+86,
+                facing=p.facing,life=.62,large=large,damage=damage*(.85 if large else .55),hit=set()))
+        elif p.prism=='rain':
+            for i in range(len(p.prism_marks)):
+                x=p.x+p.facing*(90+i*66)
+                self.effect('prism_rain',x,p.y+20,.24)
+                self.strikes.append(Strike(Rect(x-27,p.y,x+27,p.y+155),damage*.65,.15,'prism',facing=p.facing))
+        elif p.prism=='shades':
+            for x,y,facing in p.prism_marks:
+                end=x+facing*155
+                self.effect('prism_shade',x,y,.26,facing=facing)
+                self.strikes.append(Strike(Rect(min(x,end),y,max(x,end),y+151),damage*.6,.04,'prism',facing=facing))
+        p.prism_marks.clear()
+
+    def _advance_prism_waves(self, dt):
+        for wave in self.waves_in_flight[:]:
+            wave['life']-=dt
+            x=wave['x']+wave['facing']*680*dt
+            wave['x']=x
+            y=wave['y']
+            radius=55 if wave['large'] else 30
+            for e in self.living:
+                if e.uid not in wave['hit'] and e.state!='transition' and Rect(x-12,y-radius,x+12,y+radius).overlaps(e.bounds):
+                    wave['hit'].add(e.uid)
+                    self._hit_enemy(e,wave['damage'],facing=wave['facing'],impact_kind='prism')
+                    if not wave['large']:
+                        wave['life']=0
+                        break
+            if wave['life']<=0:self.waves_in_flight.remove(wave)
+
     def _resolve_strike(self, strike):
         if self.state!='playing': return
         for enemy in self.enemies:
             if enemy.alive and enemy.state!='transition' and strike.rect.overlaps(enemy.bounds):
                 direction=strike.facing or self.player.facing
+                if (enemy.state=='guard' and strike.kind in ('normal','counter')
+                        and direction==-enemy.facing):
+                    p=self.player
+                    p.action,p.action_time='idle',0.
+                    p.attack_lock=C.BOSS_PARRY_LOCK
+                    p.attack_queue=0.
+                    if enemy.duel=='riposte':
+                        self._windup(enemy)
+                    else:
+                        enemy.state,enemy.timer,enemy.elapsed='recovery',.24,0.
+                    self.hit_stop=max(self.hit_stop,.055)
+                    self.effect('parry',(enemy.x+p.x)/2,enemy.y+96,.24,facing=enemy.facing)
+                    self.effect('combat_label',p.x,p.y+180,.48,text='받아쳐짐')
+                    self.event('boss_parry' if enemy.boss else 'sword_parry',enemy=enemy.uid)
+                    return
                 edge=enemy.bounds.left if direction>0 else enemy.bounds.right
                 contact_x=max(strike.rect.left,min(strike.rect.right,edge))
-                self._hit_enemy(enemy,strike.damage,combo_index=strike.combo_index,
+                # The opening lesson rewards taking the exposed counter hit.
+                damage=strike.damage
+                if enemy.duel=='lesson' and enemy.state=='stunned' and enemy.hurt<=0 and strike.kind=='normal':
+                    damage*=2
+                self._hit_enemy(enemy,damage,combo_index=strike.combo_index,
                                 facing=direction,impact_kind=strike.kind,contact_x=contact_x)
+                if (enemy.alive and enemy.duel=='riposte' and not enemy.guard_used
+                        and enemy.state in ('approach','windup','recovery')
+                        and self.attack_owner in (None,enemy.uid) and strike.kind=='normal'):
+                    enemy.guard_used=True
+                    enemy.facing=-direction
+                    enemy.state,enemy.timer,enemy.elapsed='guard',.68,0.
+                    self.attack_owner=enemy.uid
+                    self.event('sword_guard',enemy=enemy.uid)
                 if strike.kind in ('normal','echo','counter'):
                     p=self.player
                     p.stacks=min(C.CHAIN_CAP,p.stacks+1)
@@ -618,7 +703,7 @@ class Game:
     def _enemy_strike(self, enemy):
         p=self.player
         if not enemy.attack_bounds.overlaps(p.bounds): return
-        damage=C.ENEMIES[enemy.kind]['damage']
+        damage=7. if enemy.duel=='lesson' else C.ENEMIES[enemy.kind]['damage']
         facing_enemy=(enemy.x-p.x)*p.facing>=-18
         if p.parry_ready and p.action=='parry' and p.action_time<=C.PARRY_WINDOW and facing_enemy:
             first=not p.parry_rewarded
@@ -629,6 +714,9 @@ class Game:
             if first:
                 p.parry_feedback=.22
                 p.parries+=1
+                if p.prism:
+                    p.prism_marks.append((p.x,p.y,p.facing))
+                    p.prism_marks=p.prism_marks[-3:]
             contact=dict(origin=(p.x,p.y),facing=p.facing,pose_time=p.action_time,pose_feedback=p.parry_feedback)
             # Ground contacts belong below the hat; airborne guards still project
             # this hint onto their actual blade rather than inventing a fixed point.
@@ -654,11 +742,11 @@ class Game:
                 self.effects=[e for e in self.effects if not (e['kind']=='enemy_slash' and e.get('enemy')==enemy.uid)]
             if p.style=='moon' and first:
                 p.hp=min(C.MAX_HP,p.hp+C.MOON_HEAL)
-            if p.style=='moon' and new_target:
+            if (p.style=='moon' or enemy.duel=='lesson') and new_target:
                 enemy.parry_count+=1
                 if not enemy.boss or enemy.parry_count>=C.BOSS_PARRIES:
                     enemy.parry_count=0
-                    enemy.state,enemy.timer,enemy.elapsed='stunned',C.BOSS_STUN if enemy.boss else C.NORMAL_STUN,0.
+                    enemy.state,enemy.timer,enemy.elapsed='stunned',C.BOSS_STUN if enemy.boss else .65 if enemy.duel=='lesson' else C.NORMAL_STUN,0.
                     if self.attack_owner==enemy.uid: self.attack_owner=None
                     self.effect('stun',enemy.x,enemy.y+165,enemy.timer)
                     self.event('enemy_stunned',enemy=enemy.uid)
@@ -683,6 +771,7 @@ class Game:
         enemy.facing=1 if self.player.x>enemy.x else -1
         enemy.timer=C.BOSS_FOLLOWUP_WINDUP if enemy.boss and followup else C.ENEMIES[enemy.kind]['windup']
         if enemy.boss and enemy.phase==2: enemy.timer*=C.BOSS_PHASE2_WINDUP
+        if enemy.duel:enemy.timer=.76
         enemy.windup_total=enemy.timer
         self.attack_owner=enemy.uid
         self.event('enemy_windup',enemy=enemy.uid,pattern=enemy.pattern)
@@ -715,6 +804,10 @@ class Game:
             if enemy.timer<=0: enemy.state='approach'
             return
         if enemy.hurt>0 and not enemy.boss and enemy.state in ('approach','recovery'): return
+        if enemy.state=='guard':
+            enemy.timer-=dt
+            if enemy.timer<=0:enemy.state,enemy.timer,enemy.elapsed='recovery',.30,0.
+            return
         if enemy.state=='windup':
             enemy.timer-=dt
             if enemy.timer<=0:
@@ -768,7 +861,11 @@ class Game:
                 enemy.pattern_count+=1
             else: enemy.pattern='thrust' if enemy.kind=='spear' else 'slash'
             enemy.combo_index=0
-            self._windup(enemy)
+            if enemy.pattern=='guard':
+                enemy.state,enemy.timer,enemy.elapsed='guard',C.BOSS_GUARD_TIME,0.
+                self.attack_owner=enemy.uid
+                self.event('boss_guard',enemy=enemy.uid)
+            else:self._windup(enemy)
 
     def _check_progress(self, dt):
         if self.living:
