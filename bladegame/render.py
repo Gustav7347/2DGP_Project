@@ -1530,14 +1530,10 @@ class Renderer:
             lift=0.
             if augment_pose:
                 draw_x=p.x-camera
-            if group=='run':
-                run=self.duel_atlases['run']
-                registered=run['frames'][pose]
+            if group=='run' and 'sole' not in self.duel_atlases['run']['frames'][pose]:
+                # The full-body cels share a pelvis origin. A sole offset would snap that origin between poses.
                 phase=seconds%.28
-                if 'sole' in registered:
-                    foot=(registered['sole']-registered['anchor'][0])*148/run['referenceBodyHeight']
-                    draw_x+=face*max(-14.,min(14.,36.-C.MOVE_SPEED*phase-foot))
-                else:lift=4.*math.sin(math.pi*(phase-.22)/.06)
+                lift=4.*math.sin(math.pi*(phase-.22)/.06)
             floor=game._landing_surface(p.x,p.y,C.GROUND) if pose=='plunge' else None
             self.draw_duel_pose(group,pose,draw_x,p.y+lift,p.facing if augment_pose else face,148,alpha,floor=floor)
         else:
