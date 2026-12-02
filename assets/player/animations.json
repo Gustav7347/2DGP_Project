@@ -130,6 +130,7 @@
             111
           ],
           "swordAngleDeg": 0.7206636225176443,
+          "supportLeg": {"hip": 100, "knee": 139, "sole": 128},
           "durationMs": 145
         },
         {
@@ -174,7 +175,8 @@
             112
           ],
           "swordAngleDeg": 0.0,
-          "durationMs": 145
+          "durationMs": 145,
+          "supportLeg": {"hip": 101, "knee": 133, "sole": 157}
         },
         {
           "rect": [
@@ -1440,10 +1442,36 @@
             109,
             135
           ],
+          "plantX": 135,
           "tip": [
             241,
             115
           ]
+        }
+      ],
+      "integratedWeapon": true
+    },
+    "run-ready": {
+      "file": "run-draw-ready.png",
+      "size": [1900, 828],
+      "referenceBodyHeight": 458,
+      "loop": false,
+      "frames": [
+        {
+          "rect": [250, 304, 556, 495],
+          "anchor": [272, 479],
+          "durationMs": 33,
+          "grip": [288, 229],
+          "tip": [536, 76],
+          "plantX": 325
+        },
+        {
+          "rect": [1200, 225, 405, 574],
+          "anchor": [272, 558],
+          "durationMs": 33,
+          "grip": [284, 183],
+          "tip": [44, 19],
+          "plantX": 325
         }
       ],
       "integratedWeapon": true

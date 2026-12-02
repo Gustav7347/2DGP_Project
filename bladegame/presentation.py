@@ -3,12 +3,13 @@ from pathlib import Path
 import math
 from pico2d import pico2d as p2
 from . import config as C
-from .interface import choice_detail,combat_status,reward_sections
+from .interface import Interface,choice_detail,combat_status,reward_sections
 
 PALE=(235,231,211);GOLD=(211,183,126);MUTED=(179,187,188)
 RED=(170,57,64);TEAL=(120,193,181);DARK=(12,18,24)
-GLYPHS={'blood':'bloody-sword','moon':'moon','chain':'crossed-swords','counter':'blade-bite',
+GLYPHS={'flow':'crossed-swords','blood':'bloody-sword','moon':'moon','chain':'crossed-swords','counter':'blade-bite',
         'echo':'crossed-slashes','bleed':'bleeding-wound','insight':'eye-shield',
+        'backcut':'crossed-slashes','vault':'mountaintop','retreat':'run','stomp':'pointy-sword',
         'unyielding':'ninja-mask','revive':'ankh'}
 
 
@@ -20,7 +21,8 @@ class GameUI:
     def __init__(self,renderer):
         self.r=renderer
         root=Path(__file__).resolve().parents[1]/'assets/ui'
-        self.images={p.stem:p2.load_image(str(p)) for p in root.glob('*.png')}
+        names=sorted(set(GLYPHS.values())|{'potion-ball','vignette'})
+        self.images={name:p2.load_image(str(root/f'{name}.png')) for name in names}
 
     def frame(self,name,x,y,w,h,alpha=1.):
         if name=='vignette':
@@ -77,23 +79,42 @@ class GameUI:
     def enemy_cue(self,e,x):
         y=e.y+(206 if e.boss else 187)
         if e.state=='arriving':self.seal('crossed-swords',x,y,28,MUTED,.65)
+        if e.trial_braced and e.state=='approach':self.icon('eye-shield',x,y,24,GOLD)
         if e.bleed_left>0:self.icon('bleeding-wound',x+35,e.y+164,19,RED)
         if e.state=='stunned':
             for n in range(3):
                 angle=self.r.clock*3+n*math.tau/3;rect(x+math.cos(angle)*20-2,y+math.sin(angle)*5,4,4,TEAL)
-        if e.state!='windup':return
+        if e.state!='windup' or (e.pattern=='riposte' and e.elapsed<.09):return
         color=PALE if e.timer<=.18 else GOLD
-        self.icon('pointy-sword' if e.current_attack=='thrust' else 'crossed-swords',x,y,25,color)
+        if e.current_attack=='sweep':
+            rect(x-11,y-1,22,3,color)
+            rect(x-12,y-4,3,9,color)
+            rect(x+9,y-4,3,9,color)
+        elif e.pattern=='drop':
+            rect(x-1,y-6,3,17,color)
+            for offset in (-1,0,1):
+                p2.draw_line(x-7,y+offset,x,y-7+offset,*color,255)
+                p2.draw_line(x,y-7+offset,x+7,y+offset,*color,255)
+        else:
+            self.icon('pointy-sword' if e.current_attack=='thrust' else 'crossed-swords',x,y,25,color)
         progress=1-e.timer/max(.001,e.windup_total)
         for n in range(max(0,min(24,round(progress*24)))):
             a=math.pi/2-n*math.tau/24;b=a-math.tau/24
             p2.draw_line(x+math.cos(a)*21,y+math.sin(a)*21,x+math.cos(b)*21,y+math.sin(b)*21,*color,255)
-        if e.pattern in ('combo','chain'):self.icon('crossed-slashes' if e.pattern=='combo' else 'pointy-sword',x+28,y+11,17,color)
+        if e.rising_cut:
+            p2.draw_line(x+26,y+4,x+32,y+11,*color,255)
+            p2.draw_line(x+32,y+11,x+38,y+4,*color,255)
+        elif e.pattern in ('combo','chain','double_thrust'):
+            self.icon('crossed-slashes' if e.pattern=='combo' else 'pointy-sword',x+28,y+11,17,color)
+        elif e.pattern=='rush':
+            self.icon('crossed-slashes',x+28*e.facing,y+8,17,color)
 
     def hud(self,g,camera,mouse):
         r=self.r;p=g.player
+        keys=[k for k in C.AUGMENTS if k in p.augments]
+        compact=len(keys)>3
         # The swordsman's portrait anchors the vitality strip.
-        self.frame('panel',22,16,480,78)
+        self.frame('panel',22,16,506 if compact else 480,78)
         image=r.hero['idle']
         # Read the standing pose from the active atlas, including its local anchor.
         left,top,_,_=r.hero_data['animations']['idle']['frames'][0]['rect']
@@ -107,12 +128,15 @@ class GameUI:
         r.text(style+detail,108,84,24,PALE,display=True)
         self.bar(108,52,252,15,p.hp/C.MAX_HP,r.hp_trail/C.MAX_HP)
         r.text(f'{math.ceil(p.hp)}',392,58,24,PALE,True,display=True)
-        keys=[k for k in C.AUGMENTS if k in p.augments]
+        spacing=86 if compact else 146
         for i,key in enumerate(keys):
-            x=120+i*146;spent=(key=='revive' and p.revive_used) or (key=='unyielding' and p.unyielding_used)
-            self.icon(GLYPHS[key],x,25,20,MUTED if spent else GOLD,.45 if spent else 1.)
-            r.text(C.AUGMENTS[key][0],x+20,25,20,MUTED if spent else PALE)
-            if abs(mouse[0]-(x+47))<68 and 12<mouse[1]<40:self.tooltip(key,p,x+80,129,spent)
+            x=(115 if compact else 120)+i*spacing
+            spent=(key=='revive' and p.revive_used) or (key=='unyielding' and p.unyielding_used)
+            charged=(key=='vault' and p.vault_ready) or (key=='backcut' and p.opening_mark is not None) or (
+                key=='retreat' and p.retreat_available) or (key=='stomp' and p.stomp_ready)
+            self.icon(GLYPHS[key],x,25,16 if compact else 20,TEAL if charged else MUTED if spent else GOLD,.45 if spent else 1.)
+            r.text(C.AUGMENTS[key][0],x+(10 if compact else 20),25,16 if compact else 20,TEAL if charged else MUTED if spent else PALE)
+            if x-10<=mouse[0]<x-10+spacing and 12<mouse[1]<40:self.tooltip(key,p,x+80,129,spent)
         if not keys:
             for slot in (122,151):
                 p2.draw_line(slot-6,29,slot,35,*GOLD,150)
@@ -121,49 +145,111 @@ class GameUI:
                 p2.draw_line(slot,23,slot-6,29,*GOLD,150)
         available=g.can_heal()
         color=TEAL if available else MUTED
-        self.icon('potion-ball',457,72,28,color,1. if available else .5)
-        r.text(str(p.heals),482,72,20,color,True)
-        label='Q 회복' if available else '회복 중' if p.action=='heal' else '소진' if not p.heals else '최대' if p.hp>=C.MAX_HP else '대기'
-        r.text(label,457,30,18,color,True)
+        potion_x=480 if compact else 457
+        if not g.practice_drill:
+            self.icon('potion-ball',potion_x,72,28,color,1. if available else .5)
+            r.text(str(p.heals),potion_x+25,72,20,color,True)
+        bindings=getattr(r,'bindings',None)
+        keys={action:p2.SDL_GetKeyName(key).decode('utf8') for action,key in bindings.items()} if bindings else None
+        pad=getattr(r,'gamepad_active',False)
+        attack_key,parry_key=('X','RB') if pad else ('좌클릭','우클릭')
+        heal_key='Y' if pad else (keys['heal'] if keys else 'Q')
+        label=(heal_key+' 회복') if available else '회복 중' if p.action=='heal' else ''
+        master=getattr(g,'mode','')=='gauntlet_master'
+        if label and not g.practice_drill:r.text(label,potion_x,30,18,color,True)
         if any(effect['kind']=='heal_interrupted' for effect in g.effects):
             self.toast('회복 중단 · 약은 남아 있음',272,126,330)
         if p.unyielding_left>0 or p.insight or p.counter_ready:
             self.frame('band',530,18,350,50);r.text(combat_status(p),550,43,20,TEAL)
+        if p.form:
+            name=C.FINAL_FORMS[p.form][0]
+            hint=C.FORM_READY_HINTS[p.form]
+            r.text(f'{name} · {hint}' if p.form_ready else name,540,87,18,TEAL if p.form_ready else MUTED)
+        if p.prism:
+            self.frame('panel',24,635,350,66)
+            r.text(C.PRISMS[p.prism][0],43,680,24,TEAL,display=True)
+            if p.prism_upgrade:
+                r.text(C.PRISM_UPGRADES[p.prism][p.prism_upgrade][0],137,680,20,PALE)
+            if p.prism=='seal':
+                ready=any(seal.armed for seal in p.seals)
+                fusion=C.PRISM_FUSIONS[p.prism].get(p.prism_fusion)
+                if not p.seals:hint='패링으로 설치'
+                elif any(seal.fuse is not None for seal in p.seals):hint='곧 폭발'
+                elif ready:hint='열림 · 베기로 격발' if p.prism_fusion=='seal_slash' else '열림 · 적을 유인'
+                else:hint='점프 또는 물러나기' if p.prism_fusion=='seal_leap' else '진에서 물러나기'
+                r.text(f'{fusion[0]} · {hint}' if fusion else hint,43,652,18,TEAL if ready else MUTED)
+                for i in range(2 if p.prism_upgrade=='seal_pair' else 1):
+                    occupied=i<len(p.seals)
+                    color=TEAL if occupied and p.seals[i].armed else PALE if occupied else (57,69,75)
+                    rect(326+i*15,648,10,8,color)
+            else:
+                if p.prism_fusion:
+                    fusion=C.PRISM_FUSIONS[p.prism][p.prism_fusion][0]
+                    trigger={'wave_dive':'공중 베기','rain_retreat':'패링 직후 뒤 방향','shade_relay':'세 번째 베기'}.get(p.prism_fusion)
+                    r.text(f'{fusion} · {trigger}' if trigger else fusion,43,652,18,GOLD if p.prism_marks else MUTED)
+                capacity=2 if p.prism_fusion=='wave_rhythm' else 1 if p.prism=='wave' else 4 if p.prism_upgrade=='four' else 3
+                for i in range(capacity):
+                    x=350-(capacity-i)*15
+                    lit=i<len(p.prism_marks)
+                    rect(x,647,10,8,TEAL if lit else (57,69,75))
         self.frame('panel',1010,636,248,68);r.text(g.stage['name'],1029,684,24,PALE,display=True)
-        r.text(f'전투 {g.wave_index+1}/{len(g.stage["waves"])}',1205,684,18,MUTED,True)
-        r.text(f'전체 {g.stage_index+1}/4',1029,654,15,MUTED)
-        for i in range(4):rect(1144+i*24,652,17,5,RED if i==g.stage_index else TEAL if i<g.stage_index else (65,78,84))
-        for x,key,label,enabled in ((1110,'pointy-sword','좌클릭',True),(1210,'eye-shield','우클릭',p.parry_cooldown<=0)):
+        current=g.stage_index if g.gauntlet_round is None else g.gauntlet_round
+        total=len(C.STAGES) if g.gauntlet_round is None else len(C.GAUNTLET_COURSES[g.mode])
+        label='전체' if g.gauntlet_round is None else '심화' if master else '삼연전'
+        if g.practice_drill:
+            r.text(f'패링 {p.parries}   반격 {g.practice_ripostes}',1029,654,15,MUTED)
+            if g.practice_feedback:
+                feedback=g.practice_feedback.replace('우클릭','RB').replace('좌클릭','X') if pad else g.practice_feedback
+                self.toast(feedback,640,579,460)
+        else:
+            r.text(f'{label} {current+1}/{total}',1029,654,15,MUTED)
+            r.text(f'전투 {g.wave_index+1}/{len(g.stage["waves"])}',1205,654,15,MUTED,True)
+        for x,key,label,remaining,duration in (
+                (1110,'pointy-sword',attack_key,p.attack_lock,C.BOSS_PARRY_LOCK),
+                (1210,'eye-shield',parry_key,p.parry_cooldown,C.PARRY_COOLDOWN)):
+            enabled=remaining<=0
             active=key=='eye-shield' and (p.parry_ready or p.parry_feedback>0)
             self.seal(key,x,91,42,TEAL if active else PALE if enabled else MUTED,1. if enabled or active else .45)
             self.key(label,x,43,76)
-            if key=='eye-shield' and not enabled:
-                rect(x-21,64,42,3,(39,48,53));rect(x-21,64,42*(1-p.parry_cooldown/C.PARRY_COOLDOWN),3,TEAL)
-        r.text('F1 안내',961,31,20,MUTED,True)
-        boss=next((e for e in g.enemies if e.boss and e.alive),None)
+            if not enabled:
+                rect(x-21,64,42,3,(39,48,53));rect(x-21,64,42*(1-remaining/duration),3,TEAL)
+        if r.hints_enabled and g.stage_index==0 and g.wave_index==0:
+            r.text('Back 조작 안내' if pad else 'F1 조작 안내',961,31,18,MUTED,True)
+        boss=next((e for e in g.enemies if (e.boss or e.gatekeeper) and e.alive),None)
         if boss:
-            self.frame('panel',392,633,496,72);r.text('도장주',640,681,24,PALE,True,display=True)
-            r.text('2페이즈' if boss.phase==2 else '1페이즈',849,681,20,MUTED,True);self.bar(412,644,456,13,boss.hp/boss.max_hp)
-            if p.style=='moon':
+            self.frame('panel',392,633,496,72)
+            name='도장주' if boss.boss else '장창 수문장' if boss.duel=='floodguard' else '내전 수문장'
+            r.text(name,640,681,24,PALE,True,display=True)
+            if boss.boss:
+                color=GOLD if boss.state=='transition' else MUTED
+                r.text(f'{boss.phase}페이즈',833,681,20,color,True)
+            self.bar(412,644,456,13,boss.hp/boss.max_hp)
+            if boss.boss and p.style=='moon':
                 for i in range(3):rect(617+i*18,624,10,5,TEAL if i<boss.parry_count else (51,66,73))
-            if boss.state=='stunned':self.toast('공격 기회',640,591,170)
+            if boss.state=='stunned':r.text('공격 기회',640,598,18,TEAL,True)
         if g.state!='playing':return
         next_area=g.next_encounter
         if next_area:
             x=max(90,min(1190,next_area['trigger']-camera));y=C.GROUND+60
             p2.draw_line(x-7,y-5,x+7,y,*GOLD,255);p2.draw_line(x+7,y,x-7,y+5,*GOLD,255);r.text('다음 전투',x,y+35,20,PALE,True)
-        elif not boss:r.text(f'남은 적 {len(g.living)}',1134,617,20,MUTED,True)
-        if r.hints_enabled and g.stage_index==0 and g.transition_banner<=0:
+        elif not boss and g.living:r.text(f'남은 적 {len(g.living)}',1134,617,20,MUTED,True)
+        if r.hints_enabled and g.stage_index==0 and g.wave_index==0:
             lesson=None
+            move='왼쪽 스틱' if pad else (keys['left']+' / '+keys['right'] if keys else '← / →')
             threat=next((e for e in g.living if e.state=='windup' and
                          abs(e.x-p.x)<=C.ENEMIES[e.kind]['reach']+50),None)
             if threat and 'parry' not in g.practiced:
-                lesson=('우클릭','적이 베기 직전에 패링')
+                lesson=(parry_key,'적이 베기 직전에 패링')
+            elif p.seals:
+                if not any(seal.armed for seal in p.seals):lesson=(move,'새긴 진에서 물러나 열기')
+            elif any(e.duel=='lesson' and e.state=='stunned' for e in g.living):
+                lesson=(attack_key,'열린 틈에 한 번 베기')
             elif any(e.state=='stunned' for e in g.living):
-                lesson=('좌클릭','열린 틈에 반격')
+                lesson=(attack_key,'열린 틈에 반격')
             elif p.action=='idle' and not any(e.state=='active' for e in g.living):
-                lessons=(('move','← / →','이동 · A / D도 가능'),('attack','좌클릭','클릭마다 검격 · 연타로 연격'),
-                         ('jump','SPACE','점프'))
+                jump='A' if pad else (keys['jump'] if keys else 'SPACE')
+                lessons=(('move',move,'이동'),('attack',attack_key,'한 번 눌러 검격 · 연속 입력으로 연격'),
+                         ('jump',jump,'점프'))
                 lesson=next(((key,label) for action,key,label in lessons
                              if action not in g.practiced and (action!='jump' or not g.living)),None)
             if lesson:
@@ -173,8 +259,9 @@ class GameUI:
                 x=24 if direction<0 else 1256;y=255;self.icon('crossed-swords',x,y,25,RED)
                 p2.draw_line(x,y-24,x+direction*9,y-15,*RED,230);p2.draw_line(x+direction*9,y-15,x,y-6,*RED,230)
         if g.notices and not boss:self.toast(g.notices[-1][0],640,531,600)
-        if g.transition_banner>0:
-            r.text(g.stage['name'],640,449,48,PALE,True,display=True);r.text(g.stage['subtitle'],640,394,20,MUTED,True)
+        if g.transition_banner>0 and g.gauntlet_round is None and not g.practice_drill:
+            story_line={0:'절벽 아래에서 눈을 떴다.',C.FINAL_STAGE:'절벽에서 나를 떨어뜨린 사형이다.'}.get(g.stage_index)
+            if story_line:r.text(story_line,640,541,20,PALE,True)
 
     def tooltip(self,key,player,x,y,spent=False):
         x=max(225,min(1055,x));self.frame('card',x-205,y,410,170)
@@ -184,42 +271,115 @@ class GameUI:
 
     def reward(self,g):
         r=self.r;rect(0,0,1280,720,DARK,239)
-        r.text('프리즘 증강' if g.choices[0] in C.PRISMS else '전투 스타일' if g.stage_index==0 else '증강 선택',100,630,48,PALE,display=True)
-        r.text('첫 전투에 가져갈 힘을 고른다' if g.choices[0] in C.PRISMS else '전투 스타일을 하나 고른다' if g.stage_index==0 else '다음 전투에 가져갈 증강을 고른다',103,574,20,MUTED)
-        prism=g.choices[0] in C.PRISMS
-        catalog=C.PRISMS if prism else C.STYLES if g.stage_index==0 else C.AUGMENTS
-        for i,key in enumerate(g.choices):
-            x=100+i*370;selected=i==r.ui.reward_focus;self.frame('card',x,180,340,320)
+        pad=getattr(r,'gamepad_active',False)
+        first=g.choices[0]
+        upgrades=C.PRISM_UPGRADES.get(g.player.prism,{})
+        fusions=C.PRISM_FUSIONS.get(g.player.prism,{})
+        special=first in C.PRISMS or first in C.ROUTES or first in upgrades or first in C.FINAL_FORMS or first in C.OPENING_PATHS or first in fusions or first in C.GAUNTLET_KITS or first in C.PRACTICE_DRILLS or first in C.BOSS_PRACTICE
+        if first in C.BOSS_PRACTICE:
+            catalog={key:(name,hint) for key,(name,hint,_) in C.BOSS_PRACTICE.items()}
+            title,prompt='도장주 대련','선택한 경로의 2페이즈부터 시작'
+        elif first in C.PRACTICE_DRILLS:
+            catalog={key:(name,hint.replace('우클릭','RB').replace('좌클릭','X') if pad else hint)
+                     for key,(name,hint,*_) in C.PRACTICE_DRILLS.items()}
+            title,prompt='검술 연습',''
+        elif first in C.GAUNTLET_KITS:
+            catalog,title=C.GAUNTLET_KITS,C.GAUNTLET_TITLES[g.mode]
+            prompt=('회복약 없이 앞뒤의 창과 두 상대의 역습을 돌파한다' if g.mode=='gauntlet_master'
+                    else '한 조합과 회복약 하나로 세 전투를 연달아 치른다')
+        elif first in C.FINAL_FORMS:
+            catalog,title,prompt=C.FINAL_FORMS,'도장 앞에서','도장주를 상대할 칼법'
+        elif first in C.OPENING_PATHS:
+            catalog,title,prompt=C.OPENING_PATHS,'절벽의 갈림길',f'현재 체력 {g.player.hp:.0f} / {C.MAX_HP:.0f}'
+        elif first in fusions:
+            catalog,title={**C.AUGMENTS,**fusions},'프리즘 융합'
+            name=(upgrades[g.player.prism_upgrade] if g.player.prism_upgrade else C.PRISMS[g.player.prism])[0]
+            prompt=f'현재 프리즘 · {name}'
+        elif first in C.ROUTES:
+            style=C.STYLES[g.player.style][0] if g.player.style else ''
+            catalog,title,prompt=C.ROUTES,'산길에 오르다',f'길 선택 · {style}' if style else '길 선택'
+        elif special:
+            catalog,title,prompt=(C.PRISMS,'프리즘 증강','') if first in C.PRISMS else (
+                upgrades,'프리즘 변형',f'현재 프리즘 · {C.PRISMS[g.player.prism][0]}')
+        elif first in C.STYLES:
+            catalog,title,prompt=C.STYLES,'산길에 오르다','검술 선택'
+            result='간파 획득' if g.opening_path=='opening_trial' else (
+                f'쉼터 · 체력 {g.player.hp:.0f}/{C.MAX_HP:.0f}' if g.opening_path=='opening_rest' else '')
+            if result:r.text(result,1174-r.text_width(result,20),574,20,TEAL)
+        else:
+            catalog,title,prompt=C.AUGMENTS,'증강 선택',''
+        r.text(title,100,630 if prompt else 599,48,PALE,display=True)
+        if prompt:r.text(prompt,103,574,20,MUTED)
+        if first in C.ROUTES:
+            highest=max(top for trail in C.TRAILS.values() for _,top,_ in trail['platforms'])
+            route_height_scale=50/(highest-C.GROUND)
+        for i,(key,(x,width)) in enumerate(zip(g.choices,Interface.reward_cards(len(g.choices)))):
+            selected=i==r.ui.reward_focus;self.frame('card',x,180,width,320)
             if selected:
-                rect(x,180,7,320,RED);p2.draw_rectangle(x,180,x+340,500,*PALE,255);rect(x,490,340,10,RED)
+                rect(x,180,7,320,RED);p2.draw_rectangle(x,180,x+width,500,*PALE,255);rect(x,490,width,10,RED)
             r.text(str(i+1),x+28,462,24,PALE if selected else MUTED,display=True)
-            if prism:
-                r.text(catalog[key][0],x+23,416,36,PALE,display=True)
-                for line,text in enumerate(catalog[key][1].splitlines()):
-                    self.block(text,x+28,351-line*60,284,20,PALE)
+            if special and key not in C.AUGMENTS:
+                if key in C.PRISMS:
+                    symbol={'wave':'crossed-slashes','rain':'pointy-sword','shades':'ninja-mask','seal':'eye-shield'}[key]
+                    self.icon(symbol,x+width-51,444,38,TEAL)
+                if key in fusions:
+                    self.icon({'wave_crosswind':'crossed-slashes','wave_rhythm':'moon','rain_hold':'crossed-swords',
+                               'rain_landing':'pointy-sword','shade_watch':'eye-shield','shade_trail':'ninja-mask',
+                               'wave_dive':'pointy-sword','rain_retreat':'run','shade_relay':'crossed-slashes',
+                               'seal_leap':'run','seal_slash':'blade-bite','seal_delay':'eye-shield'}[key],
+                              x+width-51,444,38,TEAL)
+                if key in C.OPENING_PATHS:
+                    self.icon('eye-shield' if key=='opening_trial' else 'potion-ball',x+width-51,444,38,GOLD if key=='opening_trial' else TEAL)
+                r.text(catalog[key][0],x+23,416,32 if width==270 else 36,PALE,display=True)
+                spacing=48 if key in C.ROUTES else 60
+                for line,text in enumerate(line for section in catalog[key][1:] if isinstance(section,str) for line in section.splitlines()):
+                    self.block(text,x+28,351-line*spacing,width-56,20,PALE)
+                if key=='opening_rest':
+                    after=min(C.MAX_HP,g.player.hp+C.OPENING_REST_HEAL)
+                    r.text(f'{g.player.hp:.0f} → {after:.0f}',x+28,231,24,TEAL)
+                if key in C.GAUNTLET_KITS:
+                    best=r.ui.gauntlet_scores(g.mode).get(key)
+                    r.text(f'최고 기록 {best/1000:.2f}초' if best else '아직 돌파 기록 없음',x+28,231,18,MUTED)
+                if key in C.ROUTES:
+                    stage=C.TRAILS[key]
+                    rect(x+28,220,284,2,MUTED)
+                    for index,(left,top,width) in enumerate(stage['platforms']):
+                        color=GOLD if index in stage.get('cover_platforms',()) else TEAL
+                        rect(x+28+left*284/stage['width'],220+(top-C.GROUND)*route_height_scale,width*284/stage['width'],3,color)
+                    for encounter in stage['encounters']:
+                        for index,position in enumerate(encounter['positions']):
+                            perch=encounter.get('perches',{}).get(index)
+                            elevation=stage['platforms'][perch][1]-C.GROUND if perch is not None else 0
+                            rect(x+28+position*284/stage['width'],227+elevation*route_height_scale,3,9,RED)
                 continue
             # Each lesson pairs a drawn stance with its small school seal.
-            pose,frame={'blood':('attack',4),'moon':('attack2',3),'chain':('attack3',4),
-                        'counter':('parry',3),'echo':('attack2',4),'bleed':('attack',3),
-                        'insight':('parry',1),'unyielding':('idle',2),'revive':('jump',4)}[key]
+            pose,frame={'flow':('parry',3),'blood':('attack',4),'moon':('parry',3),'chain':('attack3',4),
+                        'counter':('attack3',4),'echo':('attack2',4),'bleed':('attack',3),
+                        'insight':('parry',1),'unyielding':('idle',2),'revive':('jump',4),
+                        'backcut':('attack3',4),'vault':('jump',1),'retreat':('parry',2),'stomp':('jump',5)}[key]
             ink=TEAL if key in ('moon','echo','revive') else RED if key in ('blood','counter','bleed') else GOLD
-            rect(x+17,389,306,2,ink,130)
-            if key=='echo':r.draw_hero(pose,0,x+214,397,1,76,frame=2,alpha=.32)
+            rect(x+17,389,width-34,2,ink,130)
+            if key=='echo':r.draw_hero(pose,0,x+width-126,397,1,76,frame=2,alpha=.32)
             frames=r.hero_data['animations'][pose]['frames']
             beat=sum(f['durationMs'] for f in frames[:frame])/1000
-            r.draw_hero(pose,beat,x+238,397,1,76,frame=frame)
-            self.seal(key,x+303,467,30,ink)
-            r.text(catalog[key][0],x+23,416,36,PALE,display=True)
-            y=372
-            for j,(label,text) in enumerate(reward_sections(key,g.player)):
-                r.text(label,x+28,y,15,(145,133,106))
-                y=self.block(text,x+28,y-26,284,24 if j==0 else 20,PALE if j==0 else MUTED,display=j==0)-10
-        current=g.choices[r.ui.reward_focus];rect(100,88,1080,2,(64,79,84))
-        r.text('현재 선택  '+catalog[current][0],104,130,24,PALE,display=True)
-        r.text('← → 선택 · 클릭/ENTER 확정',665,130,20,MUTED)
-        r.text('F1 설명',1174-r.text_width('F1 설명',20),130,20,MUTED)
-        r.text('선택하면 첫 전투 시작' if prism else '체력 유지 / 회복약 충전',104,51,20,TEAL)
-        r.text('1~3 바로 확정',1174-r.text_width('1~3 바로 확정',20),51,20,MUTED)
+            r.draw_hero(pose,beat,x+width-102,397,1,76,frame=frame)
+            self.seal(key,x+width-37,467,30,ink)
+            r.text(catalog[key][0],x+23,416,32 if width==270 else 36,PALE,display=True)
+            y=361
+            for j,(_,text) in enumerate(reward_sections(key,g.player)):
+                y=self.block(text,x+28,y,width-56,24 if j==0 and width!=270 else 20,
+                             PALE if j==0 else MUTED,display=j==0)-(22 if j==0 else 12)
+        if first in C.ROUTES:
+            for x,color,label in ((103,RED,'적'),(164,TEAL,'발판'),(251,GOLD,'엄폐')):
+                rect(x,148,10,5,color);r.text(label,x+16,151,16,MUTED)
+            if g.player.style in C.STYLES:
+                x,y,w,h=r.ui.style_back_rect
+                self.button('B 검술 다시 고르기' if pad else 'Esc 검술 다시 고르기',x,y,w,h,False)
+        rect(100,107,1080,1,(64,79,84))
+        controls='← → 선택 · A 확정' if pad else f'← → 선택 · Enter / 클릭 확정 · 1–{len(g.choices)} 바로 확정'
+        r.text(controls,103,80,18,MUTED)
+        help_key='Back 조작 안내' if pad else 'F1 조작 안내'
+        r.text(help_key,1174-r.text_width(help_key,18),80,18,MUTED)
 
     def button(self,label,x,y,w,h,selected,value=''):
         if selected:
@@ -232,5 +392,9 @@ class GameUI:
         r=self.r;r.backgrounds['mountain'].draw(640,360,1280,720);self.frame('vignette',0,0,1280,720)
         rect(60,0,558,720,DARK,210);rect(60,450,6,182,RED);rect(66,449,48,5,RED)
         r.text('벼랑 아래',100,581,48,PALE,display=True);r.text('칼날',99,493,96,PALE,display=True)
-        r.text('빼앗긴 도장으로 돌아간다.',103,409,20,MUTED);r.draw_hero('idle',r.clock,940,128,1,370)
-        r.text('↑ ↓ 선택    ENTER 확인',103,51,20,MUTED)
+        subpage=r.ui.page=='modes';pad=getattr(r,'gamepad_active',False)
+        r.text('다른 모드' if subpage else '빼앗긴 도장으로 돌아간다.',103,409,20,MUTED)
+        r.draw_hero('idle',r.clock,940,128,1,370)
+        controls='↑ ↓ 선택 · A 확인' if pad else '↑ ↓ 선택 · Enter 확인'
+        secondary=('B 돌아가기' if pad else 'Esc 돌아가기') if subpage else ('Back 조작 안내' if pad else 'F1 조작 안내')
+        r.text(f'{controls}   ·   {secondary}',103,51,18,MUTED)

@@ -1,7 +1,9 @@
 """Pose timing and continuous blade rotation; body pixels stay on authored frames."""
 
 import math
-from .config import ATTACKS,PARRY_WINDOW
+from bisect import bisect_right
+from .config import (ATTACKS,BOSS_RETURN_BRACE,ENEMY_ACTIVE,ENEMIES,ENEMY_WALK_SETTLE,
+                     FALL_EDGE_LANDING_POSE,PARRY_WINDOW,RETREAT_DISTANCE)
 
 
 def parry_pose_time(animation,seconds,feedback=0.):
@@ -37,7 +39,7 @@ def deflect_frame(left):
     return 5
 
 
-def attack_pose_time(animation, seconds, combo_index):
+def attack_pose_time(animation, seconds, combo_index, run_entry=0., landing_entry=0.):
     if combo_index: return seconds
     attack=ATTACKS[0]
     ready=animation['frames'][0]['durationMs']/1000
@@ -45,7 +47,10 @@ def attack_pose_time(animation, seconds, combo_index):
     end=sum(f['durationMs'] for f in animation['frames'])/1000
     time=max(0.,min(seconds,attack['time']))
     if time<=attack['impact']:
-        return ready+(contact-ready)*time/attack['impact']
+        entry=max(run_entry,landing_entry)
+        phase=max(0.,(time-entry)/(attack['impact']-entry))
+        start=0. if landing_entry else ready
+        return start+(contact-start)*phase
     return contact+(end-contact)*(time-attack['impact'])/(attack['time']-attack['impact'])
 
 
@@ -61,6 +66,137 @@ def run_weight(step):
     return -2*lift,5*lift,5*lift
 
 
+def run_contact(phase, frame_travel, contact_bias=0.):
+    """Hold the supporting sole, lower the body, then release into flight."""
+    ease=smooth((phase-.72)/.28)
+    shift=(contact_bias-frame_travel*phase)*(1.-ease)
+    body_drop=-3.5*math.sin(math.pi*phase)
+    return shift,body_drop,3.*ease
+
+
+def run_feet(seconds,speed):
+    """Frontal reach, sole clearance and foot pitch for near and far feet."""
+    phase=(seconds/.56)%1.
+    planted=.455
+    reach=34.
+    trail=reach-speed*.56*planted
+    feet=[]
+    for offset in (0.,.5):
+        step=(phase-offset)%1.
+        if step<planted:
+            feet.append((reach-speed*step*.56,0.,0.))
+        else:
+            air=(step-planted)/(1.-planted)
+            lift=math.sin(math.pi*air)
+            feet.append((trail+(reach-trail)*smooth(air),32.*lift,-.64*lift*math.cos(math.pi*air)))
+    return tuple(feet)
+
+
+def duel_player_pose(action,seconds,feedback,hit):
+    if action=='run':
+        if seconds<.062:return 'hero','push'
+        phase=seconds%.28
+        lead='near' if seconds%.56<.28 else 'far'
+        beat='contact' if phase<.095 else 'pass' if phase<.22 else 'push'
+        return 'run',f'{lead}_{beat}'
+    if action=='parry':
+        if feedback<=0:return 'hero','ready' if seconds<=PARRY_WINDOW else 'guard_return'
+        if feedback>.185:return 'hero','contact'
+        if feedback>.075:return 'hero','shove'
+        return 'hero','guard_return'
+    if action in ('attack','run-ready'):
+        return 'hero','attack_ready' if not hit else 'attack' if seconds<.27 else 'recover'
+    if action in ('idle','brake'):return 'hero',action
+    return None
+
+
+def blade_intersection(first,second):
+    """World point where the two registered blade segments meet, if they do."""
+    (ax,ay),(bx,by)=first
+    (cx,cy),(dx,dy)=second
+    ux,uy=bx-ax,by-ay
+    vx,vy=dx-cx,dy-cy
+    determinant=ux*vy-uy*vx
+    if abs(determinant)<1e-8:return None
+    ox,oy=cx-ax,cy-ay
+    along=(ox*vy-oy*vx)/determinant
+    across=(ox*uy-oy*ux)/determinant
+    if 0.<=along<=1. and 0.<=across<=1.:
+        return ax+along*ux,ay+along*uy
+    return None
+
+
+def run_knee(hip,ankle,thigh=35.,shin=32.):
+    """Bend the knee forward while keeping both segment lengths uniform."""
+    dx,dy=ankle[0]-hip[0],ankle[1]-hip[1]
+    distance=math.hypot(dx,dy)
+    if distance<1e-6:return hip[0]+thigh,hip[1]
+    reach=min(distance,thigh+shin)
+    along=(thigh*thigh-shin*shin+reach*reach)/(2*reach)
+    bend=math.sqrt(max(0.,thigh*thigh-along*along))
+    return hip[0]+(dx*along-dy*bend)/distance,hip[1]+(dy*along+dx*bend)/distance
+
+
+def smooth(progress):
+    t=max(0.,min(1.,progress))
+    return t*t*(3.-2.*t)
+
+
+def breathing(seconds, size=1.):
+    """Keep the floor anchor still and move the chest through one breath."""
+    phase=math.sin(math.tau*seconds/.96)
+    return size*.85*phase,size*1.55*phase
+
+
+def walk_contact(distance,stride,direction,sole):
+    """Plant until the trailing foot unloads, including backward steps."""
+    half=stride/2
+    travel=distance%half if direction>0 else (-distance)%half
+    phase=travel/half
+    release=smooth((phase-.76)/.24)
+    shift=(direction*(stride*.32-travel)-sole)*(1.-release)
+    load=math.sin(math.pi*phase)
+    return shift,direction*2.4*load,-2.8*load
+
+
+def deflected_reach(length,grip,guard,left):
+    """Shorten the spear's on-screen projection at contact as the shaft turns."""
+    contact=min(length,math.dist(grip,guard))
+    release=smooth((.185-left)/.09)
+    return contact+(length-contact)*release
+
+
+def falling_death_pose(velocity):
+    if velocity>=-140.:
+        return 'hurt',.065,0.
+    return 'death',.19,-.22*smooth((-velocity-140.)/430.)
+
+
+def run_touchdown(animation, frame, scale):
+    """Return the authored sole offset and the common touchdown offset."""
+    frames=animation['frames']
+    offsets=[(pose['supportLeg']['sole']-pose['anchor'][0])*scale for pose in frames if 'supportLeg' in pose]
+    own=(frame['supportLeg']['sole']-frame['anchor'][0])*scale
+    return own,sum(offsets)/len(offsets)
+
+
+def run_footfall_clock(animation):
+    contact_frames={contact['frame'] for contact in animation['footContacts']}
+    elapsed=0.
+    offsets=[]
+    for index,frame in enumerate(animation['frames']):
+        if index in contact_frames:
+            offsets.append(elapsed)
+        elapsed+=frame['durationMs']/1000
+    return elapsed,tuple(offsets)
+
+
+def run_footfall(clock,seconds):
+    period,offsets=clock
+    lap=int(seconds/period)
+    return lap,bisect_right(offsets,seconds-lap*period)-1
+
+
 def sample_frame(animation, seconds):
     durations=[f['durationMs']/1000 for f in animation['frames']]
     total=sum(durations)
@@ -69,6 +205,109 @@ def sample_frame(animation, seconds):
         if time<duration: return i,time/duration
         time-=duration
     return len(durations)-1,1.
+
+
+def enemy_sprite_family(enemy):
+    return enemy.duel if enemy.gatekeeper else enemy.kind
+
+
+def enemy_attack_sprite(enemy):
+    family=enemy_sprite_family(enemy)
+    attack=enemy.current_attack
+    if enemy.returning_thrust:
+        return 'rebuilt-boss-return-thrust'
+    if attack in ('thrust','sweep','drop'):
+        return f'rebuilt-{family}-{attack}'
+    if enemy.rising_cut:
+        action='rising'
+    elif enemy.pattern in ('rush','rush_sweep') and not enemy.combo_index:
+        action='rush'
+    elif enemy.boss and enemy.phase==2:
+        action='secondcut'
+    else:
+        action='chop'
+    return f'rebuilt-{family}-{action}'
+
+
+def rebuilt_enemy_pose(enemy, clips):
+    prefix=f'rebuilt-{enemy_sprite_family(enemy)}-'
+    elapsed=enemy.elapsed
+    if not enemy.alive:
+        action='death'
+    elif enemy.state=='transition':
+        action='phase'
+    elif enemy.deflect_left>0:
+        action='parried'
+        elapsed=.22-enemy.deflect_left
+    elif enemy.boss and enemy.state=='stunned':
+        action='stagger'
+    elif enemy.state=='stunned' or enemy.hurt>0 and enemy.state not in ('windup','active'):
+        action='hurt'
+        if enemy.hurt>0:
+            elapsed=enemy.hurt_duration-enemy.hurt
+    elif enemy.state=='guard':
+        action='guard'
+    elif enemy.state=='windup' and enemy.returning_thrust and enemy.timer>BOSS_RETURN_BRACE:
+        action='retreat'
+    elif enemy.state in ('windup','active') or enemy.state=='recovery' and enemy.attack_recovery:
+        key=enemy_attack_sprite(enemy)
+        clip=clips.get(key)
+        if clip is None:
+            return None
+        impact=clip['impactTimeMs']/1000
+        active_end=clip['activeEndsMs']/1000
+        if enemy.state=='windup':
+            if enemy.returning_thrust:
+                progress=1-enemy.timer/BOSS_RETURN_BRACE
+            else:
+                progress=1-enemy.timer/max(.001,enemy.windup_total)
+            elapsed=min(impact-1e-6,impact*max(0.,progress))
+        elif enemy.state=='active':
+            elapsed=impact+min(1.,enemy.elapsed/ENEMY_ACTIVE)*(active_end-impact)
+        else:
+            elapsed=active_end+enemy.elapsed
+        return key,sample_frame(clip,elapsed+1e-8)[0]
+    elif enemy.state=='approach' and enemy.moving:
+        action='walk'
+        stride=144 if enemy.boss else 110
+        elapsed=(enemy.walk_time*ENEMIES[enemy.kind]['speed']%stride)/stride*clips[prefix+action]['durationMs']/1000
+    elif enemy.state=='approach' and enemy.walk_settle>0:
+        action='stop'
+        elapsed=(1-enemy.walk_settle/ENEMY_WALK_SETTLE)*clips[prefix+action]['durationMs']/1000
+    else:
+        action='idle'
+    key=prefix+action
+    return (key,sample_frame(clips[key],max(0.,elapsed))[0]) if key in clips else None
+
+
+def augment_player_pose(player, atlases):
+    if player.action not in ('idle', 'attack', 'parry'):
+        return None
+    if not player.grounded and player.action in ('idle', 'attack'):
+        if player.fall_edge_impact:
+            return 'augment-fall', 'plunge'
+        if (player.action=='attack' and player.form=='fall_edge' and player.form_ready
+                and not player.attack_fired and ATTACKS[player.combo_index]['impact']-player.action_time<=.050):
+            return 'augment-fall', 'aerial-chamber'
+    if player.grounded and player.fall_edge_landing_left>0 and player.action!='parry':
+        group='augment-fall'
+        seconds=.150+FALL_EDGE_LANDING_POSE-player.fall_edge_landing_left
+    elif (player.grounded and player.action in ('idle', 'parry') and player.recoil_left>0
+            and player.recoil_distance==-player.facing*RETREAT_DISTANCE):
+        group='augment-retreat'
+        seconds=player.recoil_time-player.recoil_left
+    elif player.grounded and player.action=='attack' and player.flow_pose:
+        group='augment-flow'
+        seconds=.110+player.action_time-ATTACKS[player.combo_index]['impact']
+        if not 0.<=seconds<.250:
+            return None
+        if player.flow_pose=='crossed':
+            seconds=max(.110,seconds)
+    else:
+        return None
+    frames=atlases[group]['frames']
+    index,_=sample_frame({'frames':list(frames.values()),'loop':False},seconds+1e-8)
+    return group,list(frames)[index]
 
 
 def blade_angle(animation, seconds):
