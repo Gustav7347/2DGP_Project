@@ -1,0 +1,192 @@
+{
+  "augment-flow": {
+    "file": "player/augment-flow.png",
+    "referenceBodyHeight": 296,
+    "frames": {
+      "guard": {
+        "rect": [
+          0,
+          0,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 65
+      },
+      "drive": {
+        "rect": [
+          720,
+          0,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 45
+      },
+      "turn-slash": {
+        "rect": [
+          0,
+          520,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 60,
+        "grip": [
+          415,
+          250
+        ],
+        "tip": [
+          552,
+          306
+        ]
+      },
+      "recover": {
+        "rect": [
+          720,
+          520,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 80
+      }
+    }
+  },
+  "augment-retreat": {
+    "file": "player/augment-retreat.png",
+    "referenceBodyHeight": 296,
+    "frames": {
+      "guard": {
+        "rect": [
+          0,
+          0,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 20
+      },
+      "push": {
+        "rect": [
+          720,
+          0,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 40
+      },
+      "rear-plant": {
+        "rect": [
+          0,
+          520,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 50
+      },
+      "gather": {
+        "rect": [
+          720,
+          520,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 50
+      }
+    }
+  },
+  "augment-fall": {
+    "file": "player/augment-fall.png",
+    "referenceBodyHeight": 296,
+    "frames": {
+      "aerial-chamber": {
+        "rect": [
+          0,
+          0,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 50
+      },
+      "plunge": {
+        "rect": [
+          720,
+          0,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 100,
+        "grip": [
+          411,
+          342
+        ],
+        "tip": [
+          540,
+          440
+        ]
+      },
+      "landing": {
+        "rect": [
+          0,
+          520,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 60
+      },
+      "recover": {
+        "rect": [
+          720,
+          520,
+          720,
+          520
+        ],
+        "anchor": [
+          342,
+          392
+        ],
+        "durationMs": 90
+      }
+    }
+  }
+}

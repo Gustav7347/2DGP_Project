@@ -1,0 +1,38 @@
+{
+  "air-cut-1": {
+    "file": "air-cuts.png",
+    "size": [1254, 1254],
+    "referenceBodyHeight": 274,
+    "integratedWeapon": true,
+    "loop": false,
+    "frames": [
+      {"rect": [0, 0, 418, 418], "anchor": [211, 345], "durationMs": 190},
+      {"rect": [418, 0, 418, 418], "anchor": [186, 353], "grip": [250, 229], "tip": [372, 308], "durationMs": 85},
+      {"rect": [836, 0, 418, 418], "anchor": [166, 378], "durationMs": 195}
+    ]
+  },
+  "air-cut-2": {
+    "file": "air-cuts.png",
+    "size": [1254, 1254],
+    "referenceBodyHeight": 274,
+    "integratedWeapon": true,
+    "loop": false,
+    "frames": [
+      {"rect": [0, 418, 418, 418], "anchor": [224, 383], "durationMs": 145},
+      {"rect": [418, 418, 418, 418], "anchor": [170, 352], "grip": [247, 146], "tip": [345, 45], "durationMs": 85},
+      {"rect": [836, 418, 418, 418], "anchor": [176, 354], "durationMs": 200}
+    ]
+  },
+  "air-cut-3": {
+    "file": "air-cuts.png",
+    "size": [1254, 1254],
+    "referenceBodyHeight": 274,
+    "integratedWeapon": true,
+    "loop": false,
+    "frames": [
+      {"rect": [0, 836, 418, 418], "anchor": [232, 334], "durationMs": 215},
+      {"rect": [418, 836, 418, 418], "anchor": [141, 334], "grip": [227, 164], "tip": [363, 165], "durationMs": 85},
+      {"rect": [836, 836, 418, 418], "anchor": [148, 349], "durationMs": 350}
+    ]
+  }
+}
