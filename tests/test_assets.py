@@ -24,6 +24,11 @@ class AssetContracts(unittest.TestCase):
         for folder in ('player','enemies'):
             data=json.loads((ASSETS/folder/'animations.json').read_text('utf-8'))
             animations=data['animations'] if folder=='player' else data
+            if folder=='player':
+                animations.update(json.loads((ASSETS/folder/'air-cuts.json').read_text('utf-8')))
+            if folder=='enemies':
+                animations.update(json.loads((ASSETS/folder/'sentinel-registration.json').read_text('utf-8')))
+                animations.update(json.loads((ASSETS/folder/'floodguard-registration.json').read_text('utf-8')))
             for name,anim in animations.items():
                 raw=(ASSETS/folder/anim['file']).read_bytes()
                 width,height=struct.unpack('>II',raw[16:24])
@@ -31,6 +36,13 @@ class AssetContracts(unittest.TestCase):
                 for frame in anim['frames']:
                     x,y,w,h=frame['rect']
                     self.assertTrue(0<=x<x+w<=width and 0<=y<y+h<=height,(name,frame))
+                    if name.startswith(('sentinel','floodguard')):
+                        ax,ay=frame['anchor']
+                        self.assertTrue(0<ax<w and 0<ay<h,(name,frame))
+                        self.assertTrue(all(0<v<w for v in frame.get('supportLeg',{}).values()))
+                    if name.startswith('air-cut'):
+                        self.assertTrue(all(0<=a<limit for point in ('anchor','grip','tip')
+                                            for a,limit in zip(frame.get(point,()),(w,h))))
 
     def test_softened_sounds_have_headroom_and_short_duration(self):
         files=sorted({ASSETS/'audio'/n for n in SOUND_FILES.values()})

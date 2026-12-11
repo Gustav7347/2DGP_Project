@@ -54,8 +54,8 @@ class Interface:
             return [('ending_result','기록 보기 · Enter',1002,40,222,48)]
         if self.page=='help':return [('back','돌아가기',440,88,400,52)]
         if self.page=='bindings':
-            labels=[('left','왼쪽'),('right','오른쪽'),('jump','점프'),('attack','공격'),('parry','패링'),('heal','회복'),('reset_keys','기본값'),('back','돌아가기')]
-            return [(a,b,390,488-i*53,500,47) for i,(a,b) in enumerate(labels)]
+            labels=[('left','왼쪽'),('right','오른쪽'),('jump','점프'),('attack','공격'),('parry','패링'),('heal','회복'),('skill','검기'),('reset_keys','기본값'),('back','돌아가기')]
+            return [(a,b,390,500-i*49,500,43) for i,(a,b) in enumerate(labels)]
         if self.page=='settings':
             labels=[('volume','효과음'),('mute','음소거'),('shake','화면 흔들림'),('hints','처음 조작 안내'),
                     ('bindings','키 설정'),('help','조작과 전투'),('back','돌아가기')]
@@ -241,7 +241,21 @@ def choice_detail(key,player):
     if key=='vault':return ['높은 난간으로 한 번에 오를 수 있다','패링 후 바닥에서 첫 점프','공중에서 추가 점프는 불가']
     if key=='retreat':return [f'최대 {C.RETREAT_DISTANCE:g}px 뒤로 이동','지상에서 패링한 직후 반대 방향 입력','적이나 벽에 닿으면 멈춘다']
     if key=='stomp':return [f'주변 지상 적에 기본 피해 {C.STOMP_DAMAGE:g}',f'착지 위치 양옆 {C.STOMP_RADIUS:g}px','패링으로 준비 · 첫 착지에 소모']
+    if key=='reprisal':return [f'패링 뒤 첫 반격 ×{C.OPENING_DAMAGE:g}에 ×{C.REPRISAL_DAMAGE:g} 추가',f'반격으로 쓰러뜨리면 체력 +{C.REPRISAL_HEAL:g}','패링이 많을수록 오래 버틴다']
+    if key=='breaker':return ['받아치기 자세의 적을 정면으로 베면 기절',f'일반 적 {C.BREAKER_STUN:g}초 · 보스 {C.BOSS_STUN:g}초','튕겨 나가지 않고 공세를 잇는다']
+    if key=='crush':return [f'공격으로 쌓는 기세 ×{C.CRUSH_POSTURE:g}','패링 기세는 그대로','연참과 겹치면 더 빠르다']
+    if key=='steady':return [f'내 기세 한도 {C.PLAYER_POSTURE_MAX+C.STEADY_POSTURE:g}','막기로 쌓이는 기세 절반','늦은 패링을 버틴다']
+    if key in C.SKILLS:return [C.AUGMENTS[key][1].split(' · ',1)[1],f'검기 {C.SKILLS[key]} 소모 · E / LB','다른 검기 기술과 바꿔 낀다']
     return []
+
+
+def tag_line(key,player):
+    """Tag and set progress shown on reward cards and tooltips."""
+    tag=C.AUGMENT_TAGS.get(key)
+    if not tag:return ''
+    if tag=='검기':return '검기 기술'
+    owned=player.tag_count(tag)+(0 if key in player.augments else 1)
+    return f'{tag} {min(owned,2)}/2 · {C.TAG_BONUS[tag]}'
 
 
 def reward_sections(key,player):
@@ -260,8 +274,19 @@ def reward_sections(key,player):
         'backcut':('앞과 뒤를 한 번에 벤다','패링 뒤 다음 공격','뒤쪽 검격 피해 60%'),
         'vault':('다음 점프 높이 증가','패링 뒤 지상에서 점프','첫 점프에 충전 소모'),
         'retreat':('검을 든 채 빠르게 후퇴','지상 패링 직후 뒤로 이동','패링 성공마다 한 번'),
-        'stomp':('착지하며 양옆을 벤다','패링 뒤 첫 착지','낮은 범위에만 적중')}
-    return list(zip(('효과','조건','제약'),values[key]))
+        'stomp':('착지하며 양옆을 벤다','패링 뒤 첫 착지','낮은 범위에만 적중'),
+        'reprisal':(f'패링 뒤 반격 피해 ×{C.REPRISAL_DAMAGE:g} 추가',f'반격으로 처치 시 체력 +{C.REPRISAL_HEAL:g}','패링 뒤 첫 공격에만'),
+        'breaker':('받아치기 자세를 무너뜨린다',f'자세를 잡은 적을 정면으로 베기',f'일반 적 {C.BREAKER_STUN:g}초 · 보스 {C.BOSS_STUN:g}초 기절'),
+        'crush':(f'공격 기세 ×{C.CRUSH_POSTURE:g}','모든 공격 적중','붕괴가 빨라진다'),
+        'steady':(f'내 기세 한도 +{C.STEADY_POSTURE:g}','막기로 쌓이는 기세 절반','휘청임이 늦어진다'),
+        'skill_spin':('앞뒤를 동시에 벤다',f'검기 {C.SKILLS["skill_spin"]} 소모',f'양쪽 피해 ×{C.SPIN_DAMAGE:g} · 기본 기술 대체'),
+        'skill_mirror':(f'{C.MIRROR_TIME:g}초간 모든 막기가 정확',f'검기 {C.SKILLS["skill_mirror"]} 소모','틈과 기세를 확실히 · 기본 기술 대체'),
+        'skill_wake':(f'다음 공격 {C.WAKE_CHARGES}번에 잔영',f'검기 {C.SKILLS["skill_wake"]} 소모','지연 검격이 한 번 더 · 기본 기술 대체')}
+    if key not in values and key in {**C.PRISMS,**C.FINAL_FORMS}:
+        # Big powers: their two description lines become effect / condition; the third says what kind it is.
+        first,_,second=(C.PRISMS.get(key) or C.FINAL_FORMS[key])[1].partition('\n')
+        values[key]=(first,second or '항상',('프리즘' if key in C.PRISMS else '비기')+' · 큰 힘은 한 갈래에 하나')
+    return list(zip(('효과','조건','제약'),values.get(key,())))
 
 
 def last_hit_text(hit):
@@ -271,6 +296,7 @@ def last_hit_text(hit):
           'window_ended':'패링 유효시간이 지난 뒤 피격 · 타격 직전에 입력',
           'spent':'이번 패링을 이미 사용한 뒤 피격 · 다음 예고 확인',
           'counter_cost':'육참골단은 패링해도 피해를 받음 · 남은 체력 확인',
+          'riposte':'받아치기 자세를 베었다가 반격당함 · 연속으로 베기보다 패링으로 틈을 만들 것',
           'unblocked':'공격을 받아내지 못함'}
     attack={'slash':'베기','thrust':'찌르기','sweep':'횡창','drop':'낙창'}.get(hit['attack'],'공격')
     reason=tips.get(hit['reason'])

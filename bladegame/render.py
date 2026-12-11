@@ -5,8 +5,12 @@ from pico2d import pico2d as p2
 from . import config as C
 from .motion import blade_edge,run_contact,run_touchdown,run_weight,grip_travel,sample_frame,blade_angle,blade_ribbon,attack_pose_time,counter_pose_time,parry_pose_time,parry_contact,deflect_frame,held_blade_angle
 from .motion import run_footfall,run_footfall_clock
-from .motion import augment_player_pose,blade_intersection,breathing,deflected_reach,duel_player_pose,falling_death_pose,run_feet,run_knee,smooth,walk_contact
-from .motion import rebuilt_enemy_pose
+from .artset import overlay
+from . import smooth as smoothsheets
+from .vfx import Effects as VfxEffects, crescent as vfx_crescent
+from .motion import plant_shift,plant_leg
+from .motion import augment_player_pose,breathing,deflected_reach,falling_death_pose,run_feet,run_knee,smooth,walk_contact,landing_squash
+from .motion import enemy_sprite_family, rebuilt_enemy_pose, sword_carry_pose, attack_recover_pose
 from .interface import Interface,choice_detail,combat_status,last_hit_text
 from .presentation import GameUI
 
@@ -37,30 +41,30 @@ class Renderer:
         sizes={15:20,16:16,18:20,20:20,21:24,24:24,25:24,32:36,36:36,44:48,48:48,62:72,72:72,96:96}
         self.fonts={size:p2.load_font(str(font_root/'Galmuri11.ttf'),actual) for size,actual in sizes.items()}
         self.display_fonts={size:p2.load_font(str(font_root/'Galmuri11-Bold.ttf'),actual if actual!=20 else 24) for size,actual in sizes.items()}
-        self.hero_data=json.loads((ASSETS/'player'/'animations.json').read_text('utf-8'))
-        self.hero_data['animations'].update(json.loads((ASSETS/'player'/'air-cuts.json').read_text('utf-8')))
+        art=lambda data,kind,name:overlay(data,kind,name,C.ART_SET,ASSETS)
+        self.hero_data=art(json.loads((ASSETS/'player'/'animations.json').read_text('utf-8')),'player','animations.json')
+        self.hero_data['animations'].update(art(json.loads((ASSETS/'player'/'air-cuts.json').read_text('utf-8')),'player','air-cuts.json'))
         self.run_parts=json.loads((ASSETS/'player'/'run-parts.json').read_text('utf-8'))
-        self.duel_atlases=json.loads((ASSETS/'player'/'duel-poses.json').read_text('utf-8'))
-        self.duel_atlases.update(json.loads((ASSETS/'player'/'augment-poses.json').read_text('utf-8')))
+        self.duel_atlases=json.loads((ASSETS/'player'/'augment-poses.json').read_text('utf-8'))
         self.duel_images={key:p2.load_image(str(ASSETS/data['file'])) for key,data in self.duel_atlases.items()}
-        self.duel_scene=False
         self.enemy_deflected_sword=p2.load_image(str(ASSETS/'player'/'sword.png'))
         hero_images={v['file'] for v in self.hero_data['animations'].values()}
-        sheets={file:p2.load_image(str(ASSETS/'player'/file)) for file in hero_images}
+        hero_scales=smoothsheets.sheet_scales([('player',self.hero_data['animations'])])
+        sheets={file:smoothsheets.load(p2,'player',file,hero_scales.get(('player',file)),C.SMOOTH_SPRITES) for file in hero_images}
         self.hero={name:sheets[a['file']] for name,a in self.hero_data['animations'].items()}
-        self.enemy_data=json.loads((ASSETS/'enemies'/'animations.json').read_text('utf-8'))
-        self.enemy_data.update(json.loads((ASSETS/'enemies'/'sentinel-registration.json').read_text('utf-8')))
-        self.enemy_data.update(json.loads((ASSETS/'enemies'/'floodguard-registration.json').read_text('utf-8')))
-        self.rebuilt_enemies=json.loads((ASSETS/'enemies'/'rebuilt-animations.json').read_text('utf-8'))
+        self.enemy_data=art(json.loads((ASSETS/'enemies'/'animations.json').read_text('utf-8')),'enemies','animations.json')
+        self.enemy_data.update(art(json.loads((ASSETS/'enemies'/'sentinel-registration.json').read_text('utf-8')),'enemies','sentinel-registration.json'))
+        self.enemy_data.update(art(json.loads((ASSETS/'enemies'/'floodguard-registration.json').read_text('utf-8')),'enemies','floodguard-registration.json'))
+        self.rebuilt_enemies=art(json.loads((ASSETS/'enemies'/'rebuilt-animations.json').read_text('utf-8')),'enemies','rebuilt-animations.json')
         self.enemy_data.update(self.rebuilt_enemies)
-        enemy_images={name:p2.load_image(str(ASSETS/'enemies'/name)) for name in {v['file'] for v in self.enemy_data.values()}}
+        enemy_scales=smoothsheets.sheet_scales([('enemies',self.enemy_data)])
+        enemy_images={name:smoothsheets.load(p2,'enemies',name,enemy_scales.get(('enemies',name)),C.SMOOTH_SPRITES)
+                      for name in {v['file'] for v in self.enemy_data.values()}}
         self.enemies={k:enemy_images[v['file']] for k,v in self.enemy_data.items()}
         self.enemy_weapons=json.loads((ASSETS/'enemies'/'weapons-v11.json').read_text('utf8'))
         self.enemy_weapon_image=p2.load_image(str(ASSETS/'enemies'/self.enemy_weapons['file']))
         self.backgrounds={k:p2.load_image(str(ASSETS/'backgrounds'/f'{k}.png'))
-                          for k in ('mountain','dojo','mountain-trail-v1','dojo-courtyard-v1','dojo-eaves',
-                                    'dojo-inner-hall','dojo-upper-gallery','dojo-epilogue','dojo-bell-court',
-                                    'mountain-waterway','watergate-courtyard','watergate-hall')}
+                          for k in C.SCENE_BACKGROUNDS}
         self.terrain=p2.load_image(str(ASSETS/'environment'/'terrain.png'))
         self.terrain_data=json.loads((ASSETS/'environment'/'terrain.json').read_text('utf-8'))
         self.support_data=json.loads((ASSETS/'environment'/'supports-v10.json').read_text('utf8'))
@@ -69,6 +73,7 @@ class Renderer:
         self.fx_images={k:p2.load_image(str(ASSETS/'fx'/f'{k}.png')) for k in self.fx_data}
         self.combat_fx=json.loads((ASSETS/'fx'/'rebuilt-combat.json').read_text('utf-8'))
         self.combat_fx_image=p2.load_image(str(ASSETS/'fx'/'rebuilt-combat.png'))
+        self.vfx=VfxEffects();self.vfx_dt=1/60
         self.clock=0.
         self.last_hero_pose=None
         self.pose_link=None
@@ -216,7 +221,9 @@ class Renderer:
                 self.stop_sound(0)
                 if 'enemy_swing' in self.sounds:self.stop_sound(6)
                 clash_played=True
-                if event['kind']=='parry':
+                if event['kind']=='parry' and not event.get('perfect',True):
+                    k='parry_block'   # a late block sounds short and dull; only a perfect parry rings
+                elif event['kind']=='parry':
                     self.audio_counter+=1
                     k=('parry1','parry3')[self.audio_counter%2]
                 else:
@@ -356,7 +363,7 @@ class Renderer:
         return dx,dy,angle
 
     def draw_hero(self, name, seconds, x, y, facing=1, height=148, frame=None, alpha=1., weapon=True, player=None, dt=0.,
-                  ground_weight=(0.,0.),tilt=0.,settle=0.):
+                  ground_weight=(0.,0.),tilt=0.,settle=0.,squash=(1.,1.)):
         anim=self.hero_data['animations'][name]
         i=(0 if name=='idle' else self.frame_at(anim,seconds)) if frame is None else frame
         f=anim['frames'][i]
@@ -372,7 +379,7 @@ class Renderer:
             return
         if name=='run' and frame is None and len(anim['frames'])==4:
             if (self.geometry_supported and self.run_parts['file']==anim['file']
-                    and self.draw_grounded_run(image,anim,seconds,x,y,facing,height,alpha,load_x,load_y,settle)):
+                    and self.draw_grounded_run(image,anim,f,seconds,x,y,facing,height,alpha,load_x,load_y,settle)):
                 return
             _,phase=sample_frame(anim,seconds)
             ratio=height/148
@@ -383,16 +390,28 @@ class Renderer:
                                        anim['referenceBodyHeight'],alpha,torso_x=load_x,torso_y=drop*ratio+load_y)
                 return
             y+=(3*(1-phase)+math.sin(math.pi*phase)*5)*ratio
+        elif name=='run' and frame is None and C.FOOT_PLANT and 'plantLink' in f:
+            # Hold the supporting sole on the ground while the pelvis travels over it.
+            _,phase=sample_frame(anim,seconds)
+            ratio=height/148
+            shift=plant_shift(anim['frames'],i,phase,scale,
+                              lambda k:C.MOVE_SPEED*anim['frames'][k]['durationMs']/1000*ratio)
+            self.draw_planted_pose(image,{**f,'supportLeg':plant_leg(f)},x,y,facing,scale,shift,
+                                   anim['referenceBodyHeight'],alpha,torso_x=load_x,torso_y=load_y)
+            return
+        elif name=='run' and settle and 'plantX' not in f:
+            y-=4.*settle*height/148
         image.opacify(alpha)
         if load_x or load_y:
             self.draw_weighted_pose(image,f,x,y,facing,scale,load_x,load_y,0.,ay-anim['referenceBodyHeight']*.35)
         else:
-            dx=facing*(w/2-ax)*scale
-            dy=(ay-h/2)*scale
+            sx,sy=squash
+            dx=facing*(w/2-ax)*scale*sx
+            dy=(ay-h/2)*scale*sy
             angle=facing*tilt
             sine,cosine=math.sin(angle),math.cos(angle)
             image.clip_composite_draw(left,image.h-top-h,w,h,angle,'h' if facing<0 else '',
-                x+dx*cosine-dy*sine,y+dx*sine+dy*cosine,w*scale,h*scale)
+                x+dx*cosine-dy*sine,y+dx*sine+dy*cosine,w*scale*sx,h*scale*sy)
         if name=='parry' and i in (3,6) and weapon:
             # The short exposed edge stays attached to the original grip
             # during the draw preparation, where the steel is easily lost.
@@ -403,7 +422,7 @@ class Renderer:
                          189,201,209,round(165*alpha))
         image.opacify(1.)
 
-    def draw_grounded_run(self,image,animation,seconds,x,y,facing,height,alpha,load_x,load_y,settle):
+    def draw_grounded_run(self,image,animation,pose,seconds,x,y,facing,height,alpha,load_x,load_y,settle):
         ratio=height/148
         phase=(seconds/.28)%1.
         compression=math.sin(math.pi*min(1.,phase/.82))
@@ -440,7 +459,7 @@ class Renderer:
                     local_y=start[1]+ty*parallel+tx/length*width
                     shade=round(255*depth)
                     vertices.append(p2.SDL_Vertex((x+facing*local_x*ratio,C.HEIGHT-y-local_y*ratio),
-                                                  (shade,shade,shade,round(255*alpha)),
+                                                  self.vertex_colour(shade,alpha),
                                                   ((part['origin'][0]+u)/image.w,(part['origin'][1]+v)/image.h)))
                 for k in range(1,len(part['polygon'])-1):triangles.extend((offset,offset+k,offset+k+1))
         points=(p2.SDL_Vertex*len(vertices))(*vertices)
@@ -448,15 +467,15 @@ class Renderer:
         if p2.SDL_RenderGeometry(p2.renderer,image.texture,points,len(points),indices,len(indices))<0:
             self.geometry_supported=False
             return False
-        pose=animation['frames'][0 if seconds%.56<.28 else 2]
         left,top,width,_=pose['rect']
         anchor_x,_=pose['anchor']
-        height_px=130
+        # In the tucked poses, keep the painted knee below the torso cut.
+        height_px=130 if 'supportLeg' in pose else 118
         scale=height/animation['referenceBodyHeight']
         # Pivot the integrated coat, sword and hand around the same hip as both legs.
         pitch=facing*(-.10-compression*.10+drive*.12+settle*.10)
         body_x=(width/2-anchor_x)*scale*facing
-        body_y=(121-height_px/2)*scale
+        body_y=(min(121,height_px)-height_px/2)*scale
         sine,cosine=math.sin(pitch),math.cos(pitch)
         image.opacify(alpha)
         image.clip_composite_draw(left,image.h-top-height_px,width,height_px,pitch,'h' if facing<0 else '',
@@ -499,15 +518,43 @@ class Renderer:
         else:
             index,phase=sample_frame(run,run_seconds)
             frame=run['frames'][index]
-            if 'supportLeg' not in frame or phase>.72:return 0.
-            own,target=run_touchdown(run,frame,148/run['referenceBodyHeight'])
-            shift,_,_=run_contact(phase,C.MOVE_SPEED*frame['durationMs']/1000,target-own)
-            plant=own+shift
+            scale=148/run['referenceBodyHeight']
+            if 'plantX' in frame:
+                plant=(frame['plantX']-frame['anchor'][0])*scale
+                if C.FOOT_PLANT and 'plantLink' in frame:
+                    plant+=plant_shift(run['frames'],index,phase,scale,
+                                       lambda k:C.MOVE_SPEED*run['frames'][k]['durationMs']/1000)
+            elif 'supportLeg' in frame and phase<=.72:
+                own,target=run_touchdown(run,frame,scale)
+                shift,_,_=run_contact(phase,C.MOVE_SPEED*frame['durationMs']/1000,target-own)
+                plant=own+shift
+            else:
+                return 0.
         animation=self.hero_data['animations'][name]
         pose=animation['frames'][self.frame_at(animation,seconds)]
         sole=(pose['plantX']-pose['anchor'][0])*148/animation['referenceBodyHeight']
         offset=start-player.x+face*(plant-sole)
         return max(-22.,min(22.,offset))
+
+    GHOST_PAIRS={('attack2','attack2-recover'),('attack2-recover','idle'),('attack2','idle')}
+    GHOST_TIME=.07
+
+    def draw_recover_ghost(self,player,name,seconds,frame,x,face,alpha):
+        """Codex sprite review #6: after the second cut the blade jumps -155 -> -49 -> -7 degrees between
+        single drawings. For 70 ms the previous drawing stays under the new one and fades, so the steel reads
+        as travelling down instead of teleporting."""
+        anim=self.hero_data['animations'].get(name)
+        index=(frame if frame is not None else 0 if name=='idle' else self.frame_at(anim,seconds)) if anim else None
+        previous=getattr(self,'hero_previous',None)
+        if previous and previous[0] is player and (previous[1],name) in self.GHOST_PAIRS and previous[3]==face:
+            self.hero_ghost=(player,previous[1],previous[2],face,self.clock)
+        self.hero_previous=(player,name,index,face)
+        ghost=getattr(self,'hero_ghost',None)
+        if not ghost or ghost[0] is not player or ghost[3]!=face:return
+        t=(self.clock-ghost[4])/self.GHOST_TIME
+        if t>=1. or player.action not in ('idle',):
+            self.hero_ghost=None;return
+        self.draw_hero(ghost[1],0.,x,player.y,face,alpha=alpha*.55*(1.-t)**2,frame=ghost[2])
 
     def draw_planted_pose(self,image,f,x,y,facing,scale,shift,body_height,alpha,torso_x=0.,torso_y=0.):
         left,top,w,h=f['rect']; ax,ay=f['anchor'];leg=f['supportLeg']
@@ -534,7 +581,7 @@ class Renderer:
                     n=len(points)-1
                     indices.extend((n-7,n-6,n,n-7,n,n-1))
         if self.geometry_supported:
-            vertices=(p2.SDL_Vertex*len(points))(*(p2.SDL_Vertex((px,py),(255,255,255,round(255*alpha)),(u,v))
+            vertices=(p2.SDL_Vertex*len(points))(*(p2.SDL_Vertex((px,py),self.vertex_colour(255,alpha),(u,v))
                                                    for px,py,u,v in points))
             triangles=(ctypes.c_int*len(indices))(*indices)
             if p2.SDL_RenderGeometry(p2.renderer,image.texture,vertices,len(points),triangles,len(indices))==0:
@@ -588,6 +635,9 @@ class Renderer:
             return 11*release,-2*release,0.
         return 0.,0.,0.
 
+    def additive(self,on):
+        p2.SDL_SetRenderDrawBlendMode(p2.renderer,p2.SDL_BLENDMODE_ADD if on else p2.SDL_BLENDMODE_BLEND)
+
     def mesh(self,points,indices):
         if not self.geometry_supported:return False
         vertices=(p2.SDL_Vertex*len(points))(*(p2.SDL_Vertex((x,C.HEIGHT-y),color) for x,y,color in points))
@@ -597,10 +647,19 @@ class Renderer:
             return False
         return True
 
+    def backlight(self,actor,game,camera):
+        """Faint cool halo behind each fighter so dark figures separate from dark rooms."""
+        colour,alpha=C.ACTOR_BACKLIGHT
+        if not alpha:return
+        boss=getattr(actor,'boss',False)
+        x=actor.x-camera;y=actor.y+(92 if boss else 76);rx,ry=(118,132) if boss else (100,112)
+        points=[(x,y,(*colour,alpha))]+[(x+math.cos(n*math.tau/32)*rx,y+math.sin(n*math.tau/32)*ry,(*colour,0)) for n in range(32)]
+        self.mesh(points,[j for n in range(32) for j in (0,n+1,(n+1)%32+1)])
+
     def shadow(self,actor,game,camera):
         ground=max([C.GROUND]+[top for x,top,width in game.stage['platforms'] if x-15<actor.x<x+width+15 and top<=actor.y+.1])
         distance=max(0.,actor.y-ground)
-        opacity=round(95*max(.15,1-distance/380))
+        opacity=round(C.SHADOW_OPACITY*max(.15,1-distance/380))
         radius=(47 if actor is game.player else 53 if actor.boss else 40)*max(.55,1-distance/600)
         x=actor.x-camera;y=ground+2
         points=[(x,y,(3,5,8,opacity))]+[(x+math.cos(n*math.tau/24)*radius,y+math.sin(n*math.tau/24)*9,(3,5,8,0)) for n in range(24)]
@@ -711,17 +770,15 @@ class Renderer:
         return enemy.kind,i
 
     def visible_enemy_pose(self,enemy):
-        # Preserve the calibrated blade crossing on the contact tick.
-        if enemy.alive and enemy.deflect_left>=.219 and enemy.state!='transition':
-            return None if enemy.duel=='lesson' else self.enemy_pose(enemy)
+        # Preserve the calibrated blade crossing on the contact tick, unless the
+        # parried clip was redrawn (v14): then its first frame is the contact pose.
+        if (enemy.alive and enemy.deflect_left>=.219 and enemy.state!='transition'
+                and not self.rebuilt_enemies.get(f'rebuilt-{enemy_sprite_family(enemy)}-parried',{}).get('redrawn')):
+            return self.enemy_pose(enemy)
         return rebuilt_enemy_pose(enemy,self.rebuilt_enemies) or self.enemy_pose(enemy)
 
     def draw_enemy(self, enemy, camera):
-        pose=self.visible_enemy_pose(enemy)
-        if pose is None:
-            self.draw_duel_enemy(enemy,camera)
-            return
-        asset,i=pose
+        asset,i=self.visible_enemy_pose(enemy)
         data=self.enemy_data[asset]
         image=self.enemies[asset]
         f=data['frames'][i]
@@ -749,6 +806,14 @@ class Renderer:
             tip_x,tip_y=f['tip']
             dx=max(-44.,min(8.,enemy.facing*(guard_x-enemy.x)-(tip_x-ax)*scale))
             dy=max(-8.,min(48.,guard_y-enemy.y-(ay-tip_y)*scale+6.))
+        if (asset=='rebuilt-floodguard-thrust' and enemy.alive and enemy.state=='windup'
+                and not enemy.returning_thrust and enemy.deflect_left<=0):
+            # The drawn windup (F2, 510 ms) already holds the spear near full reach. Draw the weight and the
+            # spear back over the planted boots through F2, then release it over F3-F4 so the tip visibly
+            # travels into the F5 strike.
+            progress=1-enemy.timer/max(.001,enemy.windup_total)
+            load=smooth(progress/.75)*(1-smooth((progress-.86)/.14))
+            dx,dy,shoe=-18.*load,-4.*load,0.
         def draw_body(opacity):
             if asset.endswith('-gait'):
                 stride=144 if enemy.boss else 110
@@ -761,24 +826,49 @@ class Renderer:
                     sink+=2.5*push
                 self.draw_planted_pose(image,f,x,enemy.y,enemy.facing,scale,shift,data['referenceBodyHeight'],opacity,
                                        torso_x=lean,torso_y=sink)
+            elif C.FOOT_PLANT and 'plantLink' in f and asset.endswith('-walk') and enemy.state=='approach' and enemy.moving:
+                # Approach steps keep the supporting sole on one spot (frames carry plantX / plantLink).
+                stride=144 if enemy.boss else 110
+                total=data['durationMs']/1000
+                _,phase=sample_frame(data,(enemy.walk_time*C.ENEMIES[enemy.kind]['speed']%stride)/stride*total)
+                shift=plant_shift(data['frames'],i,phase,scale,
+                                  lambda k:stride*data['frames'][k]['durationMs']/1000/total)
+                # The walk art moves its planted boot up to ~28 px between frames; bending the leg that far
+                # drags the passing boot with it. A soft 16 px limit keeps both boots whole.
+                shift=16.*math.tanh(shift/16.)
+                self.draw_planted_pose(image,{**f,'supportLeg':plant_leg(f)},x,enemy.y,enemy.facing,scale,shift,
+                                       data['referenceBodyHeight'],opacity)
             elif dx or dy or shoe:
                 self.draw_weighted_pose(image,f,x,enemy.y,enemy.facing,scale,dx,dy,shoe,ay-data['referenceBodyHeight']*.28)
             else:
                 image.clip_composite_draw(left,image.h-top-h,w,h,0,'h' if enemy.facing<0 else '',
                     x+enemy.facing*(w/2-ax)*scale,enemy.y+(ay-h/2)*scale,w*scale,h*scale)
-        draw_body(alpha)
+        base_x=x
+        def draw_lit(offset,k):
+            nonlocal x
+            x=base_x+offset
+            image.opacify(alpha*k)
+            draw_body(alpha*k)
+            x=base_x
+        self.lit(image,draw_lit,1.)
+        image.opacify(alpha)
         if asset.endswith('-parried') and asset not in self.rebuilt_enemies:
             self.deflected_weapon(enemy,f,data,camera)
-        if enemy.alive and enemy.hurt>enemy.hurt_duration*.67:
+        if enemy.alive and enemy.hit_flash>0:
+            flash=.8*enemy.hit_flash/C.HIT_FLASH
             p2.SDL_SetTextureBlendMode(image.texture,p2.SDL_BLENDMODE_ADD)
-            image.opacify(.48)
-            draw_body(.48)
+            image.opacify(flash)
+            draw_body(flash)
             p2.SDL_SetTextureBlendMode(image.texture,p2.SDL_BLENDMODE_BLEND)
         image.opacify(1.)
         if not enemy.alive: return
         if not enemy.boss and not enemy.gatekeeper:
             box(x-27,enemy.y+155,54,5,(15,19,25))
             box(x-26,enemy.y+156,52*enemy.hp/enemy.max_hp,3,RED)
+            if enemy.posture>0:
+                box(x-27,enemy.y+150,54,4,(15,19,25))
+                box(x-26,enemy.y+151,52*enemy.posture/enemy.posture_cap,2,GOLD)
+        if enemy.broken:self.text('일섬',x,enemy.y+(255 if enemy.boss else 225),24,GOLD,True)
         self.skin.enemy_cue(enemy,x)
         if enemy.state=='guard':self.text('받아치기 준비',x,enemy.y+(242 if enemy.boss else 217),18,GOLD,True)
 
@@ -804,30 +894,6 @@ class Renderer:
             x+dx*cosine-dy*sine,y+dx*sine+dy*cosine,w*scale,h*scale)
         image.opacify(1.)
 
-    def draw_duel_enemy(self,enemy,camera):
-        x=enemy.x-camera
-        y=enemy.y
-        if not enemy.alive:
-            fall=smooth((enemy.elapsed-.07)/.24)
-            alpha=max(0.,1.-max(0.,enemy.elapsed-.35)/.65)
-            if alpha>0.:
-                self.draw_duel_pose('enemy','hurt',x,y,enemy.facing,144,alpha,enemy.facing*1.37*fall)
-            return
-        if enemy.deflect_left>0.:
-            pose='recoil'
-        elif enemy.hurt>0. or enemy.state=='stunned':pose='hurt'
-        elif enemy.state=='windup':pose='windup'
-        elif enemy.state=='active':pose='strike'
-        elif enemy.state=='approach' and enemy.moving:
-            poses=('step_a','pass_a','step_b','pass_b')
-            stance=math.floor(enemy.walk_time*4*C.ENEMIES['sword']['speed']/110)%4
-            pose=poses[stance]
-        else:pose='idle'
-        self.draw_duel_pose('enemy',pose,x,y,enemy.facing,144)
-        box(x-27,y+155,54,5,(15,19,25))
-        box(x-26,y+156,52*enemy.hp/enemy.max_hp,3,RED)
-        self.skin.enemy_cue(enemy,x)
-
     def duel_blade(self,group,pose,x,y,face,height):
         data=self.duel_atlases[group]
         frame=data['frames'][pose]
@@ -836,15 +902,6 @@ class Renderer:
         return tuple((x+face*(px-ax)*scale,y+(ay-py)*scale) for px,py in (frame['grip'],frame['tip']))
 
     def contact_point(self,context,hint):
-        if self.duel_scene and context.get('grounded',True) and 'duel_enemy' in context:
-            hero_blade=self.duel_blade('hero','contact',*context['origin'],context['facing'],148)
-            enemy_blade=self.duel_blade('enemy','recoil',*context['duel_enemy'],144)
-            intersection=blade_intersection(hero_blade,enemy_blade)
-            if intersection:return intersection
-            grip,tip=hero_blade
-            dx,dy=tip[0]-grip[0],tip[1]-grip[1]
-            part=max(0.,min(1.,((hint[0]-grip[0])*dx+(hint[1]-grip[1])*dy)/(dx*dx+dy*dy)))
-            return grip[0]+dx*part,grip[1]+dy*part
         return parry_contact(self.hero_data['animations']['parry'],self.hero_data['weapon'],
                              *context['origin'],context['facing'],hint,
                              seconds=context.get('pose_time',0.),feedback=context.get('pose_feedback',.22))
@@ -919,13 +976,42 @@ class Renderer:
             for i in range(2,len(points),2):
                 p2.draw_line(*map(round,points[i-2][:2]),*map(round,points[i][:2]),176,205,222)
 
+    @staticmethod
+    def scene_name(game):
+        backgrounds=('mountain','mountain-trail-v1','dojo-courtyard-v1','dojo-inner-hall','dojo')
+        eaves=game.stage_index==2 and game.route=='upper'
+        return game.stage.get('background','dojo-eaves' if eaves else backgrounds[game.stage_index])
+
+    def actor_tint(self,game):
+        return C.ACTOR_TINT.get(self.scene_name(game),(255,255,255))
+
+    def vertex_colour(self,shade,alpha):
+        """Vertex RGBA for textured geometry: SDL_RenderGeometry ignores texture colour mod,
+        so the scene tint set by `lit` is multiplied in here."""
+        r,g,b=getattr(self,'draw_tint',(255,255,255))
+        return (round(r*shade/255),round(g*shade/255),round(b*shade/255),round(255*alpha))
+
+    def lit(self,image,draw,shift):
+        """Draw an actor in the scene's light: an additive rim copy shifted toward the light, then the tinted body.
+        `draw(offset_x, opacity_scale)` must draw the actor once."""
+        tint=getattr(self,'frame_tint',(255,255,255))
+        if tint==(255,255,255):
+            draw(0.,1.);return
+        p2.SDL_SetTextureColorMod(image.texture,*tint)
+        self.draw_tint=tint
+        p2.SDL_SetTextureBlendMode(image.texture,p2.SDL_BLENDMODE_ADD)
+        draw(C.ACTOR_RIM_SIDE*C.ACTOR_RIM_OFFSET*shift,C.ACTOR_RIM_ALPHA)
+        p2.SDL_SetTextureBlendMode(image.texture,p2.SDL_BLENDMODE_BLEND)
+        draw(0.,1.)
+        self.draw_tint=(255,255,255)
+        p2.SDL_SetTextureColorMod(image.texture,255,255,255)
+
     def environment(self, game, camera):
         boss=game.stage_index==C.FINAL_STAGE
         indoor=game.stage_index>=C.FINAL_STAGE-1
-        backgrounds=('mountain','mountain-trail-v1','dojo-courtyard-v1','dojo-inner-hall','dojo')
         eaves=game.stage_index==2 and game.route=='upper'
         stage=game.stage
-        scene=stage.get('background','dojo-eaves' if eaves else backgrounds[game.stage_index])
+        scene=self.scene_name(game)
         sluice=scene=='watergate-hall'
         bg=self.backgrounds[scene]
         if indoor or scene=='dojo-bell-court':
@@ -942,6 +1028,12 @@ class Renderer:
         if scene in ('mountain-waterway','watergate-courtyard','watergate-hall'):tint=(17,37,43)
         if scene=='dojo-upper-gallery':tint=(21,33,43)
         box(0,0,C.WIDTH,C.HEIGHT,tint,55 if not boss else 45)
+        haze=C.GROUND_HAZE.get(scene)
+        if haze:
+            # Fade the scene's own dark colour up from the floor line so actors stand in the place, not in front of it.
+            low=(*haze,C.GROUND_HAZE_ALPHA);high=(*haze,0)
+            top=C.GROUND+C.GROUND_HAZE_HEIGHT
+            self.mesh([(0,C.GROUND,low),(C.WIDTH,C.GROUND,low),(C.WIDTH,top,high),(0,top,high)],[0,1,2,0,2,3])
         if not boss:
             if game.stage_index==1 or scene=='watergate-courtyard':
                 for n in range(44):
@@ -1033,8 +1125,14 @@ class Renderer:
             radius=58 if wave['large'] else 34
             fall_speed=wave.get('fall_speed',0.)
             angle=-wave['facing']*math.atan2(fall_speed,wave.get('speed',680.))
-            self.draw_fx('sword-slash',.22,x,y,radius/45,wave['facing'],alpha=.71 if wave['large'] else .49,
-                         color=GOLD if wave.get('fusion') or fall_speed else TEAL,angle=angle)
+            color=GOLD if wave.get('fusion') or fall_speed else TEAL
+            if C.VFX_V2 and hasattr(self,'vfx'):
+                self.additive(True)
+                vfx_crescent(self.mesh,x,y+radius*.3,radius*1.05,wave['facing'],color,235 if wave['large'] else 190,angle)
+                self.additive(False)
+            else:
+                self.draw_fx('sword-slash',.22,x,y,radius/45,wave['facing'],alpha=.71 if wave['large'] else .49,
+                             color=color,angle=angle)
         if 'echo' in game.player.augments and game.player.opening_mark:
             x,y,facing,_,_=game.player.opening_mark
             self.draw_hero('parry',0,x-camera,y,facing,frame=1,alpha=.23,weapon=False)
@@ -1057,21 +1155,33 @@ class Renderer:
                     box(edge-side*6-2,y+10,4,6,color,alpha)
                 p2.draw_line(x+side*10,y+3,x,y+11,*color,alpha)
                 p2.draw_line(x,y+11,x+side*10,y+18,*color,alpha)
+        v2=C.VFX_V2 and hasattr(self,'vfx')
+        if v2 and getattr(self,'_vfx_stage',None)!=(id(game),game.stage_index):
+            self._vfx_stage=(id(game),game.stage_index);self.vfx.clear()
         for e in game.effects:
             x=e['x']-camera; y=e['y']; t=1-e['life']/e['max_life']
             age=e['max_life']-e['life']
             a=round((1-t)*235)
+            fresh=v2 and not e.get('_vfx')
+            if fresh:
+                e['_vfx']=True
+                self.vfx.spawn(e)
             if e['kind']=='retreat':
                 self.draw_duel_pose('augment-retreat','guard',x,y,e['facing'],148,alpha=.18*(1-t))
             elif e['kind']=='stomp':
                 half=C.STOMP_RADIUS*min(1.,t*3.8+.16)
                 p2.draw_line(x-half,y+8,x+half,y+8,*TEAL,a)
-                for direction in (-1,1):
-                    self.draw_fx('sword-slash',.11+t*.35,x+direction*half*.57,y+19,.95,direction,alpha=a/255,color=TEAL)
+                if v2:
+                    if fresh:self.vfx.ground_wave(e['x'],e['y'],TEAL,C.STOMP_RADIUS,e['max_life'])
+                else:
+                    for direction in (-1,1):
+                        self.draw_fx('sword-slash',.11+t*.35,x+direction*half*.57,y+19,.95,direction,alpha=a/255,color=TEAL)
             elif e['kind']=='fall_edge_impact':
                 radius=C.FALL_EDGE_RADIUS*(.28+.72*min(1.,t*3))
                 p2.draw_line(x-radius,y+5,x+radius,y+5,*GOLD,a)
-                self.draw_fx('hit-spark',.07+t*.29,x,y+12,1.6,1,alpha=a/255,color=GOLD)
+                if v2:
+                    if fresh:self.vfx.burst(e['x'],y+12,GOLD,1.3,up=True);self.vfx.dust(e['x'],y,1.5)
+                else:self.draw_fx('hit-spark',.07+t*.29,x,y+12,1.6,1,alpha=a/255,color=GOLD)
             elif e['kind']=='seal_burst':
                 rise=e['height']*min(1.,.40+t*3.4)
                 span=e['radius']*(.55+.45*min(1.,t*5.))
@@ -1081,7 +1191,9 @@ class Renderer:
                             (x+side*span*.34,y+rise),(x+side*span*.18,y+rise*.36)]
                     self.mesh([(*point,(*TEAL,round(a*.50))) for point in points],(0,1,3,1,2,3))
                     p2.draw_line(*points[1],*points[2],*INK,a)
-                self.draw_fx('hit-spark',.16+t*.38,x,y+rise*.33,1.25,1,alpha=a/255,color=TEAL)
+                if v2:
+                    if fresh:self.vfx.burst(e['x'],y+30,TEAL,1.1,up=True)
+                else:self.draw_fx('hit-spark',.16+t*.38,x,y+rise*.33,1.25,1,alpha=a/255,color=TEAL)
             elif e['kind']=='prism_rain':
                 elapsed=e['max_life']-e['life']
                 fall=max(0.,min(1.,1-(e['impact']-elapsed)/.15))
@@ -1091,13 +1203,19 @@ class Renderer:
                 box(x-2,tip+12,4,31,INK,a)
                 box(x-5,tip+45,10,2,GOLD,a)
                 if fall>=1.:
-                    self.draw_fx('sword-slash',.1+t*.35,x,y+35,.85,1,alpha=a/255,color=GOLD)
+                    if v2:
+                        if not e.get('_landed'):e['_landed']=True;self.vfx.burst(e['x'],y+30,GOLD,.8,ring=False,up=True)
+                    else:self.draw_fx('sword-slash',.1+t*.35,x,y+35,.85,1,alpha=a/255,color=GOLD)
             elif e['kind']=='prism_shade':
                 if e['life']>.26:continue
                 t=1-e['life']/.26
                 self.draw_hero('attack',.25,x,y,e['facing'],frame=4,alpha=.64*(1-t))
-                self.draw_fx('sword-slash',.07+t*.48,x+e['facing']*40,y+90,1.65,e['facing'],alpha=.56,
-                             color=GOLD if e.get('fusion') else TEAL)
+                if v2:
+                    if not e.get('_shade'):
+                        e['_shade']=True
+                        self.vfx.slash(e['x']+e['facing']*40,y+90,e['facing'],2,0.,1.3,GOLD if e.get('fusion') else TEAL,.26)
+                else:self.draw_fx('sword-slash',.07+t*.48,x+e['facing']*40,y+90,1.65,e['facing'],alpha=.56,
+                                  color=GOLD if e.get('fusion') else TEAL)
             elif e['kind']=='roof_reflect':
                 contact_x,y=self.contact_point(e,(e['x'],e['y']))
                 x=contact_x-camera
@@ -1125,7 +1243,7 @@ class Renderer:
                     pin_tip=True
                 elif e.get('airborne'):
                     art=self.hero_data['animations'][f'air-cut-{combo+1}']
-                    pose=art['frames'][1]
+                    pose=art['frames'][art['impactFrame']]
                     ax,ay=pose['anchor'];gx,gy=pose['grip'];tx,ty=pose['tip']
                     art_scale=148/art['referenceBodyHeight']
                     x+=face*((tx-ax)*art_scale-43)
@@ -1134,8 +1252,12 @@ class Renderer:
                     height_ratio=.76
                     pin_tip=True
                 color=GOLD if e.get('enhanced') else TEAL if e.get('echo') or e.get('backcut') else None
-                self.draw_combat_fx('slash',age,x,y,face,scale,
-                                    .52 if e.get('echo') else .92,angle,height_ratio,color,pin_tip=pin_tip)
+                if v2:
+                    if fresh:
+                        self.vfx.slash(x+camera,y,face,combo,angle,scale*(1.12 if pin_tip else 1.),color,e['max_life'])
+                else:
+                    self.draw_combat_fx('slash',age,x,y,face,scale,
+                                        .52 if e.get('echo') else .92,angle,height_ratio,color,pin_tip=pin_tip)
             elif e['kind']=='number':
                 color=RED if e.get('bleed') else INK if e.get('braced') else GOLD
                 self.text(e['text'],x,y+t*32,21 if e.get('finisher') else 18,color,True)
@@ -1143,13 +1265,17 @@ class Renderer:
                 if 'origin' in e:
                     contact=self.contact_point(e,(e['x'],e['y']))
                     x,y=contact[0]-camera,contact[1]
-                self.draw_combat_fx('parry',age,x,y,e.get('facing',1),.89)
+                if v2:
+                    if fresh:self.vfx.parry(x+camera,y,e.get('facing',1),strong=e.get('perfect',True) and not e.get('counter'))
+                else:
+                    self.draw_combat_fx('parry',age,x,y,e.get('facing',1),.89)
             elif e['kind']=='brace':
-                self.draw_fx('parry',t*.28,x,y,.65,e.get('facing',1),alpha=.78)
+                if not v2:self.draw_fx('parry',t*.28,x,y,.65,e.get('facing',1),alpha=.78)
             elif e['kind']=='heal':
                 p2.draw_circle(int(x),int(y),int(25+t*30),*TEAL,a)
                 self.text('+ 회복',x,y+35+t*40,18,TEAL,True)
             elif e['kind'] in ('hit','hurt'):
+                if v2:continue
                 self.draw_combat_fx('hit',age,x,y,e.get('facing',1),1.12 if e.get('finisher') else .92)
                 color=RED if e['kind']=='hurt' else GOLD
                 facing=e.get('facing',1)
@@ -1158,20 +1284,27 @@ class Renderer:
                     sx=x+facing*math.cos(angle)*distance;sy=y+math.sin(angle)*distance
                     p2.draw_line(int(sx),int(sy),int(sx+facing*(3+(1-t)*4)),int(sy+math.sin(angle)*3),*color,a)
             elif e['kind']=='land':
-                self.draw_combat_fx('landing',age,x,y+2,scale=.67+.16*min(e['power'],1.5))
+                if not v2:self.draw_combat_fx('landing',age,x,y+2,scale=.67+.16*min(e['power'],1.5))
             elif e['kind']=='combat_label':
                 self.skin.toast(e['text'],x,y+t*14,130)
             elif e['kind']=='enemy_slash':
-                self.draw_enemy_swing_fx(game,e,age,camera)
+                self.draw_enemy_swing_fx(game,e,age,camera,fresh if v2 else None)
         for enemy in game.living:
             if enemy.boss and enemy.state=='transition':
-                self.draw_combat_fx('phase',enemy.elapsed-.095,enemy.x-camera,enemy.y+8,enemy.facing,alpha=.70)
+                if v2:
+                    if not getattr(enemy,'_vfx_phase',False):
+                        enemy._vfx_phase=True;self.vfx.phase(enemy.x,enemy.y)
+                else:self.draw_combat_fx('phase',enemy.elapsed-.095,enemy.x-camera,enemy.y+8,enemy.facing,alpha=.70)
+        if v2:
+            self.vfx.update(self.vfx_dt)
+            self.vfx.draw(self.mesh,camera,screen=lambda a:box(0,0,C.WIDTH,C.HEIGHT,(255,255,255),a),additive=self.additive)
 
-    def draw_enemy_swing_fx(self,game,e,age,camera):
+    def draw_enemy_swing_fx(self,game,e,age,camera,fresh=None):
         face=e.get('facing',1)
         name='thrust' if e.get('thrust') else 'low' if e.get('attack')=='sweep' or e.get('low_cut') else 'slash'
         scale={'thrust':.87,'low':.78,'slash':.98}[name]
         x,y=e['x']-camera,e['y']
+        angle=face*.42 if e.get('rising') else 0.
         pin_tip=False
         clip=self.rebuilt_enemies.get(e.get('art'))
         if clip:
@@ -1184,7 +1317,17 @@ class Renderer:
                 gain=clip['displayBodyHeight']/clip['referenceBodyHeight']
                 x,y=ox-camera+face*(tx-ax)*gain,oy+(ay-ty)*gain
                 pin_tip=True
-        self.draw_combat_fx(name,age,x,y,face,scale,.86,face*.42 if e.get('rising') else 0.,pin_tip=pin_tip)
+                if 'grip' in frame:
+                    gx,gy=frame['grip']
+                    angle=face*math.atan2(gy-ty,tx-gx)
+        if fresh is not None:
+            # v2: the enemy's cut is drawn in warm steel so it reads apart from the player's white arcs.
+            if fresh:
+                wx=x+camera
+                if name=='thrust':self.vfx.thrust(wx,y,face,face*angle if pin_tip else 0.,(255,170,140),170*scale,e['max_life'])
+                else:self.vfx.slash(wx,y,face,2 if name=='low' else 0,angle,scale*(.9 if name=='low' else 1.),(255,176,150),e['max_life'])
+            return
+        self.draw_combat_fx(name,age,x,y,face,scale,.86,angle,pin_tip=pin_tip)
 
     def draw_combat_fx(self,name,age,x,y,face=1,scale=1.,alpha=1.,angle=0.,height_ratio=1.,color=None,*,pin_tip=False):
         data=self.combat_fx[name]
@@ -1314,7 +1457,7 @@ class Renderer:
                 if hasattr(self,'bindings'):
                     keys={action:p2.SDL_GetKeyName(key).decode('utf8') for action,key in self.bindings.items()}
                 else:
-                    keys={'left':'A','right':'D','jump':'SPACE','attack':'Z','parry':'X','heal':'Q'}
+                    keys={'left':'A','right':'D','jump':'SPACE','attack':'Z','parry':'X','heal':'Q','skill':'E'}
                 practice=getattr(game,'practice_drill','')
                 heal_help=('연습에서는 대련을 다시 시작할 때 체력 회복' if practice else
                            '심화 삼연전에는 회복약이 없다' if getattr(game,'mode','')=='gauntlet_master' else
@@ -1322,14 +1465,16 @@ class Renderer:
                 rows=[(keys['left']+' / '+keys['right'],'좌우 이동 · 보는 방향으로 검격'),
                       (keys['jump'],'점프 · 공중 검격/패링 가능'),
                       ('좌클릭 / '+keys['attack'],'클릭마다 검격 · 추가 입력으로 연격'),
-                      ('우클릭 / '+keys['parry'],'적 타격 직전에 정면에서 패링'),
-                      (keys['heal'],heal_help)]
+                      ('우클릭 / '+keys['parry'],'타격 직전 정면 패링 · 빠를수록 정확'),
+                      (keys['heal'],heal_help),
+                      (keys.get('skill','E'),f'검기 {C.KI_SKILL_COST} 소모 · 넓고 강한 검기베기')]
                 if getattr(self,'gamepad_active',False):
                     rows=[('스틱·십자키','좌우 이동 · 보는 방향으로 검격'),('A','점프 · 메뉴 확인'),
-                          ('X','검격 · 추가 입력으로 연격'),('RB','적 타격 직전에 정면에서 패링'),('Y',heal_help)]
+                          ('X','검격 · 추가 입력으로 연격'),('RB','타격 직전 정면 패링 · 빠를수록 정확'),('Y',heal_help),
+                          ('LB',f'검기 {C.KI_SKILL_COST} 소모 · 넓고 강한 검기베기')]
                     self.text('Start 일시정지 · B 돌아가기',145,140,18,MUTED)
                 for i,(key,desc) in enumerate(rows):
-                    y=550-i*59;self.text(key,145,y,21,TEAL);self.text(desc,310,y,18,INK)
+                    y=550-i*52;self.text(key,145,y,21,TEAL);self.text(desc,310,y,18,INK)
                 self.text('검사: 짧은 베기 · 창병: 긴 찌르기',145,232,18,GOLD)
                 self.text('도장주: 2페이즈 · 사망 시 처음부터',145,202,18,INK)
                 if game.gauntlet_round is not None:
@@ -1430,8 +1575,7 @@ class Renderer:
         if not clear and game.last_hit:self.text(last_hit_text(game.last_hit),640,292,18,INK,True)
 
     def draw(self, game, dt, mouse=(0,0), gallery=None):
-        self.clock+=dt
-        self.duel_scene=any(enemy.duel=='lesson' for enemy in game.enemies)
+        self.clock+=dt;self.vfx_dt=dt
         hp=game.player.hp
         if game.state=='dead':self.hp_delay=self.hp_trail=0.
         elif hp<self.hp_seen:self.hp_delay=.22
@@ -1447,13 +1591,17 @@ class Renderer:
         if game.ending_left>0:self.epilogue(game,mouse);return
         # Negative native viewports can discard the world on SDL/D3D drivers.
         # Shake world coordinates instead, leaving the HUD and viewport intact.
-        camera=game.camera+(math.sin(self.clock*111)*game.shake if self.shake_enabled else 0.)
+        kick_dir,kick_left=getattr(game,'kick',(1,0.))
+        kick=kick_dir*C.EXECUTE_KICK*(kick_left/C.EXECUTE_KICK_TIME)**2
+        camera=game.camera+(math.sin(self.clock*111)*game.shake+kick if self.shake_enabled else 0.)
+        self.frame_tint=self.actor_tint(game)
         self.environment(game,camera)
         for enemy in game.living:
             if enemy.state in ('windup','active') and enemy.current_attack in ('sweep','drop'):
                 self.enemy_threat(enemy,camera)
         for actor in [*game.enemies,game.player]:
             if actor is game.player or actor.alive or actor.elapsed<.5:self.shadow(actor,game,camera)
+        for actor in [*game.living,game.player]:self.backlight(actor,game,camera)
         p=game.player
         name=('attack' if p.combo_index==0 else f'attack{p.combo_index+1}') if p.action=='attack' else p.action if p.action in ('parry','hurt','death') else 'jump' if not p.grounded else 'run' if p.moving else 'idle'
         if p.action=='idle' and p.grounded and p.landing_left>0:
@@ -1473,6 +1621,7 @@ class Renderer:
         if name=='parry':seconds=parry_pose_time(self.hero_data['animations']['parry'],seconds,p.parry_feedback)
         if p.action=='attack' and not p.grounded:
             name=f'air-cut-{p.combo_index+1}'
+            seconds+=1e-8
         elif p.action=='attack':
             run_entry=0.
             if p.attack_from_run and p.grounded:
@@ -1493,13 +1642,22 @@ class Renderer:
             face=p.counter_facing
         brake_elapsed=C.RUN_STOP_TIME-p.brake_left
         if (name=='brake' and p.action=='idle' and brake_elapsed<.036 and p.brake_origin
-                and p.brake_origin[2]==face and self.geometry_supported):
+                and p.brake_origin[2]==face and self.geometry_supported
+                and 'carry' not in self.hero_data['animations']):  # with carry art, carry is the first beat
             # Finish dropping the free boot before committing to the full-body brake drawing.
             name,seconds='run',p.brake_origin[1]
             settle=smooth(brake_elapsed/.036)
         frame=None
         if name=='jump':
             frame=5 if p.grounded else 0 if p.vy>585 else 1 if p.vy>300 else 2 if p.vy>0 else 3 if p.vy>-300 else 4
+        name=sword_carry_pose(name,action=p.action,grounded=p.grounded,moving=p.moving,run_time=p.run_time,
+                              brake_elapsed=brake_elapsed,jump_frame=frame if name=='jump' else None,
+                              available='carry' in self.hero_data['animations'])
+        if name=='carry':frame=0
+        if p.action=='idle' and p.counter_left<=0:
+            name=attack_recover_pose(name,recover_left=p.recover_left,grounded=p.grounded,
+                                     available='attack2-recover' in self.hero_data['animations'])
+            if name=='attack2-recover':frame=0
         damage_flash=p.invulnerable>0 and (game.stage_time>=C.STAGE_ENTRY_GRACE or p.action=='hurt')
         alpha=.45 if damage_flash and int(self.clock*16)%2 else 1.
         if p.counter_left>C.COUNTER_DISPLAY-.12:alpha=1.
@@ -1508,7 +1666,7 @@ class Renderer:
         for enemy in sorted(game.enemies,key=lambda e:e.alive):self.draw_enemy(enemy,camera)
         draw_x=p.x-camera
         ground_weight=(0.,0.)
-        if name in ('brake','run-ready'):
+        if name in ('brake','run-ready','carry'):
             align=self.brake_alignment(p,face,name,seconds)
             if p.action=='idle':
                 align*=smooth((p.brake_left/C.RUN_STOP_TIME-.4)/.6)
@@ -1520,26 +1678,16 @@ class Renderer:
             settle=smooth(p.brake_left/C.RUN_STOP_TIME)
             ground_weight=(7.*settle,-7.*settle)
         augment_pose=augment_player_pose(p,self.duel_atlases)
-        duel_pose=augment_pose
-        if not duel_pose and self.duel_scene and p.grounded and not p.counter_left:
-            action='brake' if settle>0. else name
-            time=p.action_time if action in ('attack','parry') else seconds
-            duel_pose=duel_player_pose(action,time,p.parry_feedback,p.attack_fired)
-        if duel_pose:
-            group,pose=duel_pose
-            lift=0.
-            if augment_pose:
-                draw_x=p.x-camera
-            if group=='run' and 'sole' not in self.duel_atlases['run']['frames'][pose]:
-                # The full-body cels share a pelvis origin. A sole offset would snap that origin between poses.
-                phase=seconds%.28
-                lift=4.*math.sin(math.pi*(phase-.22)/.06)
+        if augment_pose:
+            group,pose=augment_pose
             floor=game._landing_surface(p.x,p.y,C.GROUND) if pose=='plunge' else None
-            self.draw_duel_pose(group,pose,draw_x,p.y+lift,p.facing if augment_pose else face,148,alpha,floor=floor)
+            self.draw_duel_pose(group,pose,p.x-camera,p.y,p.facing,148,alpha,floor=floor)
         else:
-            self.draw_hero(name,seconds,draw_x,p.y,face,alpha=alpha,frame=frame,ground_weight=ground_weight,tilt=tilt,
-                           settle=settle)
-        if name=='parry' and p.parry_feedback>0 and not duel_pose:
+            squash=landing_squash(p.landing_left,C.LANDING_POSE) if name=='jump' and p.grounded else (1.,1.)
+            self.draw_recover_ghost(p,name,seconds,frame,draw_x,face,alpha)
+            self.lit(self.hero[name],lambda dx,k:self.draw_hero(name,seconds,draw_x+dx,p.y,face,alpha=alpha*k,frame=frame,
+                           ground_weight=ground_weight,tilt=tilt,settle=settle,squash=squash),1.)
+        if name=='parry' and p.parry_feedback>0 and not augment_pose:
             self.draw_quickdraw_arc(p.x-camera,p.y+77,face,.22-p.parry_feedback)
         # The readied thrust runs in front of the coat at close range.
         for enemy in game.enemies:

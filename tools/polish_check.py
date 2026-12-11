@@ -8,9 +8,9 @@ BASE=ROOT/'verification'/'polish'
 
 
 def audio_metrics():
-    from bladegame.config import SOUND_FILES
+    from bladegame.config import AMBIENCE_FILE, SLUICE_AMBIENCE_FILE, DOJO_MUSIC, SOUND_FILES
     result=[]
-    active={ROOT/'assets'/'audio'/n for n in SOUND_FILES.values()}
+    active={ROOT/'assets'/'audio'/n for n in (*SOUND_FILES.values(),AMBIENCE_FILE,SLUICE_AMBIENCE_FILE,*DOJO_MUSIC)}
     for file in sorted(active):
         with wave.open(str(file),'rb') as sound:
             samples=array.array('h',sound.readframes(sound.getnframes()))
@@ -30,11 +30,77 @@ def style_runs():
         game=Game(104);game.start()
         for frame in range(18000):
             if game.state=='reward':
-                index=game.choices.index(style) if game.stage_index==0 else autoplay.choose(game)
+                index=game.choices.index(style) if style in game.choices else autoplay.choose(game)
                 game.choose(index)
             game.tick(1/60,autoplay.control(game))
             if game.state in ('clear','dead'): break
         results.append({'style':style,'state':game.state,'hp':round(game.player.hp,2),'seconds':round(game.time,2)})
+    return results
+
+
+def campaign_runs():
+    from itertools import product
+    from bladegame import autoplay, config as C
+    from bladegame.core import Game
+
+    cases=[('normal',style,'','','') for style in C.STYLES]
+    cases.extend(('chaos','moon',prism,upgrade,fusion) for prism,variants in C.PRISM_UPGRADES.items()
+                 for upgrade,fusion in product(variants,('',*C.PRISM_FUSIONS[prism])))
+    results=[]
+    for opening,route,layout,hall_layout,form in product(C.OPENING_PATHS,C.ROUTES,(0,1),(0,1),C.FINAL_FORMS):
+        stages=list(C.STAGES)
+        if opening=='opening_trial':stages[0]=C.OPENING_TRIAL
+        stages[1]=C.TRAILS[route]
+        stages[2]=(C.COURTYARD_ALTERNATES if layout else C.COURTYARDS)[route]
+        stages[C.FINAL_STAGE-1]=(C.INNER_HALL_ALTERNATES if hall_layout else C.INNER_HALLS)[route]
+        expected=[(i+1,n+1,encounter['name']) for i,stage in enumerate(stages)
+                  for n,encounter in enumerate(stage['encounters'])]
+        for mode,style,prism,upgrade,fusion in cases:
+            game=Game(104)
+            game.start(mode)
+            game.courtyard_layout=layout
+            game.inner_hall_layout=hall_layout
+            for _ in range(18000):
+                if game.state=='reward':
+                    if game.choices[0] in C.PRISM_FUSIONS.get(prism,{}):
+                        choice=game.choices.index(fusion) if fusion else len(game.choices)-1
+                    else:
+                        choice=next((game.choices.index(k) for k in (opening,route,style,prism,upgrade,form) if k in game.choices),
+                                    autoplay.choose(game))
+                    game.choose(choice)
+                game.tick(1/60,autoplay.control(game))
+                if game.state in ('clear','dead'):break
+            waves=[(e['stage'],e['wave'],e['encounter']) for e in game.milestones if e['kind']=='wave_spawned']
+            paid=[e['choice'] for e in game.milestones if e['kind']=='opening_path_reward']
+            bursts=[e['stage'] for e in game.milestones if e['kind']=='seal_burst']
+            results.append(dict(mode=mode,style=game.player.style,opening=opening,route=game.route,layout=layout,
+                                hall_layout=hall_layout,prism=game.player.prism,
+                                upgrade=game.player.prism_upgrade,fusion=game.player.prism_fusion,
+                                form=game.player.form,seconds=round(game.time,2),
+                                hp=round(game.player.hp,2),encounters=len(waves),
+                                **(dict(seal_bursts=len(bursts),final_seal_bursts=bursts.count(C.FINAL_STAGE+1))
+                                   if prism=='seal' else {}),
+                                passed=(game.state=='clear' and game.route==route and paid==[opening] and waves==expected
+                                        and game.player.style==style and game.player.prism==prism
+                                        and game.player.prism_upgrade==upgrade and game.player.prism_fusion==fusion
+                                        and game.player.form==form and (prism!='seal' or bool(bursts)))))
+    return results
+
+
+def gauntlet_runs():
+    from itertools import product
+    from bladegame import autoplay, config as C
+    from bladegame.core import Game
+    results=[]
+    for mode,(index,key) in product(C.GAUNTLET_COURSES,enumerate(C.GAUNTLET_KITS)):
+        game=Game(104);game.start(mode);game.choose(index)
+        for _ in range(12000):
+            game.tick(1/60,autoplay.control(game))
+            if game.state in ('clear','dead'):break
+        stages=[e['stage']-1 for e in game.milestones if e['kind']=='stage_cleared']
+        results.append(dict(mode=mode,kit=key,passed=game.state=='clear' and tuple(stages)==C.GAUNTLET_STAGE_INDICES
+                            and (mode!='gauntlet_master' or game.player.heals==0),
+                            parries=game.player.parries,hp=game.player.hp,seconds=round(game.time,2)))
     return results
 
 
@@ -120,18 +186,23 @@ def main():
     execute('tests',['-m','unittest','discover','-s','tests','-v'])
     report['style_runs']=style_runs()
     report['checks'].append({'name':'three_style_runs','status':'passed' if all(r['state']=='clear' for r in report['style_runs']) else 'failed'})
+    report['campaign_runs']=campaign_runs()
+    report['checks'].append({'name':'campaign_runs','status':'passed' if all(r['passed'] for r in report['campaign_runs']) else 'failed'})
+    report['gauntlet_runs']=gauntlet_runs()
+    report['checks'].append({'name':'gauntlet_runs','status':'passed' if all(r['passed'] for r in report['gauntlet_runs']) else 'failed'})
     try:
         metrics=audio_metrics()
         report['audio']=metrics
-        from bladegame.config import SOUND_FILES
-        required=set(SOUND_FILES.values())
+        from bladegame.config import AMBIENCE_FILE, SLUICE_AMBIENCE_FILE, DOJO_MUSIC, SOUND_FILES, STAGES
+        required={*SOUND_FILES.values(),AMBIENCE_FILE,SLUICE_AMBIENCE_FILE,*DOJO_MUSIC}
         present={m['file'] for m in metrics}
         report['checks'].append({'name':'audio_metrics','status':'passed' if required<=present and all(m['peak_dbfs']<=-6 for m in metrics) else 'failed'})
     except (OSError,wave.Error) as error:
         report['checks'].append({'name':'audio_metrics','status':'failed','reason':str(error)})
     if args.runtime:
         execute('audio_channels',['tools/audio_channel_check.py','--report',str(run/'audio-channels.json')],30)
-        for name,options in [('input',['--input-check']),('ui',['--ui-check']),('loop',['--autoplay','--fast','--frames','18000'])]:
+        for name,options in [('input',['--input-check']),('ui',['--ui-check']),
+                             ('pad',['--pad-check','--frames','294']),('loop',['--autoplay','--fast','--frames','18000'])]:
             output=run/(name+'.json')
             check=execute(name,['main.py',*options,'--quiet-check','--capture-dir',str(run/name),'--report',str(output)],150)
             if check['status']=='passed':
@@ -140,10 +211,13 @@ def main():
                     check['result']=result['state']
                     if name=='input': valid=all(result.get('input_check',{}).values()) and len(result.get('input_check',{}))>=7
                     elif name=='ui':valid=all(result.get('ui_check',{}).values()) and len(result.get('ui_check',{}))>=13
+                    elif name=='pad':valid=all(result.get('pad_check',{}).values()) and len(result.get('pad_check',{}))>=18
                     else:
                         events=result['milestones']
-                        valid=(result['state']=='clear' and {e['stage'] for e in events if e['kind']=='stage_entered'}=={1,2,3,4}
-                               and sum(e['kind']=='reward_selected' for e in events)==3 and any(e['kind']=='boss_phase' and e['phase']==2 for e in events))
+                        valid=(result['state']=='clear' and {e['stage'] for e in events if e['kind']=='stage_entered'}==set(range(1,len(STAGES)+1))
+                               and sum(e['kind']=='reward_selected' for e in events)==5
+                               and any(e['kind']=='opening_path_reward' for e in events)
+                               and any(e['kind']=='route_selected' for e in events) and any(e['kind']=='boss_phase' and e['phase']==2 for e in events))
                     if not valid: check['status']='failed'; check['reason']='Required flow evidence missing'
                 except (OSError,ValueError,KeyError) as error:
                     check['status']='unverified'; check['reason']=str(error)

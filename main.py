@@ -137,6 +137,7 @@ def main():
                         elif key==bindings['heal']:controls.heal=True
                         elif key==bindings['attack']:controls.attack=True
                         elif key==bindings['parry']:controls.parry=True
+                        elif key==bindings['skill']:controls.skill=True
                 elif event.type==p2.SDL_KEYUP: held.discard(event.key.keysym.sym)
                 elif event.type==p2.SDL_MOUSEMOTION:
                     mouse=(event.motion.x,C.HEIGHT-event.motion.y);ui.hover(game,*mouse)

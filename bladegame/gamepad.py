@@ -22,7 +22,8 @@ class Gamepad:
         self.clear()
         self.buttons={sdl.SDL_CONTROLLER_BUTTON_A:'confirm',sdl.SDL_CONTROLLER_BUTTON_B:'back',
                       sdl.SDL_CONTROLLER_BUTTON_X:'attack',sdl.SDL_CONTROLLER_BUTTON_Y:'heal',
-                      sdl.SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:'parry',sdl.SDL_CONTROLLER_BUTTON_START:'pause',
+                      sdl.SDL_CONTROLLER_BUTTON_RIGHTSHOULDER:'parry',
+                      sdl.SDL_CONTROLLER_BUTTON_LEFTSHOULDER:'skill',sdl.SDL_CONTROLLER_BUTTON_START:'pause',
                       sdl.SDL_CONTROLLER_BUTTON_BACK:'help',sdl.SDL_CONTROLLER_BUTTON_DPAD_LEFT:'left',
                       sdl.SDL_CONTROLLER_BUTTON_DPAD_RIGHT:'right',sdl.SDL_CONTROLLER_BUTTON_DPAD_UP:'up',
                       sdl.SDL_CONTROLLER_BUTTON_DPAD_DOWN:'down'}
@@ -119,5 +120,5 @@ def use_gamepad(command,game,renderer,controls):
             ui.activate(game,renderer,adjust=1 if command=='right' else -1)
     elif game.state=='playing':
         action='jump' if command=='confirm' else command
-        if action in ('jump','attack','parry','heal'):setattr(controls,action,True)
+        if action in ('jump','attack','parry','heal','skill'):setattr(controls,action,True)
     return True

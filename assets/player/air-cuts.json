@@ -1,38 +1,386 @@
 {
   "air-cut-1": {
-    "file": "air-cuts.png",
-    "size": [1254, 1254],
-    "referenceBodyHeight": 274,
-    "integratedWeapon": true,
+    "referenceBodyHeight": 296,
+    "displayBodyHeight": 148,
+    "durationMs": 470,
     "loop": false,
+    "file": "air-cut-1-v13.png",
+    "size": [
+      1224,
+      600
+    ],
     "frames": [
-      {"rect": [0, 0, 418, 418], "anchor": [211, 345], "durationMs": 190},
-      {"rect": [418, 0, 418, 418], "anchor": [186, 353], "grip": [250, 229], "tip": [372, 308], "durationMs": 85},
-      {"rect": [836, 0, 418, 418], "anchor": [166, 378], "durationMs": 195}
-    ]
+      {
+        "rect": [
+          0,
+          0,
+          291,
+          293
+        ],
+        "anchor": [
+          124,
+          284
+        ],
+        "durationMs": 53
+      },
+      {
+        "rect": [
+          291,
+          0,
+          261,
+          289
+        ],
+        "anchor": [
+          160,
+          285
+        ],
+        "durationMs": 60
+      },
+      {
+        "rect": [
+          552,
+          0,
+          246,
+          303
+        ],
+        "anchor": [
+          133,
+          299
+        ],
+        "durationMs": 53
+      },
+      {
+        "rect": [
+          798,
+          0,
+          298,
+          277
+        ],
+        "anchor": [
+          138,
+          273
+        ],
+        "durationMs": 44
+      },
+      {
+        "rect": [
+          0,
+          303,
+          335,
+          297
+        ],
+        "anchor": [
+          137,
+          259
+        ],
+        "durationMs": 40,
+        "grip": [
+          223,
+          198
+        ],
+        "tip": [
+          326,
+          287
+        ]
+      },
+      {
+        "rect": [
+          335,
+          303,
+          324,
+          266
+        ],
+        "anchor": [
+          134,
+          262
+        ],
+        "durationMs": 55
+      },
+      {
+        "rect": [
+          659,
+          303,
+          290,
+          272
+        ],
+        "anchor": [
+          142,
+          268
+        ],
+        "durationMs": 70
+      },
+      {
+        "rect": [
+          949,
+          303,
+          275,
+          278
+        ],
+        "anchor": [
+          138,
+          268
+        ],
+        "durationMs": 95
+      }
+    ],
+    "impactFrame": 4,
+    "impactTimeMs": 210,
+    "activeEndsMs": 305
   },
   "air-cut-2": {
-    "file": "air-cuts.png",
-    "size": [1254, 1254],
-    "referenceBodyHeight": 274,
-    "integratedWeapon": true,
+    "referenceBodyHeight": 296,
+    "displayBodyHeight": 148,
+    "durationMs": 430,
     "loop": false,
+    "file": "air-cut-2-v13.png",
+    "size": [
+      1272,
+      703
+    ],
     "frames": [
-      {"rect": [0, 418, 418, 418], "anchor": [224, 383], "durationMs": 145},
-      {"rect": [418, 418, 418, 418], "anchor": [170, 352], "grip": [247, 146], "tip": [345, 45], "durationMs": 85},
-      {"rect": [836, 418, 418, 418], "anchor": [176, 354], "durationMs": 200}
-    ]
+      {
+        "rect": [
+          0,
+          0,
+          281,
+          296
+        ],
+        "anchor": [
+          131,
+          292
+        ],
+        "durationMs": 38
+      },
+      {
+        "rect": [
+          281,
+          0,
+          292,
+          296
+        ],
+        "anchor": [
+          141,
+          292
+        ],
+        "durationMs": 46
+      },
+      {
+        "rect": [
+          573,
+          0,
+          286,
+          303
+        ],
+        "anchor": [
+          154,
+          299
+        ],
+        "durationMs": 45
+      },
+      {
+        "rect": [
+          859,
+          0,
+          308,
+          354
+        ],
+        "anchor": [
+          130,
+          350
+        ],
+        "durationMs": 36
+      },
+      {
+        "rect": [
+          0,
+          354,
+          325,
+          349
+        ],
+        "anchor": [
+          146,
+          345
+        ],
+        "durationMs": 40,
+        "grip": [
+          220,
+          94
+        ],
+        "tip": [
+          318,
+          11
+        ]
+      },
+      {
+        "rect": [
+          325,
+          354,
+          336,
+          332
+        ],
+        "anchor": [
+          148,
+          328
+        ],
+        "durationMs": 60
+      },
+      {
+        "rect": [
+          661,
+          354,
+          311,
+          290
+        ],
+        "anchor": [
+          155,
+          286
+        ],
+        "durationMs": 75
+      },
+      {
+        "rect": [
+          972,
+          354,
+          300,
+          289
+        ],
+        "anchor": [
+          145,
+          276
+        ],
+        "durationMs": 90
+      }
+    ],
+    "impactFrame": 4,
+    "impactTimeMs": 165,
+    "activeEndsMs": 265
   },
   "air-cut-3": {
-    "file": "air-cuts.png",
-    "size": [1254, 1254],
-    "referenceBodyHeight": 274,
-    "integratedWeapon": true,
+    "referenceBodyHeight": 296,
+    "displayBodyHeight": 148,
+    "durationMs": 650,
     "loop": false,
+    "file": "air-cut-3-v13.png",
+    "size": [
+      1462,
+      637
+    ],
     "frames": [
-      {"rect": [0, 836, 418, 418], "anchor": [232, 334], "durationMs": 215},
-      {"rect": [418, 836, 418, 418], "anchor": [141, 334], "grip": [227, 164], "tip": [363, 165], "durationMs": 85},
-      {"rect": [836, 836, 418, 418], "anchor": [148, 349], "durationMs": 350}
-    ]
+      {
+        "rect": [
+          0,
+          0,
+          304,
+          319
+        ],
+        "anchor": [
+          108,
+          311
+        ],
+        "durationMs": 57
+      },
+      {
+        "rect": [
+          304,
+          0,
+          303,
+          294
+        ],
+        "anchor": [
+          119,
+          290
+        ],
+        "durationMs": 64
+      },
+      {
+        "rect": [
+          607,
+          0,
+          285,
+          284
+        ],
+        "anchor": [
+          134,
+          280
+        ],
+        "durationMs": 62
+      },
+      {
+        "rect": [
+          892,
+          0,
+          380,
+          282
+        ],
+        "anchor": [
+          155,
+          278
+        ],
+        "durationMs": 52
+      },
+      {
+        "rect": [
+          0,
+          319,
+          427,
+          283
+        ],
+        "anchor": [
+          160,
+          279
+        ],
+        "durationMs": 46,
+        "grip": [
+          286,
+          120
+        ],
+        "tip": [
+          420,
+          120
+        ]
+      },
+      {
+        "rect": [
+          427,
+          319,
+          409,
+          293
+        ],
+        "anchor": [
+          161,
+          289
+        ],
+        "durationMs": 86
+      },
+      {
+        "rect": [
+          836,
+          319,
+          327,
+          309
+        ],
+        "anchor": [
+          125,
+          305
+        ],
+        "durationMs": 112
+      },
+      {
+        "rect": [
+          1163,
+          319,
+          299,
+          318
+        ],
+        "anchor": [
+          109,
+          309
+        ],
+        "durationMs": 171
+      }
+    ],
+    "impactFrame": 4,
+    "impactTimeMs": 235,
+    "activeEndsMs": 367
   }
 }

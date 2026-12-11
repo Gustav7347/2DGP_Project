@@ -1,0 +1,584 @@
+{
+ "air-cut-1": {
+  "referenceBodyHeight": 308.9,
+  "displayBodyHeight": 148,
+  "durationMs": 470,
+  "loop": false,
+  "file": "v14/air-cut-1-v15-tone.png",
+  "size": [
+   2895,
+   309
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 210,
+  "activeEndsMs": 305,
+  "frames": [
+   {
+    "rect": [
+     2895,
+     0,
+     290,
+     292
+    ],
+    "anchor": [
+     147.3,
+     291
+    ],
+    "durationMs": 53,
+    "grip": [
+     147.9,
+     188.3
+    ],
+    "tip": [
+     283.8,
+     221.9
+    ],
+    "swordAngleDeg": 13.7
+   },
+   {
+    "rect": [
+     3185,
+     0,
+     311,
+     274
+    ],
+    "anchor": [
+     185.8,
+     273
+    ],
+    "durationMs": 60,
+    "grip": [
+     106.1,
+     81.1
+    ],
+    "tip": [
+     7.7,
+     181.3
+    ],
+    "swordAngleDeg": 134.75
+   },
+   {
+    "rect": [
+     3496,
+     0,
+     263,
+     322
+    ],
+    "anchor": [
+     141.4,
+     321
+    ],
+    "durationMs": 53,
+    "grip": [
+     83.6,
+     98.6
+    ],
+    "tip": [
+     184.7,
+     1.4
+    ],
+    "swordAngleDeg": -44.97
+   },
+   {
+    "rect": [
+     888,
+     31,
+     337,
+     278
+    ],
+    "anchor": [
+     132.4,
+     272
+    ],
+    "durationMs": 44,
+    "grip": [
+     225.1,
+     176.0
+    ],
+    "tip": [
+     315.9,
+     262.2
+    ],
+    "swordAngleDeg": -136.46
+   },
+   {
+    "rect": [
+     3759,
+     0,
+     342,
+     304
+    ],
+    "anchor": [
+     120.5,
+     285
+    ],
+    "durationMs": 40,
+    "grip": [
+     241.3,
+     196.8
+    ],
+    "tip": [
+     341.2,
+     295.4
+    ],
+    "swordAngleDeg": 44.42
+   },
+   {
+    "rect": [
+     2558,
+     22,
+     337,
+     287
+    ],
+    "anchor": [
+     146.0,
+     287
+    ],
+    "durationMs": 55,
+    "grip": [
+     197.2,
+     184.9
+    ],
+    "tip": [
+     313.2,
+     247.7
+    ],
+    "swordAngleDeg": 28.43
+   },
+   {
+    "rect": [
+     1911,
+     23,
+     323,
+     286
+    ],
+    "anchor": [
+     152.6,
+     280
+    ],
+    "durationMs": 70,
+    "grip": [
+     167.7,
+     175.8
+    ],
+    "tip": [
+     302.6,
+     217.5
+    ],
+    "swordAngleDeg": -162.83
+   },
+   {
+    "rect": [
+     4101,
+     0,
+     292,
+     290
+    ],
+    "anchor": [
+     171.7,
+     289
+    ],
+    "durationMs": 95,
+    "grip": [
+     150.5,
+     177.9
+    ],
+    "tip": [
+     285.9,
+     213.6
+    ],
+    "swordAngleDeg": -165.24
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "air-cut-2": {
+  "referenceBodyHeight": 256.4,
+  "displayBodyHeight": 148,
+  "durationMs": 430,
+  "loop": false,
+  "file": "v14/air-cut-2-v16-tone.png",
+  "size": [
+   3647,
+   357
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 165,
+  "activeEndsMs": 265,
+  "frames": [
+   {
+    "rect": [
+     0,
+     61,
+     276,
+     267
+    ],
+    "anchor": [
+     143.9,
+     261
+    ],
+    "durationMs": 38,
+    "grip": [
+     134.8,
+     173.9
+    ],
+    "tip": [
+     258.0,
+     206.7
+    ],
+    "swordAngleDeg": 14.91
+   },
+   {
+    "rect": [
+     2200,
+     0,
+     272,
+     269
+    ],
+    "anchor": [
+     153.7,
+     256
+    ],
+    "durationMs": 46,
+    "grip": [
+     157.4,
+     183.4
+    ],
+    "tip": [
+     267.9,
+     255.6
+    ],
+    "swordAngleDeg": 34.44
+   },
+   {
+    "rect": [
+     545,
+     52,
+     292,
+     276
+    ],
+    "anchor": [
+     159.0,
+     270
+    ],
+    "durationMs": 45,
+    "grip": [
+     163.8,
+     155.0
+    ],
+    "tip": [
+     277.5,
+     108.6
+    ],
+    "swordAngleDeg": -22.25
+   },
+   {
+    "rect": [
+     837,
+     42,
+     278,
+     286
+    ],
+    "anchor": [
+     155.1,
+     280
+    ],
+    "durationMs": 36,
+    "grip": [
+     131.0,
+     143.8
+    ],
+    "tip": [
+     266.6,
+     57.0
+    ],
+    "swordAngleDeg": -32.62
+   },
+   {
+    "rect": [
+     2472,
+     0,
+     336,
+     337
+    ],
+    "anchor": [
+     146.6,
+     336
+    ],
+    "durationMs": 40,
+    "grip": [
+     175.8,
+     134.0
+    ],
+    "tip": [
+     328.6,
+     -1.5
+    ],
+    "swordAngleDeg": -41.35
+   },
+   {
+    "rect": [
+     2808,
+     0,
+     279,
+     357
+    ],
+    "anchor": [
+     150.6,
+     356
+    ],
+    "durationMs": 60,
+    "grip": [
+     154.3,
+     158.8
+    ],
+    "tip": [
+     270.0,
+     -3.3
+    ],
+    "swordAngleDeg": -52.82
+   },
+   {
+    "rect": [
+     3367,
+     0,
+     280,
+     225
+    ],
+    "anchor": [
+     137.8,
+     224
+    ],
+    "durationMs": 75,
+    "grip": [
+     147.0,
+     78.0
+    ],
+    "tip": [
+     277.0,
+     42.0
+    ],
+    "swordAngleDeg": -15.48
+   },
+   {
+    "rect": [
+     1921,
+     71,
+     279,
+     257
+    ],
+    "anchor": [
+     157.0,
+     251
+    ],
+    "durationMs": 90,
+    "grip": [
+     145.3,
+     164.3
+    ],
+    "tip": [
+     260.3,
+     196.1
+    ],
+    "swordAngleDeg": 15.43
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "air-cut-3": {
+  "referenceBodyHeight": 293.7,
+  "displayBodyHeight": 148,
+  "durationMs": 650,
+  "loop": false,
+  "file": "v14/air-cut-3-v15-tone.png",
+  "size": [
+   2727,
+   320
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 235,
+  "activeEndsMs": 367,
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     312,
+     320
+    ],
+    "anchor": [
+     168.1,
+     314
+    ],
+    "durationMs": 57,
+    "grip": [
+     164.7,
+     196.2
+    ],
+    "tip": [
+     287.9,
+     242.2
+    ],
+    "swordAngleDeg": 20.46
+   },
+   {
+    "rect": [
+     312,
+     17,
+     277,
+     303
+    ],
+    "anchor": [
+     133.9,
+     297
+    ],
+    "durationMs": 64,
+    "grip": [
+     134.1,
+     179.1
+    ],
+    "tip": [
+     254.4,
+     201.9
+    ],
+    "swordAngleDeg": 10.74
+   },
+   {
+    "rect": [
+     589,
+     25,
+     287,
+     295
+    ],
+    "anchor": [
+     180.1,
+     289
+    ],
+    "durationMs": 62,
+    "grip": [
+     124.6,
+     179.1
+    ],
+    "tip": [
+     259.3,
+     205.4
+    ],
+    "swordAngleDeg": 11.07
+   },
+   {
+    "rect": [
+     876,
+     27,
+     376,
+     293
+    ],
+    "anchor": [
+     216.0,
+     287
+    ],
+    "durationMs": 52,
+    "grip": [
+     226.9,
+     177.1
+    ],
+    "tip": [
+     354.0,
+     179.1
+    ],
+    "swordAngleDeg": 0.91
+   },
+   {
+    "rect": [
+     2727,
+     0,
+     468,
+     247
+    ],
+    "anchor": [
+     187.7,
+     246
+    ],
+    "durationMs": 46,
+    "grip": [
+     325.8,
+     107.4
+    ],
+    "tip": [
+     452.9,
+     109.4
+    ],
+    "swordAngleDeg": -8.42
+   },
+   {
+    "rect": [
+     3195,
+     0,
+     440,
+     240
+    ],
+    "anchor": [
+     170.8,
+     239
+    ],
+    "durationMs": 86,
+    "grip": [
+     296.0,
+     102.0
+    ],
+    "tip": [
+     423.1,
+     104.0
+    ],
+    "swordAngleDeg": 170.66
+   },
+   {
+    "rect": [
+     2079,
+     37,
+     329,
+     283
+    ],
+    "anchor": [
+     195.0,
+     277
+    ],
+    "durationMs": 112,
+    "grip": [
+     182.4,
+     162.6
+    ],
+    "tip": [
+     307.4,
+     196.9
+    ],
+    "swordAngleDeg": 15.33
+   },
+   {
+    "rect": [
+     2408,
+     22,
+     319,
+     298
+    ],
+    "anchor": [
+     177.0,
+     292
+    ],
+    "durationMs": 171,
+    "grip": [
+     171.1,
+     185.7
+    ],
+    "tip": [
+     295.8,
+     232.0
+    ],
+    "swordAngleDeg": 20.39
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ }
+}

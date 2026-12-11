@@ -36,7 +36,23 @@ class ParryPresentationTests(unittest.TestCase):
 
     def test_success_quickly_advances_into_knockaway_followthrough(self):
         self.assertEqual(motion.sample_frame(ANIM,self.pose(.1,.14))[0],3)
-        self.assertEqual(motion.sample_frame(ANIM,self.pose(.1,.10))[0],4)
+        self.assertEqual(motion.sample_frame(ANIM,self.pose(.1,.10))[0],7)
+        self.assertEqual(motion.sample_frame(ANIM,self.pose(.1,.06))[0],4)
+
+    def test_success_shoves_out_once_then_brings_the_hilt_home(self):
+        # Codex sprite review #3: F4->F7->F5->F8->F6 pulled the hilt back and pushed it out again.
+        from bladegame import config as C
+        from bladegame.artset import overlay
+        root=Path(__file__).resolve().parents[1]/'assets'
+        art=overlay(DATA,'player','animations.json',C.ART_SET,root)['animations']['parry']
+        order=[]
+        for t in range(220):  # feedback > 0 throughout
+            i=motion.sample_frame(art,motion.parry_pose_time(art,.1,.22-t/1000))[0]
+            if not order or order[-1]!=i:order.append(i)
+        reach=[art['frames'][i]['grip'][0]-art['frames'][i]['anchor'][0] for i in order]
+        peak=reach.index(max(reach))
+        for a,b in zip(reach[:peak],reach[1:peak+1]):self.assertGreaterEqual(b,a-2,order)
+        for a,b in zip(reach[peak:],reach[peak+1:]):self.assertLessEqual(b,a+2,order)
 
     def test_clash_point_is_on_the_displayed_guard_blade_in_both_directions(self):
         contact=motion.parry_contact

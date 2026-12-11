@@ -1,5 +1,13 @@
 # 에셋 출처
 
+## 2026-11-29 내전 수문장
+
+수문장 전투·걷기·올려베기의 원화는 프로젝트의 일반 검사 원화를 미술 참조로 사용해 새로 생성했다. `enemies/sentinel-*.png`의 발과 골반을 `enemies/sentinel-registration.json`에 등록한다.
+
+## 2026-11-29 산길과 도장 바람
+
+- `audio/courtyard-wind.wav`는 SketchMan3의 [wind whoosh loop](https://opengameart.org/content/wind-whoosh-loop) (CC0)다. 제작자는 JaggedStone의 [Loopable Dungeon Ambience](https://opengameart.org/content/loopable-dungeon-ambience) (CC0)의 일부를 썼다고 명시한다. 공개 OGG를 44.1kHz 16비트 PCM WAV로 변환했다. 클립 자체의 편집이나 신규 녹음 없이 게임 믹서에서 장소별 음량과 전환을 설정한다.
+
 ## D29 글꼴과 UI
 
 현재 글꼴은 [Galmuri / quiple](https://github.com/quiple/galmuri)의 v2.40.4 배포본이다. Galmuri9.ttf·Galmuri11.ttf·Galmuri11-Bold.ttf를 수정 없이 포함했다. [SIL Open Font License 1.1](fonts/Galmuri-OFL.txt), 원본 주소/개별 SHA256은 [글꼴 출처](fonts/SOURCE.json)에 있다. 본문은 갈무리9의20px, 일반 정보는 갈무리11의24px, 제목/강조는 갈무리11 Bold의24/36/48/72/96px을 사용한다. OS 기본 글꼴을 게임 자산으로 복사하지 않았다.
@@ -63,6 +71,8 @@ Windows 맑은 고딕은 설치된 시스템 글꼴을 읽으며 게임 폴더�
 
 v26 주인공 질주(run-v26.png)와 제동 자세(brake-v26.png)는 기존 주인공 복장을 참조한 내장 imagegen 생성물이다. 질주 후보 8칸에서 7자세를 선택하고 발·손·칼 기준점을 개별 등록했다.
 
+`assets/player/run-draw-ready.png`의 두 준비 자세는 실행 중인 주인공의 질주·제동·첫 공격 원화를 참조한 내장 imagegen 결과다. 원본의 투명 배경을 유지하고 `animations.json`에 자세별 영역, 앞발, 손잡이, 칼끝을 등록했다.
+
 ## 외부 원본 전투 효과음
 
 StarNinjas의 [20 Sword Sound Effects](https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes)와 Kenney의 [Impact Sounds](https://kenney.nl/assets/impact-sounds)는 CC0다. 아래 원본을 겹치거나 합성하지 않고 각각 모노 44.1kHz 16비트 WAV로 변환했다. 앞 무음, 길이, 음량, 가장자리 페이드만 조정했다.
@@ -72,3 +82,47 @@ StarNinjas의 [20 Sword Sound Effects](https://opengameart.org/content/20-sword-
 | external-swing-1~3 | StarNinjas | sword.4.ogg, sword.6.ogg, sword.3.ogg |
 | external-parry-1~3 | Kenney | impactMetal_light_002.ogg, impactMetal_medium_001.ogg, impactMetal_light_004.ogg |
 | external-impact-1~3 | Kenney | impactSoft_medium_001.ogg, impactSoft_medium_002.ogg, impactSoft_heavy_001.ogg |
+| spear-sweep-cue.wav | Kenney | impactWood_light_003.ogg |
+| roof-drop-cue.wav | Kenney | impactMetal_medium_003.ogg |
+| rear-ready.wav | Kenney | RPG Audio / cloth2.ogg |
+| footstep-wood-1.wav | Kenney | impactWood_light_000.ogg |
+| footstep-wood-2.wav | Kenney | impactWood_light_002.ogg |
+| land-wood.wav | Kenney | impactWood_medium_000.ogg |
+
+뒤 공격 준비음은 [Kenney RPG Audio](https://kenney.nl/assets/rpg-audio)의 CC0 원음 `cloth2.ogg`를 쓴다. 기존에 보존한 OGG의 앞 무음을 줄여 0.17초, 44.1kHz 모노로 변환하고 짧게 페이드했다. 변환 파일 피크는 −9.48 dBFS다.
+
+마룻바닥 세 소리는 `source-presentation-v2-kenney-impact.zip`에서 가져왔다. 앞 무음을 줄이고 0.115초·0.125초·0.180초로 잘라 짧은 페이드를 적용했다. 계측 피크는 각각 −13.97·−12.64·−15.53 dBFS다.
+
+횡창과 낙창 예고음은 원본에 −8dB 게인과 끝 30ms 페이드를 적용했다.
+
+## 내전·도장 배경 음악
+
+- `dojo-whispers.wav`는 Ruhinre의 [Whispers in the Fog](https://opengameart.org/content/whispers-in-the-fog) 루프를 변환했다. CC0. 스테레오 44.1kHz PCM으로 변환하고 처음 12ms와 끝 32ms에 페이드를 넣었다.
+- `dojo-taiko.wav`는 Marwan Antonios의 [Cinematic percussion loop](https://opengameart.org/content/cinematic-percussion-loop)에서 가져왔다. CC0. 32Hz 하이패스와 1.6kHz 로우패스, -7dB 게인, 같은 시작과 끝 페이드를 적용했다. 원본의 12초 타이밍은 유지한다.
+`assets/enemies/boss-attack-links.png`는 기존 도장주 복장·체형을 참조해 내장 이미지 생성으로 만든 돌진 3자세와 연속 찌르기 준비 1자세다. 투명 원화에 접지와 칼끝 좌표만 등록했다.
+- 결말 배경 dojo-epilogue.png는 프로젝트의 기존 도장 원화를 참조해 새벽의 빈 실내를 생성한 이미지다.
+- 심화 삼연전의 dojo-bell-court.png는 프로젝트의 도장 처마 배경을 참조해 별도로 생성한 종루 원화다.
+- `enemies/floodguard.png`와 `enemies/floodguard-gait.png`는 프로젝트 검 수문장의 질감을 참조해 생성한 장창 수문장의 투명 전투 9자세와 보행 4자세다. `enemies/floodguard-registration.json`에 그리는 범위와 발·창끝 좌표를 등록했다.
+- `backgrounds/watergate-hall.png`는 프로젝트 수문 마당과 처마 회랑을 참조해 새로 그린 수문 회랑 배경이다.
+- `audio/sluice-drips.wav`는 JaggedStone의 [Loopable Dungeon Ambience](https://opengameart.org/node/29778), CC0 원음 `dungeon_ambient_1.ogg`의 59~78초 구간을 사용한다. 저·고역을 정리하고 마지막 1초와 시작을 교차해 18초, 44.1kHz 스테레오 PCM 루프로 저장했다.
+
+`player/augment-flow.png`, `player/augment-retreat.png`, `player/augment-fall.png`는 기존 주인공 원화의 복장을 참조해 내장 이미지 생성으로 만든 흘려베기·후퇴·낙철 전신 12자세다. 투명 원화의 프레임 범위, 발 기준점, 타격 자세의 손잡이와 칼끝을 `player/augment-poses.json`에 등록했다.
+
+`enemies/rebuilt-*.png`는 기존 검병·창병·두 수문장·도장주 원화를 참조한 내장 이미지 생성 전신 자세다. `fx/rebuilt-combat.png`에는 같은 방식으로 생성한 검광·쓸기·찌르기·패링·피격·착지·2페이즈 전환 원화가 있다. 두 아틀라스의 JSON에 프레임 영역, 시간, 기준점과 시각 접촉점을 등록했다.
+
+## 2026-12-11 전투 효과음 v21
+
+`audio/sfx-v21-*.wav` 11개(휘두름 3, 적중 3, 패링 2, 적 칼 부딪힘, 반격, 피격)는 `tools/build_sfx_v21.py`로 만든다. 원음은 모두 CC0이고 저장소에 이미 있는 것만 썼다: StarNinjas 20 Sword Sound Effects(sword.3/4/6, 휘두름 칼날층), Kenney Impact Sounds(impactMetal_medium, impactPunch), Kenney RPG Audio(cloth1/3), 위 표의 qubodup Sword Hit·Meat Slime Hit, colorsCrimsonTears Slash - Rpg. 바람 소리·강철 울림·몸 둔탁음·딸깍음은 스크립트에서 합성했다. 각 파일은 바꾼 이전 파일(external-*)과 음량(RMS)을 맞추고 정점을 0.47 아래로 부드럽게 눌렀다. 이전 파일은 지우지 않았다.
+
+## 2026-12-11 전투 효과음 v22
+- `assets/audio/sfx-v22-*.wav` — `tools/build_sfx_v22.py`가 만든 파일. 원음은 모두 CC0:
+  Kenney RPG Audio(drawKnife1~3, chop, cloth2·4, metalLatch), Kenney Impact Sounds(impactBell_heavy, impactPlate, impactSoft),
+  StarNinjas sword pack(sword.5). 합성층(바람·쇠 울림·저음)은 스크립트가 만든다.
+
+## 2026-12-11 전투 효과음 v23
+- `assets/audio/sfx-v23-*.wav` — `tools/build_sfx_v23.py`가 만든 파일. 녹음된 실제 칼 소리 위주이며 합성층은 저음(thump)만 남겼다.
+- Chequered Ink, "400+ Sounds Pack" 및 "96 Extra SFX" (https://ci.itch.io/400-sounds-pack) — CC0 1.0. 페이지에 상업적 사용 가능, 생성형 AI 미사용으로 명시.
+  사용: sword_slice, sword_light, sword_clash, sword_clash_2, sword_unsheath, metal_blunt_tap, metal_clang, swipe, whoosh_1·2, punch_2·3, splat_quick, hit_muffled, impact_heavy_dull_2.
+- Hove Audio, "Sword Combat Sound Effects Pack FREE VERSION" (https://hoveaudio.itch.io/sword-combat-sound-effects-pack-free-version) — 페이지 태그 "Royalty Free", 제작자 댓글로 출처 표기 불필요. zip 안에 별도 라이선스 문서는 없다.
+  사용: SwordStab 01·11·17, SwordStabwRing 01, BaseMetal 03·06, Ring FX 01, Whoosh 26.
+- 원본 zip은 `verification/external-sfx/`(git 제외)에 보관한다. 출처 표기 의무는 없지만 기록으로 남긴다.

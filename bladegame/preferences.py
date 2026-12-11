@@ -3,11 +3,15 @@ from pathlib import Path
 import json, math, os
 
 DEFAULTS={'volume':.15,'muted':False,'shake_enabled':True,'hints_enabled':True}
-DEFAULT_BINDINGS={'left':ord('a'),'right':ord('d'),'jump':32,'attack':ord('z'),'parry':ord('x'),'heal':ord('q')}
+DEFAULT_BINDINGS={'left':ord('a'),'right':ord('d'),'jump':32,'attack':ord('z'),'parry':ord('x'),'heal':ord('q'),'skill':ord('e')}
 BINDABLE_KEYS=frozenset(range(ord('a'),ord('z')+1))|{32,1073741903,1073741904}
 BINDABLE_KEYS-=set(map(ord,'mrt'))
 
 def accepted_bindings(mapping):
+    # Settings saved before an action existed keep their keys; the new action takes its default if free.
+    if isinstance(mapping,dict):
+        for key,default in DEFAULT_BINDINGS.items():
+            if key not in mapping and default not in mapping.values():mapping={**mapping,key:default}
     if not isinstance(mapping,dict) or any(type(mapping.get(k)) is not int or mapping[k] not in BINDABLE_KEYS for k in DEFAULT_BINDINGS):
         return DEFAULT_BINDINGS.copy()
     values={k:mapping[k] for k in DEFAULT_BINDINGS}

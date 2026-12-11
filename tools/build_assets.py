@@ -93,23 +93,37 @@ def build_player():
     latest=ASSETS/'player'/'motion-registration-v9.json'
     if latest.exists():animations.update(json.loads(latest.read_text('utf-8')))
     animations.update(json.loads((ASSETS/'player'/'run-registration-v26.json').read_text('utf8')))
+    # Current integrated art is registered by hand against the actual game poses.
+    live=ASSETS/'player'/'animations.json'
+    if live.exists():
+        authored=json.loads(live.read_text('utf-8'))['animations']
+        animations.update({name:pose for name,pose in authored.items() if pose.get('integratedWeapon')})
     result={'sourceOrigin':'top-left','animations':animations,'weapon':attack['weapon']}
     (ASSETS/'player'/'animations.json').write_text(json.dumps(result,ensure_ascii=False,indent=2),'utf-8')
 
 
 def build_enemies():
     data={}
+    # These silhouettes cross the nominal grid in the second row.
+    columns={
+        'sword': {3:(0,566),4:(566,1024)},
+        'spear': {3:(0,566),4:(566,996),5:(996,1536)},
+        'boss': {3:(0,544),4:(544,964),5:(964,1536)},
+    }
     for name in ('sword','spear','boss'):
         image=Image.open(ASSETS/'enemies'/f'{name}.png').convert('RGBA')
         frames=[]
         for i in range(6):
             x0=round((i%3)*image.width/3); x1=round((i%3+1)*image.width/3)
             y0=round((i//3)*image.height/2); y1=round((i//3+1)*image.height/2)
-            if name=='spear' and i==3: x1=x0+566  # The original spear tip crosses the cell boundary.
+            anchor_x=x0+round(image.width/3)*.42
+            if i==5:
+                original_box=bounds(image.crop((x0,y0,x1,y1)))
+                anchor_x=x0+(original_box[0]+original_box[2])*.5
+            x0,x1=columns[name].get(i,(x0,x1))
             cell=image.crop((x0,y0,x1,y1))
             box=bounds(cell)
-            # Root stays around the torso, independent of blade length.
-            anchor=[(box[0]+box[2])*.5 if i==5 else round(image.width/3)*.42,box[3]]
+            anchor=[round(anchor_x-x0,2),box[3]]
             frames.append({'rect':[x0,y0,x1-x0,y1-y0],'anchor':anchor,'bounds':box})
         b=frames[0]['bounds']
         data[name]={'file':name+'.png','size':list(image.size),'referenceBodyHeight':b[3]-b[1],'frames':frames}
@@ -120,15 +134,20 @@ def build_enemies():
     for source_index in (0,2,3,4,5):
         x0=round((source_index%3)*extra.width/3); x1=round((source_index%3+1)*extra.width/3)
         y0=round((source_index//3)*extra.height/2); y1=round((source_index//3+1)*extra.height/2)
+        anchor_x=x0+(x1-x0)*.42
         if source_index == 0: y1 = 450  # Exclude the next row's topknot.
+        if source_index == 4: x1 = 1005
+        if source_index == 5: x0 = 1005
         b=bounds(extra.crop((x0,y0,x1,y1)))
-        frames.append({'rect':[x0,y0,x1-x0,y1-y0],'anchor':[(x1-x0)*.42,b[3]],'bounds':b})
+        frames.append({'rect':[x0,y0,x1-x0,y1-y0],'anchor':[round(anchor_x-x0,2),b[3]],'bounds':b})
     standing=frames[2]['bounds']
     data['boss-extra']={'file':'boss-extra.png','size':list(extra.size),'referenceBodyHeight':standing[3]-standing[1],'frames':frames}
     thrust=Image.open(ASSETS/'enemies'/'boss-thrust.png').convert('RGBA')
     b=bounds(thrust)
     data['boss-thrust']={'file':'boss-thrust.png','size':list(thrust.size),'referenceBodyHeight':round((b[3]-b[1])/.95),
         'frames':[{'rect':[0,0,*thrust.size],'anchor':[thrust.width*.42,b[3]],'bounds':b}]}
+    boss_links=ASSETS/'enemies'/'boss-attack-links.json'
+    if boss_links.exists():data['boss-attack-links']=json.loads(boss_links.read_text('utf8'))
     parried=ASSETS/'enemies'/'sword-parried-v10.json'
     if parried.exists():data['sword-parried']=json.loads(parried.read_text('utf8'))
     for kind in ('spear','boss'):

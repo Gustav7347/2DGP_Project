@@ -3,7 +3,7 @@
 import math
 from bisect import bisect_right
 from .config import (ATTACKS,BOSS_RETURN_BRACE,ENEMY_ACTIVE,ENEMIES,ENEMY_WALK_SETTLE,
-                     FALL_EDGE_LANDING_POSE,PARRY_WINDOW,RETREAT_DISTANCE)
+                     FALL_EDGE_LANDING_POSE,PARRY_WINDOW,RETREAT_DISTANCE,SWORD_CARRY_TIME)
 
 
 def parry_pose_time(animation,seconds,feedback=0.):
@@ -16,10 +16,12 @@ def parry_pose_time(animation,seconds,feedback=0.):
         elapsed=max(0.,.22-feedback)
         if elapsed<.025:return guard
         if elapsed<.085:return contact
+        # Shove out once (F4 -> F7 at full reach), then bring the hilt home in one direction:
+        # F8 -> F5 -> F6. The old F7 -> F5 -> F8 -> F6 order pulled the hilt back and pushed it out again.
         extra=sum(f['durationMs'] for f in animation['frames'][:6])/1000+1e-8
         if elapsed<.103:return extra
-        if elapsed<.155:return followthrough
-        if elapsed<.20:return extra+animation['frames'][6]['durationMs']/1000
+        if elapsed<.135:return extra+animation['frames'][6]['durationMs']/1000
+        if elapsed<.175:return followthrough
         return neutral
     if seconds<=PARRY_WINDOW:
         return ready if seconds<.035 else guard
@@ -72,6 +74,41 @@ def run_contact(phase, frame_travel, contact_bias=0.):
     shift=(contact_bias-frame_travel*phase)*(1.-ease)
     body_drop=-3.5*math.sin(math.pi*phase)
     return shift,body_drop,3.*ease
+
+
+def plant_shift(frames, index, phase, scale, travel):
+    """Screen-px shift that keeps the planted sole on one spot of ground.
+
+    Frames carry `plantX` (sprite x of the supporting sole) and `plantLink` (the same foot is still
+    planted in the next frame). Across a linked chain the sole stays where it touched down, so neither
+    the body's travel inside a held frame nor the artwork's frame-to-frame jitter drags it. The last
+    frame of a chain eases the hold off so the lifting foot leaves without a jump.
+    `travel(k)` is how far the body moves (screen px) while frame k is shown.
+    """
+    frame=frames[index]
+    if 'plantX' not in frame:return 0.
+    n=len(frames);start=index
+    for _ in range(n-1):
+        previous=frames[(start-1)%n]
+        if not previous.get('plantLink') or (start-1)%n==index:break
+        start=(start-1)%n
+    advance=0.;k=start
+    while k!=index:
+        advance+=travel(k);k=(k+1)%n
+    advance+=phase*travel(index)
+    first=frames[start]
+    target=(first['plantX']-first['anchor'][0])*scale
+    own=(frame['plantX']-frame['anchor'][0])*scale
+    shift=target-advance-own
+    if not frame.get('plantLink'):
+        shift*=1.-smooth((phase-.7)/.3)
+    return shift
+
+
+def plant_leg(frame):
+    """Support-leg columns for draw_planted_pose, from the registered pelvis and sole."""
+    ax=frame['anchor'][0];sole=frame['plantX']
+    return {'hip':round(ax),'knee':round((ax+sole)/2),'sole':round(sole)}
 
 
 def run_feet(seconds,speed):
@@ -135,6 +172,12 @@ def run_knee(hip,ankle,thigh=35.,shin=32.):
     along=(thigh*thigh-shin*shin+reach*reach)/(2*reach)
     bend=math.sqrt(max(0.,thigh*thigh-along*along))
     return hip[0]+(dx*along-dy*bend)/distance,hip[1]+(dy*along+dx*bend)/distance
+
+
+def landing_squash(landing_left, landing_total):
+    """(width, height) scale for the landing beat: (1.08, .90) on touchdown, back to 1 linearly."""
+    k=max(0.,min(1.,landing_left/landing_total)) if landing_total>0 else 0.
+    return 1.+.08*k, 1.-.10*k
 
 
 def smooth(progress):
@@ -266,6 +309,13 @@ def rebuilt_enemy_pose(enemy, clips):
             elapsed=impact+min(1.,enemy.elapsed/ENEMY_ACTIVE)*(active_end-impact)
         else:
             elapsed=active_end+enemy.elapsed
+            regrip=clips.get(prefix+'regrip')
+            if regrip and key.endswith('-drop'):
+                # Codex sprite review #7: the throw ends empty-handed; reach back for the spare spear
+                # and bring it forward over the last moments of recovery instead of popping into idle.
+                start=clip['durationMs']/1000-regrip['durationMs']/1000
+                if elapsed>=start:
+                    return prefix+'regrip',sample_frame(regrip,elapsed-start)[0]
         return key,sample_frame(clip,elapsed+1e-8)[0]
     elif enemy.state=='approach' and enemy.moving:
         action='walk'
@@ -394,3 +444,20 @@ def blade_ribbon(animation,weapon,seconds,x,y,facing,height):
         points.extend(((hand[0]+dx*inner,hand[1]+dy*inner,round(opacity*.16*belly)),
                        (hand[0]+dx*outer,hand[1]+dy*outer,opacity)))
     return points
+
+
+def sword_carry_pose(name,*,action,grounded,moving,run_time,brake_elapsed,jump_frame,available):
+    """Swap in the carry pose while the sword moves between the trailing run grip and a front grip.
+    Stopping (brake), attacking out of a run (its whole brake beat), the first moment of a run and the
+    take-off of a running jump. `available` is False for art without a carry drawing."""
+    if not available:return name
+    if name=='brake' and (action=='attack' or brake_elapsed<SWORD_CARRY_TIME):return 'carry'
+    if name=='run' and moving and run_time<SWORD_CARRY_TIME:return 'carry'
+    if name=='jump' and jump_frame==0 and not grounded and moving:return 'carry'
+    return name
+
+
+def attack_recover_pose(name,*,recover_left,grounded,available):
+    """After the second cut ends without a third, show the sword coming down before the guard."""
+    if available and name=='idle' and grounded and recover_left>0:return 'attack2-recover'
+    return name

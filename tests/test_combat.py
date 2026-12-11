@@ -1,4 +1,5 @@
 import unittest
+from unittest.mock import patch
 from bladegame.core import Game, Controls, Enemy, Strike, Rect
 from bladegame import config as C
 
@@ -6,6 +7,10 @@ from bladegame import config as C
 def advance(g, seconds):
     for _ in range(round(seconds*120)): g.tick(1/120)
 
+
+# Scripted scenarios press buttons on fixed frames timed against the pre-2026-12-08 parry presentation
+# (0.075 s freeze, no slow-down). The presentation is wall-time only; tests/test_parry_weight.py covers it.
+OLD_PARRY_PRESENTATION=patch.multiple(C,PARRY_HIT_STOP=.075,PARRY_SLOW_TIME=0.)
 
 class CombatTests(unittest.TestCase):
     def setUp(self):
@@ -44,6 +49,26 @@ class CombatTests(unittest.TestCase):
         self.assertEqual(self.p.action,'attack')
         self.g.tick(1/120,Controls(parry=True))
         self.assertEqual(self.p.action,'parry')
+
+    def test_first_lesson_rewards_a_successful_parry_with_one_riposte(self):
+        g=Game(104);g.start()
+        enemy,=g.living
+        g.player.x=enemy.x-90
+        g.tick(1/60,Controls(parry=True))
+        self.assertNotIn('parry',g.practiced)
+        for _ in range(120):
+            if enemy.state=='windup' and enemy.timer<=.07:break
+            g.tick(1/60)
+        self.assertEqual(enemy.state,'windup')
+        self.assertLessEqual(enemy.timer,.07)
+        g.tick(1/60,Controls(parry=True))
+        for _ in range(49):g.tick(1/60,Controls(attack=True))
+        self.assertIn('parry',g.practiced)
+        self.assertEqual(g.player.parries,1)
+        self.assertFalse(enemy.alive)
+        self.assertEqual(g.player.hp,C.MAX_HP)
+        impacts=[e for e in g.events if e['kind']=='enemy_hit']
+        self.assertEqual([hit['impact'] for hit in impacts],['counter'])
 
     def test_moon_boss_three_parries(self):
         self.p.style='moon'; self.p.hp=50
@@ -110,6 +135,7 @@ class CombatTests(unittest.TestCase):
         self.assertAlmostEqual(self.e.hp,hp-remaining)
         self.assertEqual(self.e.bleed_left,0)
 
+    @OLD_PARRY_PRESENTATION
     def test_insight_consumes_on_attack(self):
         self.p.augments={'insight'}
         self.parry()
@@ -146,7 +172,7 @@ class CombatTests(unittest.TestCase):
         self.assertEqual(boss.phase,1)
 
     def test_full_loop_rewards_no_duplicates_and_heal_refill(self):
-        for stage in range(4):
+        for stage in range(len(C.STAGES)):
             self.assertEqual(self.g.stage_index,stage)
             self.g.player.heals=0
             for wave in range(len(self.g.stage['waves'])):
@@ -154,15 +180,18 @@ class CombatTests(unittest.TestCase):
                     self.g.player.x=self.g.next_encounter['trigger']
                     advance(self.g,.01)
                 for e in self.g.living: self.g._hit_enemy(e,9999)
-                advance(self.g,.8)
+                advance(self.g,.85)  # kill hit-stop is .018s longer (plan Task 1)
             self.assertEqual(self.g.player.heals,1)
-            if stage<3:
+            if stage==0:
+                self.assertEqual(self.g.choices,list(C.STYLES))
+                self.assertTrue(self.g.choose(0))
+            elif stage<C.FINAL_STAGE:
                 self.assertEqual(self.g.state,'reward')
                 self.assertEqual(len(set(self.g.choices)),3)
                 self.assertTrue(set(self.g.choices).isdisjoint(self.g.player.augments))
                 self.g.choose(0)
             else: self.assertEqual(self.g.state,'clear')
-        self.assertEqual(len(self.g.player.augments),2)
+        self.assertEqual(len(self.g.player.augments),3)
 
     def test_pause_freezes_everything(self):
         self.g.toggle_pause()

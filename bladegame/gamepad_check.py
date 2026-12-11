@@ -57,7 +57,7 @@ class PadCheck:
         if frame==151:self.seen['reward_confirm']=game.state=='playing' and 'flow' in p.augments
         if frame==157:self.seen['jump']=p.y>C.GROUND+10
         if frame==168:self.seen['air_heal_ignored']=p.heals==1 and p.action!='heal' and not p.grounded
-        if frame==260:self.seen['heal']=p.hp==C.MAX_HP and p.heals==0
+        if frame==260:self.seen['heal']=p.heals==0 and any(e['kind']=='healed' for e in game.events)
         if frame==262:self.seen['pause']=game.state=='paused'
         if frame==266:self.seen['help']=renderer.ui.page=='help'
         if frame==271:self.seen['back']=renderer.ui.page=='main'

@@ -16,18 +16,19 @@ def main():
     out.mkdir(parents=True,exist_ok=True)
     sys.path.insert(0,str(root))
     from pico2d import pico2d as p2
+    from bladegame import config as C
     from bladegame.core import Game,Controls,Enemy
     from bladegame.render import Renderer,capture
     p2.open_canvas(1280,720)
     p2.SDL_HideWindow(p2.window);p2.lattice_on=False
     p2.SDL_SetRenderDrawBlendMode(p2.renderer,p2.SDL_BLENDMODE_BLEND)
     renderer=Renderer();renderer.shake_enabled=True
-    game=Game(11);game.start();game.stage_index=3;game.transition_banner=0;game.notices=[]
+    game=Game(11);game.start();game.stage_index=C.FINAL_STAGE;game.transition_banner=0;game.notices=[]
     game.player.x=440;game.player.style='moon';game.player.invulnerable=0
     game.player.augments.update(args.augments)
     target=Enemy(501,args.enemy,730,hp=260,max_hp=260,state='recovery',timer=99,
                  phase=args.phase,transitioned=args.enemy=='boss')
-    if args.enemy=='boss':game.stage_index=3
+    if args.enemy=='boss':game.stage_index=C.FINAL_STAGE
     game.enemies=[target]; audio_events=[];frame=0
     if args.scenario=='gait':
         game.player.x=290;target.x=970;target.state='approach'
@@ -37,7 +38,7 @@ def main():
         game.stage_index=1;game.player.x=900;target.x=2200
     elif args.scenario=='ledge':
         game.stage_index=1;game.player.x=600;game.player.y=205;target.x=750
-    renderer.play_sound=lambda name:audio_events.append({'time':frame/60,'name':name})
+    renderer.play_sound=lambda name,**_:audio_events.append({'time':frame/60,'name':name})
     renderer.stop_sound=lambda channel:audio_events.append({'time':frame/60,'stop':channel})
     decoded={};state_samples=[]
     try:

@@ -38,7 +38,7 @@ def main():
             for page in ('help','settings'):
                 renderer.ui.page=page;save(page,game)
             renderer.ui.page='main'
-        for index in range(4):
+        for index in range(len(C.STAGES)):
             game.start();game._enter_stage(index);game.transition_banner=0;game.notices=[]
             game.player.style=None if index==0 else 'moon'
             game.player.augments=set() if index<2 else {'insight'} if index==2 else {'insight','bleed'}
@@ -49,15 +49,17 @@ def main():
         game.player.x=850;game.camera=338;game.enemies=[];game.wave_index=1;game.notices=[];game._spawn_wave()
         game.transition_banner=0;save('flanking-entry',game)
         game.start();game.state='reward';game.choices=['blood','moon','chain'];save('reward-style',game,(630,350))
+        assert game.choose(1) and game.choices==list(C.ROUTES)
+        save('reward-route',game,(450,350))
         game._enter_stage(1);game.player.style='moon';game.state='reward'
         game.choices=['counter','insight','revive'];save('reward-augment',game,(630,350))
         if hasattr(renderer,'ui'):
             renderer.ui.open_help(game);save('reward-help',game);renderer.ui.back(game)
         game.state='paused';save('pause',game)
         game.state='dead';game.player.action='death';game.player.action_time=1.5;save('dead',game)
-        game._enter_stage(3);game.state='clear';save('clear',game)
+        game._enter_stage(C.FINAL_STAGE);game.state='clear';save('clear',game)
         for reason in ('behind','window_ended','spent','counter_cost','unblocked','unknown'):
-            game.start();game._enter_stage(3);game.transition_banner=0;game.notices=[]
+            game.start();game._enter_stage(C.FINAL_STAGE);game.transition_banner=0;game.notices=[]
             p=game.player;p.hp=1;p.invulnerable=0;p.style='moon'
             enemy=Enemy(501,'boss',p.x+85,hp=420,max_hp=420,state='active',facing=-1)
             game.enemies=[enemy]
@@ -71,7 +73,7 @@ def main():
             assert game.state=='dead',reason
             hit=getattr(game,'last_hit',None)
             if hasattr(game,'last_hit'):
-                expected={'enemy_kind':None if reason=='unknown' else 'boss','attack':None if reason=='unknown' else 'slash','reason':reason,'stage':4}
+                expected={'enemy_kind':None if reason=='unknown' else 'boss','attack':None if reason=='unknown' else 'slash','reason':reason,'stage':C.FINAL_STAGE+1}
                 assert hit==expected,(reason,hit)
             for _ in range(66):game.tick(1/60)
             assert game.player.action_time>.85

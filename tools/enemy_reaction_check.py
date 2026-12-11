@@ -10,6 +10,7 @@ def main():
     args=parser.parse_args();sys.path.insert(0,str(args.project.resolve()))
     out=args.out.resolve();out.mkdir(parents=True,exist_ok=True)
     from pico2d import pico2d as p2
+    from bladegame import config as C
     from bladegame.core import Game,Controls,Enemy
     from bladegame.render import Renderer,capture
     p2.open_canvas(1280,720);p2.SDL_HideWindow(p2.window);p2.lattice_on=False
@@ -18,7 +19,7 @@ def main():
     try:
         for kind,phase in (('sword',1),('spear',1),('boss',1),('boss',2)):
             for face,air in ((1,False),(-1,False),(1,True),(-1,True)):
-                g=Game(41);g.start();g.stage_index=3;g.transition_banner=0;g.notices=[]
+                g=Game(41);g.start();g.stage_index=C.FINAL_STAGE;g.transition_banner=0;g.notices=[]
                 p=g.player;p.x=620;p.facing=face;p.invulnerable=0;p.hp=50;p.style='moon'
                 if air:p.y=168;p.grounded=False
                 e=Enemy(91,kind,620+face*95,facing=-face,hp=500,max_hp=500,
@@ -32,7 +33,7 @@ def main():
                                      label=label,asset=r.enemy_pose(e),state=e.state))
         # Third successful moon parry: brief contact followed by actual stun.
         for phase in (1,2):
-            g=Game(41);g.start();g.stage_index=3;g.transition_banner=0;g.notices=[]
+            g=Game(41);g.start();g.stage_index=C.FINAL_STAGE;g.transition_banner=0;g.notices=[]
             p=g.player;p.x=620;p.facing=1;p.style='moon';p.invulnerable=0
             e=Enemy(91,'boss',715,facing=-1,hp=500,max_hp=500,state='recovery',timer=99,
                     phase=phase,parry_count=2);g.enemies=[e]

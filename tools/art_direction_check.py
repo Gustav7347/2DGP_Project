@@ -17,7 +17,7 @@ def main():
     try:
         for face in (1,-1):
             for air in (False,True):
-                g=Game(41);g.start();g.stage_index=3;g.transition_banner=0;g.notices=[]
+                g=Game(41);g.start();g.stage_index=C.FINAL_STAGE;g.transition_banner=0;g.notices=[]
                 p=g.player;p.x=620;p.facing=face;p.invulnerable=0;p.hp=50
                 if air:p.y=168;p.grounded=False
                 g.enemies=[Enemy(i,'sword',620+face*(85+i-90),facing=-face,hp=500,max_hp=500,state='recovery',timer=99) for i in (91,92)]

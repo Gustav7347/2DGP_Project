@@ -1,0 +1,30 @@
+# 창병 제동
+
+- 저장: `assets/incoming/spear-stop-raw.png` (후처리 없이 원본 그대로)
+- 첨부할 이미지: `prompts/art-v14/ref/hero-stand.png`, `prompts/art-v14/ref/legacy-spear.png`, `assets/incoming/spear-idle-raw.png`
+- 보정 명령(Claude가 실행, 인물 크기를 기준 시트와 비교해 --scale/--body-height 조정): `py -3 tools/normalize_sprites.py assets/incoming/spear-stop-raw.png --grid 4x1 --name rebuilt-spear-stop --scale 1 --body-height 290 --durations 25,35,35,25 --out assets/enemies/v14 --json rebuilt-animations.json --anchor-colour 95,55,50`
+
+## GPT에게 보낼 요청문
+
+```
+Create ONE sprite sheet: 창병 제동
+Serious East Asian swordsman side-scrolling pixel art for the game '벼랑 아래 칼날'. SIMPLE style: large flat colour masses, 2-3 shades per material, faces hidden or shadowed (no detailed facial features, no muscle rendering), crisp hand-placed pixel clusters, dark 1px outline. Match the attached reference's pixel density, palette mood and level of detail exactly, and match the figure scale of the attached spear-idle-raw.png.
+
+Enemy SPEARMAN of the rival school, same game. Simple style like the hero: ponytail, black cloth mask over lower face, TEAL-GREEN sleeveless jacket with dark red sash, grey trousers, wrapped shins, LONG spear held in both hands. Silhouette: tall and lean, the spear is longer than the body.
+
+HARD RULES
+- Fully transparent background (real alpha). No white/grey backdrop, no ground shadow, no floor line, no text, no frame numbers, no borders.
+- One sheet of equal square cells, poses in reading order (left→right, top→bottom). Every cell holds exactly one full figure; nothing (blade tip, cloak, weapon) crosses a cell edge.
+- Same scale in every cell, identical to spear-idle-raw.png: about 290 px from head/hat top to boot sole when standing.
+- Character faces RIGHT in every cell. The weapon is held consistently; its direction must not flip between cells.
+- No two cells may be the same drawing: every cell shows a visibly different body position.
+- Leave any unused trailing cells fully transparent. No stray coloured pixels outside the figure.
+
+POSES (4 cells, 4 columns x 1 row; timing in ms only for your understanding of rhythm):
+1. [25 ms] sliding stop, front foot planted
+2. [35 ms] weight forward
+3. [35 ms] settle
+4. [25 ms] guard
+
+No smear arcs or sparks (the game draws effects).
+```

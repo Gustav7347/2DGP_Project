@@ -3,10 +3,20 @@ import json
 from pathlib import Path
 from bladegame.core import Game, Controls, Enemy
 from bladegame.render import Renderer
+from bladegame import motion
 from bladegame.motion import parry_contact
 
 
 class EnemyDeflectionTests(unittest.TestCase):
+    def test_spear_contact_projects_only_to_the_guard_then_recovers_its_length(self):
+        for direction in (-1,1):
+            with self.subTest(direction=direction):
+                grip=(600.,190.)
+                guard=(600.+direction*55.,205.)
+                length=motion.deflected_reach(145.,grip,guard,.22)
+                self.assertAlmostEqual(length,(55**2+15**2)**.5)
+                self.assertEqual(motion.deflected_reach(145.,grip,guard,.08),145.)
+
     def contact(self, kind, phase=1, counter=False, count=0):
         g=Game(41);g.start();p=g.player
         p.x=500;p.facing=1;p.invulnerable=0;p.hp=100;p.style='moon'
@@ -55,6 +65,16 @@ class EnemyDeflectionTests(unittest.TestCase):
             point=parry_contact(data['animations']['parry'],data['weapon'],*fx['origin'],fx['facing'],
                                 (fx['x'],fx['y']),seconds=fx['pose_time'],feedback=fx['pose_feedback'])
             self.assertLess(point[1],g.player.y+110)
+
+    def test_boss_final_hit_passes_through_recoil_and_kneel_before_the_fall(self):
+        g,e=self.contact('boss',2)
+        g._hit_enemy(e,9999)
+        self.assertEqual((e.state,e.hp),('dead',0.))
+        self.assertEqual(Renderer.enemy_pose(e),('boss',4))
+        g._update_enemy(e,.14)
+        self.assertEqual(Renderer.enemy_pose(e),('boss-extra',1))
+        g._update_enemy(e,.24)
+        self.assertEqual(Renderer.enemy_pose(e),('boss',5))
 
 
 if __name__=='__main__':unittest.main()

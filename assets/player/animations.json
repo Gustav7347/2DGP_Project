@@ -102,103 +102,125 @@
       "integratedWeapon": true
     },
     "run": {
-      "file": "armed-angular.png",
-      "size": [
-        1800,
-        3089
-      ],
-      "referenceBodyHeight": 173,
+      "referenceBodyHeight": 296,
+      "displayBodyHeight": 148,
+      "durationMs": 560,
       "loop": true,
+      "file": "run-v13.png",
+      "size": [
+        1252,
+        648
+      ],
       "frames": [
         {
           "rect": [
             0,
-            2633,
-            268,
-            198
+            0,
+            307,
+            313
           ],
           "anchor": [
-            105,
-            182
+            147,
+            307
           ],
-          "grip": [
-            101,
-            109
-          ],
-          "tip": [
-            235,
-            111
-          ],
-          "swordAngleDeg": 0.7206636225176443,
-          "supportLeg": {"hip": 100, "knee": 139, "sole": 128},
-          "durationMs": 145
+          "durationMs": 50,
+          "plantX": 229
         },
         {
           "rect": [
-            400,
-            2633,
-            254,
-            198
+            307,
+            0,
+            300,
+            290
           ],
           "anchor": [
-            88,
-            182
+            147,
+            284
           ],
-          "grip": [
-            83,
-            100
-          ],
-          "tip": [
-            217,
-            100
-          ],
-          "swordAngleDeg": 0.0,
-          "durationMs": 135
+          "durationMs": 76,
+          "plantX": 177
         },
         {
           "rect": [
-            800,
-            2633,
-            265,
-            198
+            607,
+            0,
+            284,
+            304
           ],
           "anchor": [
-            97,
-            182
+            134,
+            298
           ],
-          "grip": [
-            98,
-            112
-          ],
-          "tip": [
-            232,
-            112
-          ],
-          "swordAngleDeg": 0.0,
-          "durationMs": 145,
-          "supportLeg": {"hip": 101, "knee": 133, "sole": 157}
+          "durationMs": 91,
+          "plantX": 134
         },
         {
           "rect": [
-            1200,
-            2633,
-            267,
-            198
+            891,
+            0,
+            282,
+            321
           ],
           "anchor": [
-            94,
-            182
+            118,
+            317
           ],
-          "grip": [
-            95,
-            98
+          "durationMs": 63
+        },
+        {
+          "rect": [
+            0,
+            321,
+            330,
+            311
           ],
-          "tip": [
-            229,
-            99
+          "anchor": [
+            163,
+            305
           ],
-          "swordAngleDeg": 0.3536731592464544,
-          "durationMs": 135
+          "durationMs": 50,
+          "plantX": 257
+        },
+        {
+          "rect": [
+            330,
+            321,
+            300,
+            300
+          ],
+          "anchor": [
+            135,
+            294
+          ],
+          "durationMs": 76,
+          "plantX": 151
+        },
+        {
+          "rect": [
+            630,
+            321,
+            292,
+            309
+          ],
+          "anchor": [
+            130,
+            303
+          ],
+          "durationMs": 91,
+          "plantX": 118
+        },
+        {
+          "rect": [
+            922,
+            321,
+            330,
+            327
+          ],
+          "anchor": [
+            170,
+            323
+          ],
+          "durationMs": 63
         }
       ],
       "footContacts": [
@@ -207,7 +229,7 @@
           "foot": "near"
         },
         {
-          "frame": 2,
+          "frame": 4,
           "foot": "far"
         }
       ],
@@ -1453,24 +1475,55 @@
     },
     "run-ready": {
       "file": "run-draw-ready.png",
-      "size": [1900, 828],
+      "size": [
+        1900,
+        828
+      ],
       "referenceBodyHeight": 458,
       "loop": false,
       "frames": [
         {
-          "rect": [250, 304, 556, 495],
-          "anchor": [272, 479],
+          "rect": [
+            250,
+            304,
+            556,
+            495
+          ],
+          "anchor": [
+            272,
+            479
+          ],
           "durationMs": 33,
-          "grip": [288, 229],
-          "tip": [536, 76],
+          "grip": [
+            288,
+            229
+          ],
+          "tip": [
+            536,
+            76
+          ],
           "plantX": 325
         },
         {
-          "rect": [1200, 225, 405, 574],
-          "anchor": [272, 558],
+          "rect": [
+            1200,
+            225,
+            405,
+            574
+          ],
+          "anchor": [
+            272,
+            558
+          ],
           "durationMs": 33,
-          "grip": [284, 183],
-          "tip": [44, 19],
+          "grip": [
+            284,
+            183
+          ],
+          "tip": [
+            44,
+            19
+          ],
           "plantX": 325
         }
       ],

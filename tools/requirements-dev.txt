@@ -1,0 +1,1 @@
+Pillow>=12.1  # Image.get_flattened_data (tools/extract_palette.py, tests/test_v14_art.py)

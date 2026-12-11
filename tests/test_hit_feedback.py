@@ -1,9 +1,14 @@
 import unittest
+from unittest.mock import patch
 from bladegame.core import Game,Enemy
 from bladegame import config as C
 from bladegame.interface import last_hit_text
 from bladegame.interface import Interface
 
+
+# Scripted scenarios press buttons on fixed frames timed against the pre-2026-12-08 parry presentation
+# (0.075 s freeze, no slow-down). The presentation is wall-time only; tests/test_parry_weight.py covers it.
+OLD_PARRY_PRESENTATION=patch.multiple(C,PARRY_HIT_STOP=.075,PARRY_SLOW_TIME=0.)
 
 class HitFeedbackTests(unittest.TestCase):
     def game(self):
@@ -73,6 +78,7 @@ class HitFeedbackTests(unittest.TestCase):
         self.assertEqual(last_hit_text(g.last_hit),'마지막 피격 정보 없음')
         self.assertEqual(last_hit_text(None),'마지막 피격 정보 없음')
 
+    @OLD_PARRY_PRESENTATION
     def test_counter_with_a_survival_augment_can_still_counter(self):
         for survival in ('unyielding','revive'):
             g,e=self.game();p=g.player;p.hp=1;p.style='moon';p.augments={'counter',survival}

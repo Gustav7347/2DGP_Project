@@ -1,0 +1,5733 @@
+{
+ "rebuilt-sword-death": {
+  "file": "v14/rebuilt-sword-death-v14.png",
+  "referenceBodyHeight": 290,
+  "displayBodyHeight": 144,
+  "durationMs": 1000,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1655,
+   286
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     205,
+     286
+    ],
+    "anchor": [
+     102.0,
+     280
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     205,
+     17,
+     205,
+     269
+    ],
+    "anchor": [
+     81.6,
+     263
+    ],
+    "durationMs": 90
+   },
+   {
+    "rect": [
+     410,
+     45,
+     237,
+     241
+    ],
+    "anchor": [
+     119.2,
+     235
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     647,
+     80,
+     279,
+     206
+    ],
+    "anchor": [
+     155.0,
+     200
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     926,
+     117,
+     339,
+     169
+    ],
+    "anchor": [
+     141.3,
+     163
+    ],
+    "durationMs": 140
+   },
+   {
+    "rect": [
+     1265,
+     184,
+     390,
+     102
+    ],
+    "anchor": [
+     148.1,
+     96
+    ],
+    "durationMs": 450
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-chop": {
+  "file": "v14/rebuilt-sword-chop-v14.png",
+  "referenceBodyHeight": 290,
+  "displayBodyHeight": 144,
+  "durationMs": 1470,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 3,
+  "impactTimeMs": 650,
+  "activeEndsMs": 770,
+  "size": [
+   2218,
+   363
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     60,
+     208,
+     303
+    ],
+    "anchor": [
+     102.3,
+     297
+    ],
+    "durationMs": 170
+   },
+   {
+    "rect": [
+     208,
+     0,
+     231,
+     363
+    ],
+    "anchor": [
+     101.9,
+     357
+    ],
+    "durationMs": 435
+   },
+   {
+    "rect": [
+     439,
+     61,
+     305,
+     302
+    ],
+    "anchor": [
+     134.8,
+     296
+    ],
+    "durationMs": 45
+   },
+   {
+    "rect": [
+     744,
+     82,
+     365,
+     281
+    ],
+    "anchor": [
+     161.3,
+     275
+    ],
+    "durationMs": 50,
+    "grip": [
+     262,
+     200
+    ],
+    "tip": [
+     352,
+     243
+    ],
+    "swordAngleDeg": 25.54
+   },
+   {
+    "rect": [
+     1109,
+     98,
+     364,
+     265
+    ],
+    "anchor": [
+     163.7,
+     259
+    ],
+    "durationMs": 70
+   },
+   {
+    "rect": [
+     1473,
+     79,
+     314,
+     284
+    ],
+    "anchor": [
+     130.0,
+     278
+    ],
+    "durationMs": 180
+   },
+   {
+    "rect": [
+     1787,
+     58,
+     216,
+     305
+    ],
+    "anchor": [
+     115.2,
+     299
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     2003,
+     55,
+     215,
+     308
+    ],
+    "anchor": [
+     99.8,
+     302
+    ],
+    "durationMs": 280
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-guard": {
+  "file": "v14/rebuilt-sword-guard-v14.png",
+  "referenceBodyHeight": 427,
+  "displayBodyHeight": 144,
+  "durationMs": 650,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1262,
+   459
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     16,
+     300,
+     443
+    ],
+    "anchor": [
+     128.4,
+     437
+    ],
+    "durationMs": 65
+   },
+   {
+    "rect": [
+     300,
+     16,
+     307,
+     443
+    ],
+    "anchor": [
+     137.4,
+     437
+    ],
+    "durationMs": 85
+   },
+   {
+    "rect": [
+     607,
+     0,
+     328,
+     459
+    ],
+    "anchor": [
+     141.2,
+     453
+    ],
+    "durationMs": 450
+   },
+   {
+    "rect": [
+     935,
+     20,
+     327,
+     439
+    ],
+    "anchor": [
+     141.4,
+     433
+    ],
+    "durationMs": 50
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-hurt": {
+  "file": "v14/rebuilt-sword-hurt-v14.png",
+  "referenceBodyHeight": 290,
+  "displayBodyHeight": 144,
+  "durationMs": 180,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   826,
+   300
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     207,
+     300
+    ],
+    "anchor": [
+     92.4,
+     294
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     207,
+     2,
+     217,
+     298
+    ],
+    "anchor": [
+     66.0,
+     292
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     424,
+     39,
+     204,
+     261
+    ],
+    "anchor": [
+     90.2,
+     255
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     628,
+     5,
+     198,
+     295
+    ],
+    "anchor": [
+     93.6,
+     289
+    ],
+    "durationMs": 40
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-idle": {
+  "file": "v14/rebuilt-sword-idle-v14.png",
+  "referenceBodyHeight": 290,
+  "displayBodyHeight": 144,
+  "durationMs": 900,
+  "loop": true,
+  "authoredWeight": true,
+  "size": [
+   596,
+   311
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     7,
+     150,
+     304
+    ],
+    "anchor": [
+     81.6,
+     298
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     150,
+     0,
+     149,
+     311
+    ],
+    "anchor": [
+     78.9,
+     305
+    ],
+    "durationMs": 220
+   },
+   {
+    "rect": [
+     299,
+     7,
+     150,
+     304
+    ],
+    "anchor": [
+     81.4,
+     298
+    ],
+    "durationMs": 230
+   },
+   {
+    "rect": [
+     449,
+     13,
+     147,
+     298
+    ],
+    "anchor": [
+     78.1,
+     292
+    ],
+    "durationMs": 210
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-parried": {
+  "file": "v14/rebuilt-sword-parried-v14.png",
+  "referenceBodyHeight": 290,
+  "displayBodyHeight": 144,
+  "durationMs": 220,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   967,
+   298
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     266,
+     298
+    ],
+    "anchor": [
+     155.5,
+     292
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     266,
+     20,
+     175,
+     278
+    ],
+    "anchor": [
+     39.9,
+     272
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     441,
+     61,
+     332,
+     237
+    ],
+    "anchor": [
+     137.8,
+     231
+    ],
+    "durationMs": 70
+   },
+   {
+    "rect": [
+     773,
+     29,
+     194,
+     269
+    ],
+    "anchor": [
+     98.3,
+     263
+    ],
+    "durationMs": 60
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-stop": {
+  "file": "v14/rebuilt-sword-stop-v14.png",
+  "referenceBodyHeight": 437,
+  "displayBodyHeight": 144,
+  "durationMs": 120,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1315,
+   454
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     52,
+     428,
+     402
+    ],
+    "anchor": [
+     226.1,
+     396
+    ],
+    "durationMs": 25
+   },
+   {
+    "rect": [
+     428,
+     26,
+     334,
+     428
+    ],
+    "anchor": [
+     199.1,
+     422
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     762,
+     13,
+     293,
+     441
+    ],
+    "anchor": [
+     159.0,
+     435
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     1055,
+     0,
+     260,
+     454
+    ],
+    "anchor": [
+     122.5,
+     448
+    ],
+    "durationMs": 25
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sword-walk": {
+  "referenceBodyHeight": 290,
+  "displayBodyHeight": 144,
+  "durationMs": 990,
+  "loop": true,
+  "file": "v14/rebuilt-sword-walk-v14.png",
+  "size": [
+   1437,
+   304
+  ],
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     4,
+     197,
+     300
+    ],
+    "anchor": [
+     105.9,
+     294
+    ],
+    "durationMs": 109,
+    "plantX": 162.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     197,
+     3,
+     142,
+     301
+    ],
+    "anchor": [
+     65.7,
+     295
+    ],
+    "durationMs": 119,
+    "plantX": 71.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     339,
+     0,
+     152,
+     304
+    ],
+    "anchor": [
+     61.1,
+     298
+    ],
+    "durationMs": 163,
+    "plantX": 57.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     491,
+     3,
+     203,
+     301
+    ],
+    "anchor": [
+     101.2,
+     295
+    ],
+    "durationMs": 104,
+    "plantX": 30.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     694,
+     2,
+     226,
+     302
+    ],
+    "anchor": [
+     110.5,
+     296
+    ],
+    "durationMs": 109,
+    "plantX": 35.0,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     920,
+     4,
+     180,
+     300
+    ],
+    "anchor": [
+     74.3,
+     294
+    ],
+    "durationMs": 119,
+    "plantX": 66.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1100,
+     2,
+     141,
+     302
+    ],
+    "anchor": [
+     71.4,
+     296
+    ],
+    "durationMs": 163,
+    "plantX": 56.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1241,
+     3,
+     196,
+     301
+    ],
+    "anchor": [
+     97.5,
+     295
+    ],
+    "durationMs": 104,
+    "plantX": 20.0,
+    "plantLink": false
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-death": {
+  "file": "v14/rebuilt-spear-death-v14.png",
+  "referenceBodyHeight": 288,
+  "displayBodyHeight": 144,
+  "durationMs": 1000,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   2121,
+   313
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     328,
+     313
+    ],
+    "anchor": [
+     78.7,
+     307
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     328,
+     2,
+     331,
+     311
+    ],
+    "anchor": [
+     114.3,
+     305
+    ],
+    "durationMs": 90
+   },
+   {
+    "rect": [
+     659,
+     40,
+     337,
+     273
+    ],
+    "anchor": [
+     125.6,
+     267
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     996,
+     96,
+     361,
+     217
+    ],
+    "anchor": [
+     118.3,
+     211
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     1357,
+     166,
+     374,
+     147
+    ],
+    "anchor": [
+     231.8,
+     141
+    ],
+    "durationMs": 140
+   },
+   {
+    "rect": [
+     1731,
+     217,
+     390,
+     96
+    ],
+    "anchor": [
+     282.5,
+     90
+    ],
+    "durationMs": 450
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-drop": {
+  "referenceBodyHeight": 302,
+  "displayBodyHeight": 144,
+  "durationMs": 1600,
+  "loop": false,
+  "file": "v14/rebuilt-spear-drop-v14.png",
+  "size": [
+   2247,
+   435
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 780,
+  "activeEndsMs": 900,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     112,
+     308,
+     323
+    ],
+    "anchor": [
+     117.8,
+     317
+    ],
+    "durationMs": 242
+   },
+   {
+    "rect": [
+     308,
+     133,
+     322,
+     302
+    ],
+    "anchor": [
+     118.2,
+     296
+    ],
+    "durationMs": 218
+   },
+   {
+    "rect": [
+     630,
+     61,
+     300,
+     374
+    ],
+    "anchor": [
+     104.3,
+     368
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     930,
+     0,
+     379,
+     435
+    ],
+    "anchor": [
+     98.5,
+     429
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     1309,
+     125,
+     248,
+     310
+    ],
+    "anchor": [
+     119.8,
+     304
+    ],
+    "durationMs": 32
+   },
+   {
+    "rect": [
+     1557,
+     137,
+     246,
+     298
+    ],
+    "anchor": [
+     108.6,
+     292
+    ],
+    "durationMs": 88
+   },
+   {
+    "rect": [
+     1803,
+     140,
+     242,
+     295
+    ],
+    "anchor": [
+     129.5,
+     289
+    ],
+    "durationMs": 225
+   },
+   {
+    "rect": [
+     2045,
+     125,
+     202,
+     310
+    ],
+    "anchor": [
+     116.8,
+     304
+    ],
+    "durationMs": 475
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-guard": {
+  "file": "v14/rebuilt-spear-guard-v14.png",
+  "referenceBodyHeight": 326,
+  "displayBodyHeight": 144,
+  "durationMs": 650,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1493,
+   356
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     8,
+     349,
+     348
+    ],
+    "anchor": [
+     110.9,
+     342
+    ],
+    "durationMs": 65
+   },
+   {
+    "rect": [
+     349,
+     6,
+     396,
+     350
+    ],
+    "anchor": [
+     129.2,
+     344
+    ],
+    "durationMs": 85
+   },
+   {
+    "rect": [
+     745,
+     0,
+     383,
+     356
+    ],
+    "anchor": [
+     146.8,
+     350
+    ],
+    "durationMs": 450
+   },
+   {
+    "rect": [
+     1128,
+     10,
+     365,
+     346
+    ],
+    "anchor": [
+     117.2,
+     340
+    ],
+    "durationMs": 50
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-hurt": {
+  "file": "v14/rebuilt-spear-hurt-v14.png",
+  "referenceBodyHeight": 292,
+  "displayBodyHeight": 144,
+  "durationMs": 180,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1497,
+   317
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     375,
+     317
+    ],
+    "anchor": [
+     122.2,
+     311
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     375,
+     10,
+     374,
+     307
+    ],
+    "anchor": [
+     115.4,
+     301
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     749,
+     55,
+     374,
+     262
+    ],
+    "anchor": [
+     169.0,
+     256
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     1123,
+     0,
+     374,
+     317
+    ],
+    "anchor": [
+     136.3,
+     311
+    ],
+    "durationMs": 40
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-idle": {
+  "file": "v14/rebuilt-spear-idle-v14.png",
+  "referenceBodyHeight": 317,
+  "displayBodyHeight": 144,
+  "durationMs": 900,
+  "loop": true,
+  "authoredWeight": true,
+  "size": [
+   1348,
+   355
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     17,
+     336,
+     338
+    ],
+    "anchor": [
+     116.0,
+     332
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     336,
+     0,
+     333,
+     355
+    ],
+    "anchor": [
+     113.7,
+     349
+    ],
+    "durationMs": 210
+   },
+   {
+    "rect": [
+     669,
+     18,
+     335,
+     337
+    ],
+    "anchor": [
+     115.0,
+     331
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     1004,
+     24,
+     344,
+     331
+    ],
+    "anchor": [
+     121.7,
+     325
+    ],
+    "durationMs": 210
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-parried": {
+  "file": "v14/rebuilt-spear-parried-v14.png",
+  "referenceBodyHeight": 325,
+  "displayBodyHeight": 144,
+  "durationMs": 220,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1578,
+   459
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     294,
+     459
+    ],
+    "anchor": [
+     95.2,
+     453
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     294,
+     114,
+     384,
+     345
+    ],
+    "anchor": [
+     112.1,
+     339
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     678,
+     164,
+     499,
+     295
+    ],
+    "anchor": [
+     239.1,
+     289
+    ],
+    "durationMs": 70
+   },
+   {
+    "rect": [
+     1177,
+     106,
+     401,
+     353
+    ],
+    "anchor": [
+     120.9,
+     347
+    ],
+    "durationMs": 60
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-stop": {
+  "file": "v14/rebuilt-spear-stop-v14.png",
+  "referenceBodyHeight": 391,
+  "displayBodyHeight": 144,
+  "durationMs": 120,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1745,
+   415
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     43,
+     488,
+     372
+    ],
+    "anchor": [
+     211.3,
+     366
+    ],
+    "durationMs": 25
+   },
+   {
+    "rect": [
+     488,
+     32,
+     427,
+     383
+    ],
+    "anchor": [
+     184.2,
+     377
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     915,
+     18,
+     414,
+     397
+    ],
+    "anchor": [
+     140.4,
+     391
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     1329,
+     0,
+     416,
+     415
+    ],
+    "anchor": [
+     131.3,
+     409
+    ],
+    "durationMs": 25
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-sweep": {
+  "referenceBodyHeight": 274,
+  "displayBodyHeight": 144,
+  "durationMs": 1600,
+  "loop": false,
+  "file": "v14/rebuilt-spear-sweep-v14.png",
+  "size": [
+   2471,
+   298
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 780,
+  "activeEndsMs": 900,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     267,
+     298
+    ],
+    "anchor": [
+     88.1,
+     292
+    ],
+    "durationMs": 242
+   },
+   {
+    "rect": [
+     267,
+     3,
+     259,
+     295
+    ],
+    "anchor": [
+     105.0,
+     289
+    ],
+    "durationMs": 218
+   },
+   {
+    "rect": [
+     526,
+     19,
+     237,
+     279
+    ],
+    "anchor": [
+     113.9,
+     273
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     763,
+     37,
+     355,
+     261
+    ],
+    "anchor": [
+     137.5,
+     255
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     1118,
+     49,
+     388,
+     249
+    ],
+    "anchor": [
+     183.2,
+     243
+    ],
+    "durationMs": 48,
+    "grip": [
+     252,
+     157
+    ],
+    "tip": [
+     380,
+     200
+    ]
+   },
+   {
+    "rect": [
+     1506,
+     40,
+     368,
+     258
+    ],
+    "anchor": [
+     136.8,
+     252
+    ],
+    "durationMs": 72
+   },
+   {
+    "rect": [
+     1874,
+     16,
+     321,
+     282
+    ],
+    "anchor": [
+     99.1,
+     276
+    ],
+    "durationMs": 220
+   },
+   {
+    "rect": [
+     2195,
+     8,
+     276,
+     290
+    ],
+    "anchor": [
+     82.4,
+     284
+    ],
+    "durationMs": 480
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-thrust": {
+  "file": "v14/rebuilt-spear-thrust-v14.png",
+  "referenceBodyHeight": 247,
+  "displayBodyHeight": 144,
+  "durationMs": 1600,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 4,
+  "impactTimeMs": 780,
+  "activeEndsMs": 900,
+  "size": [
+   2267,
+   270
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     233,
+     270
+    ],
+    "anchor": [
+     81.9,
+     264
+    ],
+    "durationMs": 140
+   },
+   {
+    "rect": [
+     233,
+     47,
+     272,
+     223
+    ],
+    "anchor": [
+     136.0,
+     217
+    ],
+    "durationMs": 550
+   },
+   {
+    "rect": [
+     505,
+     12,
+     261,
+     258
+    ],
+    "anchor": [
+     80.5,
+     252
+    ],
+    "durationMs": 40
+   },
+   {
+    "rect": [
+     766,
+     16,
+     311,
+     254
+    ],
+    "anchor": [
+     121.1,
+     248
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     1077,
+     26,
+     351,
+     244
+    ],
+    "anchor": [
+     149.3,
+     238
+    ],
+    "durationMs": 70,
+    "tip": [
+     344,
+     95
+    ]
+   },
+   {
+    "rect": [
+     1428,
+     32,
+     347,
+     238
+    ],
+    "anchor": [
+     146.0,
+     232
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     1775,
+     12,
+     259,
+     258
+    ],
+    "anchor": [
+     92.3,
+     252
+    ],
+    "durationMs": 180
+   },
+   {
+    "rect": [
+     2034,
+     0,
+     233,
+     270
+    ],
+    "anchor": [
+     83.5,
+     264
+    ],
+    "durationMs": 520
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-spear-walk": {
+  "referenceBodyHeight": 328,
+  "displayBodyHeight": 144,
+  "durationMs": 1250,
+  "loop": true,
+  "file": "v14/rebuilt-spear-walk-v14.png",
+  "size": [
+   2717,
+   355
+  ],
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     343,
+     355
+    ],
+    "anchor": [
+     126.4,
+     349
+    ],
+    "durationMs": 138,
+    "plantX": 208.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     343,
+     0,
+     341,
+     355
+    ],
+    "anchor": [
+     124.8,
+     349
+    ],
+    "durationMs": 150,
+    "plantX": 141.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     684,
+     0,
+     340,
+     355
+    ],
+    "anchor": [
+     124.7,
+     349
+    ],
+    "durationMs": 206,
+    "plantX": 119.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1024,
+     0,
+     340,
+     355
+    ],
+    "anchor": [
+     124.8,
+     349
+    ],
+    "durationMs": 131,
+    "plantX": 46.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1364,
+     1,
+     340,
+     354
+    ],
+    "anchor": [
+     124.4,
+     348
+    ],
+    "durationMs": 138,
+    "plantX": 28.0,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     1704,
+     3,
+     340,
+     352
+    ],
+    "anchor": [
+     122.8,
+     346
+    ],
+    "durationMs": 150,
+    "plantX": 131.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     2044,
+     3,
+     338,
+     352
+    ],
+    "anchor": [
+     120.8,
+     346
+    ],
+    "durationMs": 206,
+    "plantX": 125.0,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     2382,
+     3,
+     335,
+     352
+    ],
+    "anchor": [
+     120.8,
+     346
+    ],
+    "durationMs": 131,
+    "plantX": 30.5,
+    "plantLink": false
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-chop": {
+  "file": "v14/rebuilt-sentinel-chop-v14.png",
+  "referenceBodyHeight": 320,
+  "displayBodyHeight": 152,
+  "durationMs": 1540,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 3,
+  "impactTimeMs": 720,
+  "activeEndsMs": 840,
+  "size": [
+   2362,
+   373
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     56,
+     221,
+     317
+    ],
+    "anchor": [
+     118.4,
+     311
+    ],
+    "durationMs": 160,
+    "grip": [
+     99.2,
+     203.7
+    ],
+    "tip": [
+     206.7,
+     232.8
+    ],
+    "swordAngleDeg": 15.17
+   },
+   {
+    "rect": [
+     221,
+     0,
+     243,
+     373
+    ],
+    "anchor": [
+     133.1,
+     367
+    ],
+    "durationMs": 515,
+    "grip": [
+     54.5,
+     57.7
+    ],
+    "tip": [
+     141.3,
+     6.1
+    ],
+    "swordAngleDeg": -30.72
+   },
+   {
+    "rect": [
+     464,
+     66,
+     345,
+     307
+    ],
+    "anchor": [
+     152.0,
+     301
+    ],
+    "durationMs": 45,
+    "grip": [
+     266.5,
+     188.2
+    ],
+    "tip": [
+     324.8,
+     233.2
+    ],
+    "swordAngleDeg": 37.67
+   },
+   {
+    "rect": [
+     809,
+     86,
+     390,
+     287
+    ],
+    "anchor": [
+     177.0,
+     281
+    ],
+    "durationMs": 50,
+    "grip": [
+     304.5,
+     213.1
+    ],
+    "tip": [
+     351.4,
+     251.0
+    ],
+    "swordAngleDeg": 38.89
+   },
+   {
+    "rect": [
+     1199,
+     94,
+     388,
+     279
+    ],
+    "anchor": [
+     165.5,
+     273
+    ],
+    "durationMs": 70,
+    "grip": [
+     294.9,
+     220.2
+    ],
+    "tip": [
+     368.1,
+     250.9
+    ],
+    "swordAngleDeg": 22.77
+   },
+   {
+    "rect": [
+     1587,
+     69,
+     331,
+     304
+    ],
+    "anchor": [
+     140.8,
+     298
+    ],
+    "durationMs": 180,
+    "grip": [
+     235.4,
+     179.0
+    ],
+    "tip": [
+     310.2,
+     215.1
+    ],
+    "swordAngleDeg": 25.75
+   },
+   {
+    "rect": [
+     1918,
+     41,
+     225,
+     332
+    ],
+    "anchor": [
+     127.0,
+     326
+    ],
+    "durationMs": 220,
+    "grip": [
+     103.5,
+     207.2
+    ],
+    "tip": [
+     180.1,
+     236.8
+    ],
+    "swordAngleDeg": 21.11
+   },
+   {
+    "rect": [
+     2143,
+     41,
+     219,
+     332
+    ],
+    "anchor": [
+     118.5,
+     326
+    ],
+    "durationMs": 300,
+    "grip": [
+     97.5,
+     204.8
+    ],
+    "tip": [
+     198.8,
+     234.1
+    ],
+    "swordAngleDeg": 16.12
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-sentinel-death": {
+  "file": "v14/rebuilt-sentinel-death-v14.png",
+  "referenceBodyHeight": 321,
+  "displayBodyHeight": 152,
+  "durationMs": 1000,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1864,
+   364
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     250,
+     364
+    ],
+    "anchor": [
+     147.6,
+     358
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     250,
+     14,
+     230,
+     350
+    ],
+    "anchor": [
+     133.7,
+     344
+    ],
+    "durationMs": 90
+   },
+   {
+    "rect": [
+     480,
+     80,
+     263,
+     284
+    ],
+    "anchor": [
+     137.3,
+     278
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     743,
+     137,
+     344,
+     227
+    ],
+    "anchor": [
+     257.4,
+     221
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     1087,
+     191,
+     373,
+     173
+    ],
+    "anchor": [
+     184.8,
+     167
+    ],
+    "durationMs": 140
+   },
+   {
+    "rect": [
+     1460,
+     234,
+     404,
+     130
+    ],
+    "anchor": [
+     208.1,
+     124
+    ],
+    "durationMs": 450
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-guard": {
+  "file": "v14/rebuilt-sentinel-guard-v14.png",
+  "referenceBodyHeight": 414,
+  "displayBodyHeight": 152,
+  "durationMs": 650,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1299,
+   428
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     2,
+     312,
+     426
+    ],
+    "anchor": [
+     170.8,
+     420
+    ],
+    "durationMs": 65
+   },
+   {
+    "rect": [
+     312,
+     3,
+     311,
+     425
+    ],
+    "anchor": [
+     165.8,
+     419
+    ],
+    "durationMs": 85
+   },
+   {
+    "rect": [
+     623,
+     0,
+     355,
+     428
+    ],
+    "anchor": [
+     198.6,
+     422
+    ],
+    "durationMs": 450
+   },
+   {
+    "rect": [
+     978,
+     5,
+     321,
+     423
+    ],
+    "anchor": [
+     178.8,
+     417
+    ],
+    "durationMs": 50
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-hurt": {
+  "file": "v14/rebuilt-sentinel-hurt-v14.png",
+  "referenceBodyHeight": 451,
+  "displayBodyHeight": 152,
+  "durationMs": 180,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1331,
+   466
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     3,
+     359,
+     463
+    ],
+    "anchor": [
+     203.5,
+     457
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     359,
+     0,
+     288,
+     466
+    ],
+    "anchor": [
+     154.9,
+     460
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     647,
+     24,
+     351,
+     442
+    ],
+    "anchor": [
+     247.7,
+     436
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     998,
+     3,
+     333,
+     463
+    ],
+    "anchor": [
+     185.3,
+     457
+    ],
+    "durationMs": 40
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-idle": {
+  "file": "v14/rebuilt-sentinel-idle-v14.png",
+  "referenceBodyHeight": 482,
+  "displayBodyHeight": 152,
+  "durationMs": 900,
+  "loop": true,
+  "authoredWeight": true,
+  "size": [
+   1358,
+   494
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     343,
+     494
+    ],
+    "anchor": [
+     189.3,
+     488
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     343,
+     24,
+     336,
+     470
+    ],
+    "anchor": [
+     189.5,
+     464
+    ],
+    "durationMs": 210
+   },
+   {
+    "rect": [
+     679,
+     0,
+     345,
+     494
+    ],
+    "anchor": [
+     189.5,
+     488
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     1024,
+     23,
+     334,
+     471
+    ],
+    "anchor": [
+     188.0,
+     465
+    ],
+    "durationMs": 210
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-parried": {
+  "file": "v14/rebuilt-sentinel-parried-v14.png",
+  "referenceBodyHeight": 443,
+  "displayBodyHeight": 152,
+  "durationMs": 220,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1548,
+   575
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     19,
+     375,
+     556
+    ],
+    "anchor": [
+     207.2,
+     550
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     375,
+     0,
+     365,
+     575
+    ],
+    "anchor": [
+     222.4,
+     569
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     740,
+     134,
+     460,
+     441
+    ],
+    "anchor": [
+     212.8,
+     435
+    ],
+    "durationMs": 70
+   },
+   {
+    "rect": [
+     1200,
+     120,
+     348,
+     455
+    ],
+    "anchor": [
+     212.0,
+     449
+    ],
+    "durationMs": 60
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-rising": {
+  "file": "v14/rebuilt-sentinel-rising-v14.png",
+  "referenceBodyHeight": 456,
+  "displayBodyHeight": 152,
+  "durationMs": 1380,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 1,
+  "impactTimeMs": 560,
+  "activeEndsMs": 680,
+  "size": [
+   1505,
+   658
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     314,
+     392,
+     344
+    ],
+    "anchor": [
+     314.2,
+     338
+    ],
+    "durationMs": 560,
+    "grip": [
+     168.6,
+     293.0
+    ],
+    "tip": [
+     73.1,
+     312.4
+    ],
+    "swordAngleDeg": -11.44
+   },
+   {
+    "rect": [
+     392,
+     184,
+     444,
+     474
+    ],
+    "anchor": [
+     216.0,
+     468
+    ],
+    "durationMs": 120,
+    "grip": [
+     355.6,
+     118.4
+    ],
+    "tip": [
+     430.1,
+     32.5
+    ],
+    "swordAngleDeg": -49.07
+   },
+   {
+    "rect": [
+     836,
+     0,
+     331,
+     658
+    ],
+    "anchor": [
+     190.3,
+     652
+    ],
+    "durationMs": 231,
+    "grip": [
+     181.8,
+     72.9
+    ],
+    "tip": [
+     296.7,
+     6.1
+    ],
+    "swordAngleDeg": -30.2
+   },
+   {
+    "rect": [
+     1167,
+     190,
+     338,
+     468
+    ],
+    "anchor": [
+     193.3,
+     462
+    ],
+    "durationMs": 469,
+    "grip": [
+     154.2,
+     284.5
+    ],
+    "tip": [
+     288.5,
+     337.3
+    ],
+    "swordAngleDeg": -158.53
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-sentinel-rush": {
+  "referenceBodyHeight": 317,
+  "displayBodyHeight": 152,
+  "durationMs": 1540,
+  "loop": false,
+  "file": "v14/rebuilt-sentinel-rush-v14.png",
+  "size": [
+   2294,
+   329
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 720,
+  "activeEndsMs": 840,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     1,
+     210,
+     328
+    ],
+    "anchor": [
+     110.6,
+     322
+    ],
+    "durationMs": 223,
+    "grip": [
+     92.5,
+     205.3
+    ],
+    "tip": [
+     184.7,
+     238.6
+    ],
+    "swordAngleDeg": 19.84
+   },
+   {
+    "rect": [
+     210,
+     11,
+     191,
+     318
+    ],
+    "anchor": [
+     108.9,
+     312
+    ],
+    "durationMs": 202,
+    "grip": [
+     74.4,
+     204.1
+    ],
+    "tip": [
+     152.0,
+     246.8
+    ],
+    "swordAngleDeg": -151.13
+   },
+   {
+    "rect": [
+     401,
+     63,
+     300,
+     266
+    ],
+    "anchor": [
+     117.8,
+     260
+    ],
+    "durationMs": 215,
+    "grip": [
+     201.6,
+     195.0
+    ],
+    "tip": [
+     273.8,
+     221.2
+    ],
+    "swordAngleDeg": 19.94
+   },
+   {
+    "rect": [
+     701,
+     61,
+     348,
+     268
+    ],
+    "anchor": [
+     168.7,
+     262
+    ],
+    "durationMs": 80,
+    "grip": [
+     246.3,
+     177.4
+    ],
+    "tip": [
+     316.2,
+     207.3
+    ],
+    "swordAngleDeg": 23.14
+   },
+   {
+    "rect": [
+     1049,
+     63,
+     413,
+     266
+    ],
+    "anchor": [
+     185.2,
+     260
+    ],
+    "durationMs": 41,
+    "grip": [
+     333.0,
+     95.7
+    ],
+    "tip": [
+     390.9,
+     94.1
+    ],
+    "swordAngleDeg": -1.57
+   },
+   {
+    "rect": [
+     1462,
+     59,
+     394,
+     270
+    ],
+    "anchor": [
+     173.3,
+     264
+    ],
+    "durationMs": 79,
+    "grip": [
+     311.2,
+     103.8
+    ],
+    "tip": [
+     376.8,
+     110.4
+    ],
+    "swordAngleDeg": -174.21
+   },
+   {
+    "rect": [
+     1856,
+     7,
+     230,
+     322
+    ],
+    "anchor": [
+     137.3,
+     316
+    ],
+    "durationMs": 220,
+    "grip": [
+     114.5,
+     194.5
+    ],
+    "tip": [
+     201.1,
+     225.6
+    ],
+    "swordAngleDeg": 19.73
+   },
+   {
+    "rect": [
+     2086,
+     0,
+     208,
+     329
+    ],
+    "anchor": [
+     108.0,
+     323
+    ],
+    "durationMs": 480,
+    "grip": [
+     85.9,
+     208.4
+    ],
+    "tip": [
+     169.7,
+     242.5
+    ],
+    "swordAngleDeg": 22.17
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-sentinel-stop": {
+  "file": "v14/rebuilt-sentinel-stop-v14.png",
+  "referenceBodyHeight": 439,
+  "displayBodyHeight": 152,
+  "durationMs": 120,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1617,
+   451
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     54,
+     531,
+     397
+    ],
+    "anchor": [
+     241.0,
+     391
+    ],
+    "durationMs": 25
+   },
+   {
+    "rect": [
+     531,
+     36,
+     454,
+     415
+    ],
+    "anchor": [
+     193.2,
+     409
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     985,
+     18,
+     334,
+     433
+    ],
+    "anchor": [
+     185.3,
+     427
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     1319,
+     0,
+     298,
+     451
+    ],
+    "anchor": [
+     153.6,
+     445
+    ],
+    "durationMs": 25
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-sentinel-sweep": {
+  "referenceBodyHeight": 340,
+  "displayBodyHeight": 152,
+  "durationMs": 1300,
+  "loop": false,
+  "file": "v14/rebuilt-sentinel-sweep-v14.png",
+  "size": [
+   2322,
+   352
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 480,
+  "activeEndsMs": 600,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     1,
+     215,
+     351
+    ],
+    "anchor": [
+     110.2,
+     345
+    ],
+    "durationMs": 149,
+    "grip": [
+     86.9,
+     213.3
+    ],
+    "tip": [
+     175.5,
+     252.0
+    ],
+    "swordAngleDeg": 23.59
+   },
+   {
+    "rect": [
+     215,
+     13,
+     260,
+     339
+    ],
+    "anchor": [
+     164.6,
+     333
+    ],
+    "durationMs": 134,
+    "grip": [
+     31.0,
+     191.8
+    ],
+    "tip": [
+     13.1,
+     251.8
+    ],
+    "swordAngleDeg": 106.6
+   },
+   {
+    "rect": [
+     475,
+     41,
+     274,
+     311
+    ],
+    "anchor": [
+     173.0,
+     305
+    ],
+    "durationMs": 120,
+    "grip": [
+     39.2,
+     179.5
+    ],
+    "tip": [
+     9.8,
+     225.3
+    ],
+    "swordAngleDeg": 122.74
+   },
+   {
+    "rect": [
+     749,
+     44,
+     369,
+     308
+    ],
+    "anchor": [
+     171.4,
+     302
+    ],
+    "durationMs": 77,
+    "grip": [
+     275.6,
+     191.2
+    ],
+    "tip": [
+     351.7,
+     211.0
+    ],
+    "swordAngleDeg": 14.56
+   },
+   {
+    "rect": [
+     1118,
+     48,
+     401,
+     304
+    ],
+    "anchor": [
+     197.4,
+     298
+    ],
+    "durationMs": 45,
+    "grip": [
+     324.0,
+     151.3
+    ],
+    "tip": [
+     383.0,
+     152.5
+    ],
+    "swordAngleDeg": 1.1
+   },
+   {
+    "rect": [
+     1519,
+     37,
+     344,
+     315
+    ],
+    "anchor": [
+     177.3,
+     309
+    ],
+    "durationMs": 75,
+    "grip": [
+     257.3,
+     168.4
+    ],
+    "tip": [
+     309.9,
+     196.6
+    ],
+    "swordAngleDeg": 28.23
+   },
+   {
+    "rect": [
+     1863,
+     3,
+     247,
+     349
+    ],
+    "anchor": [
+     136.4,
+     343
+    ],
+    "durationMs": 220,
+    "grip": [
+     117.9,
+     215.0
+    ],
+    "tip": [
+     226.9,
+     244.2
+    ],
+    "swordAngleDeg": 15.02
+   },
+   {
+    "rect": [
+     2110,
+     0,
+     212,
+     352
+    ],
+    "anchor": [
+     106.8,
+     346
+    ],
+    "durationMs": 480,
+    "grip": [
+     80.6,
+     213.1
+    ],
+    "tip": [
+     186.4,
+     255.1
+    ],
+    "swordAngleDeg": 21.67
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-sentinel-walk": {
+  "referenceBodyHeight": 338,
+  "displayBodyHeight": 152,
+  "durationMs": 990,
+  "loop": true,
+  "file": "v14/rebuilt-sentinel-walk-v14.png",
+  "size": [
+   2044,
+   388
+  ],
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     29,
+     290,
+     359
+    ],
+    "anchor": [
+     161.6,
+     353
+    ],
+    "durationMs": 109,
+    "plantX": 244.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     290,
+     30,
+     272,
+     358
+    ],
+    "anchor": [
+     143.4,
+     352
+    ],
+    "durationMs": 119,
+    "plantX": 177.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     562,
+     14,
+     222,
+     374
+    ],
+    "anchor": [
+     100.7,
+     368
+    ],
+    "durationMs": 163,
+    "plantX": 65.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     784,
+     0,
+     235,
+     388
+    ],
+    "anchor": [
+     119.1,
+     382
+    ],
+    "durationMs": 104,
+    "plantX": 35.5,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     1019,
+     28,
+     290,
+     360
+    ],
+    "anchor": [
+     160.5,
+     354
+    ],
+    "durationMs": 109,
+    "plantX": 247.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1309,
+     31,
+     273,
+     357
+    ],
+    "anchor": [
+     143.5,
+     351
+    ],
+    "durationMs": 119,
+    "plantX": 174.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1582,
+     16,
+     224,
+     372
+    ],
+    "anchor": [
+     101.7,
+     366
+    ],
+    "durationMs": 163,
+    "plantX": 67.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1806,
+     0,
+     238,
+     388
+    ],
+    "anchor": [
+     122.5,
+     382
+    ],
+    "durationMs": 104,
+    "plantX": 40.0,
+    "plantLink": false
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-death": {
+  "file": "v14/rebuilt-floodguard-death-v14.png",
+  "referenceBodyHeight": 325,
+  "displayBodyHeight": 152,
+  "durationMs": 1000,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   2231,
+   337
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     329,
+     337
+    ],
+    "anchor": [
+     172.2,
+     331
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     329,
+     25,
+     348,
+     312
+    ],
+    "anchor": [
+     181.8,
+     306
+    ],
+    "durationMs": 90
+   },
+   {
+    "rect": [
+     677,
+     63,
+     339,
+     274
+    ],
+    "anchor": [
+     154.8,
+     268
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     1016,
+     125,
+     380,
+     212
+    ],
+    "anchor": [
+     274.7,
+     206
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     1396,
+     176,
+     407,
+     161
+    ],
+    "anchor": [
+     149.0,
+     155
+    ],
+    "durationMs": 140
+   },
+   {
+    "rect": [
+     1803,
+     217,
+     428,
+     120
+    ],
+    "anchor": [
+     151.0,
+     114
+    ],
+    "durationMs": 450
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-guard": {
+  "file": "v14/rebuilt-floodguard-guard-v14.png",
+  "referenceBodyHeight": 420,
+  "displayBodyHeight": 152,
+  "durationMs": 650,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1850,
+   499
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     23,
+     438,
+     476
+    ],
+    "anchor": [
+     237.3,
+     470
+    ],
+    "durationMs": 65
+   },
+   {
+    "rect": [
+     438,
+     1,
+     429,
+     498
+    ],
+    "anchor": [
+     213.4,
+     492
+    ],
+    "durationMs": 85
+   },
+   {
+    "rect": [
+     867,
+     0,
+     505,
+     499
+    ],
+    "anchor": [
+     268.1,
+     493
+    ],
+    "durationMs": 450
+   },
+   {
+    "rect": [
+     1372,
+     39,
+     478,
+     460
+    ],
+    "anchor": [
+     221.1,
+     454
+    ],
+    "durationMs": 50
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-hurt": {
+  "file": "v14/rebuilt-floodguard-hurt-v14.png",
+  "referenceBodyHeight": 405,
+  "displayBodyHeight": 152,
+  "durationMs": 180,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1867,
+   422
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     2,
+     447,
+     420
+    ],
+    "anchor": [
+     220.7,
+     414
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     447,
+     0,
+     449,
+     422
+    ],
+    "anchor": [
+     191.5,
+     416
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     896,
+     21,
+     496,
+     401
+    ],
+    "anchor": [
+     223.6,
+     395
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     1392,
+     10,
+     475,
+     412
+    ],
+    "anchor": [
+     224.8,
+     406
+    ],
+    "durationMs": 40
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-idle": {
+  "file": "v14/rebuilt-floodguard-idle-v14.png",
+  "referenceBodyHeight": 416,
+  "displayBodyHeight": 152,
+  "durationMs": 900,
+  "loop": true,
+  "authoredWeight": true,
+  "size": [
+   1836,
+   428
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     459,
+     428
+    ],
+    "anchor": [
+     224.6,
+     422
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     459,
+     25,
+     460,
+     403
+    ],
+    "anchor": [
+     209.6,
+     397
+    ],
+    "durationMs": 210
+   },
+   {
+    "rect": [
+     919,
+     2,
+     462,
+     426
+    ],
+    "anchor": [
+     222.7,
+     420
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     1381,
+     25,
+     455,
+     403
+    ],
+    "anchor": [
+     208.4,
+     397
+    ],
+    "durationMs": 210
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-parried": {
+  "file": "v14/rebuilt-floodguard-parried-v14.png",
+  "referenceBodyHeight": 439,
+  "displayBodyHeight": 152,
+  "durationMs": 220,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1783,
+   559
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     407,
+     559
+    ],
+    "anchor": [
+     242.4,
+     553
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     407,
+     0,
+     410,
+     559
+    ],
+    "anchor": [
+     241.5,
+     553
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     817,
+     106,
+     474,
+     453
+    ],
+    "anchor": [
+     286.3,
+     447
+    ],
+    "durationMs": 70
+   },
+   {
+    "rect": [
+     1291,
+     108,
+     492,
+     451
+    ],
+    "anchor": [
+     229.1,
+     445
+    ],
+    "durationMs": 60
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-stop": {
+  "file": "v14/rebuilt-floodguard-stop-v14.png",
+  "referenceBodyHeight": 390,
+  "displayBodyHeight": 152,
+  "durationMs": 120,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1868,
+   418
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     51,
+     511,
+     367
+    ],
+    "anchor": [
+     275.7,
+     361
+    ],
+    "durationMs": 25
+   },
+   {
+    "rect": [
+     511,
+     35,
+     468,
+     383
+    ],
+    "anchor": [
+     225.7,
+     377
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     979,
+     21,
+     465,
+     397
+    ],
+    "anchor": [
+     208.4,
+     391
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     1444,
+     0,
+     424,
+     418
+    ],
+    "anchor": [
+     172.9,
+     412
+    ],
+    "durationMs": 25
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-floodguard-sweep": {
+  "referenceBodyHeight": 332,
+  "displayBodyHeight": 152,
+  "durationMs": 1560,
+  "loop": false,
+  "file": "v14/rebuilt-floodguard-sweep-v14.png",
+  "size": [
+   2891,
+   345
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 740,
+  "activeEndsMs": 860,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     269,
+     345
+    ],
+    "anchor": [
+     120.8,
+     339
+    ],
+    "durationMs": 229,
+    "grip": [
+     158.5,
+     72.1
+    ],
+    "tip": [
+     260.0,
+     8.0
+    ],
+    "swordAngleDeg": 116.39
+   },
+   {
+    "rect": [
+     269,
+     49,
+     378,
+     296
+    ],
+    "anchor": [
+     154.5,
+     290
+    ],
+    "durationMs": 207,
+    "grip": [
+     250.4,
+     147.0
+    ],
+    "tip": [
+     368.0,
+     171.0
+    ],
+    "swordAngleDeg": 170.53
+   },
+   {
+    "rect": [
+     647,
+     62,
+     393,
+     283
+    ],
+    "anchor": [
+     191.2,
+     277
+    ],
+    "durationMs": 224,
+    "grip": [
+     270.9,
+     138.3
+    ],
+    "tip": [
+     383.0,
+     181.0
+    ],
+    "swordAngleDeg": 173.77
+   },
+   {
+    "rect": [
+     1040,
+     66,
+     384,
+     279
+    ],
+    "anchor": [
+     165.2,
+     273
+    ],
+    "durationMs": 80,
+    "grip": [
+     260.9,
+     175.3
+    ],
+    "tip": [
+     373.0,
+     218.0
+    ],
+    "swordAngleDeg": -172.11
+   },
+   {
+    "rect": [
+     1424,
+     74,
+     432,
+     271
+    ],
+    "anchor": [
+     216.2,
+     265
+    ],
+    "durationMs": 44,
+    "grip": [
+     302.0,
+     130.0
+    ],
+    "tip": [
+     422.0,
+     130.0
+    ],
+    "swordAngleDeg": 169.2
+   },
+   {
+    "rect": [
+     1856,
+     62,
+     410,
+     283
+    ],
+    "anchor": [
+     199.2,
+     277
+    ],
+    "durationMs": 76,
+    "grip": [
+     285.1,
+     127.3
+    ],
+    "tip": [
+     400.0,
+     162.0
+    ],
+    "swordAngleDeg": -118.66
+   },
+   {
+    "rect": [
+     2266,
+     42,
+     357,
+     303
+    ],
+    "anchor": [
+     165.5,
+     297
+    ],
+    "durationMs": 210,
+    "grip": [
+     229.4,
+     141.0
+    ],
+    "tip": [
+     347.0,
+     117.0
+    ],
+    "swordAngleDeg": 157.33
+   },
+   {
+    "rect": [
+     2623,
+     1,
+     268,
+     344
+    ],
+    "anchor": [
+     120.3,
+     338
+    ],
+    "durationMs": 490,
+    "grip": [
+     156.5,
+     72.1
+    ],
+    "tip": [
+     258.0,
+     8.0
+    ],
+    "swordAngleDeg": 119.88
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-floodguard-thrust": {
+  "file": "v14/rebuilt-floodguard-thrust-v14.png",
+  "referenceBodyHeight": 282,
+  "displayBodyHeight": 152,
+  "durationMs": 1560,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 4,
+  "impactTimeMs": 740,
+  "activeEndsMs": 860,
+  "size": [
+   3375,
+   307
+  ],
+  "redrawn": true,
+  "integratedWeapon": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     1,
+     311,
+     306
+    ],
+    "anchor": [
+     111.0,
+     300
+    ],
+    "durationMs": 140,
+    "grip": [
+     196.5,
+     68.0
+    ],
+    "tip": [
+     301.0,
+     9.0
+    ],
+    "swordAngleDeg": -29.45
+   },
+   {
+    "rect": [
+     311,
+     35,
+     467,
+     272
+    ],
+    "anchor": [
+     169.5,
+     266
+    ],
+    "durationMs": 510,
+    "grip": [
+     330.0,
+     115.0
+    ],
+    "tip": [
+     450.0,
+     115.0
+    ],
+    "swordAngleDeg": 0.0
+   },
+   {
+    "rect": [
+     778,
+     20,
+     437,
+     287
+    ],
+    "anchor": [
+     140.0,
+     281
+    ],
+    "durationMs": 40,
+    "grip": [
+     304.0,
+     118.0
+    ],
+    "tip": [
+     424.0,
+     118.0
+    ],
+    "swordAngleDeg": 0.0
+   },
+   {
+    "rect": [
+     1215,
+     18,
+     468,
+     289
+    ],
+    "anchor": [
+     177.6,
+     283
+    ],
+    "durationMs": 50,
+    "grip": [
+     336.0,
+     105.0
+    ],
+    "tip": [
+     456.0,
+     105.0
+    ],
+    "swordAngleDeg": 0.0
+   },
+   {
+    "rect": [
+     1683,
+     13,
+     475,
+     294
+    ],
+    "anchor": [
+     160.9,
+     288
+    ],
+    "durationMs": 70,
+    "grip": [
+     340.0,
+     99.5
+    ],
+    "tip": [
+     460.0,
+     99.5
+    ],
+    "swordAngleDeg": 0.0
+   },
+   {
+    "rect": [
+     2158,
+     12,
+     486,
+     295
+    ],
+    "anchor": [
+     176.3,
+     289
+    ],
+    "durationMs": 50,
+    "grip": [
+     349.0,
+     100.4
+    ],
+    "tip": [
+     469.0,
+     100.4
+    ],
+    "swordAngleDeg": 0.0
+   },
+   {
+    "rect": [
+     2644,
+     17,
+     417,
+     290
+    ],
+    "anchor": [
+     131.1,
+     284
+    ],
+    "durationMs": 180,
+    "grip": [
+     280.0,
+     106.6
+    ],
+    "tip": [
+     400.0,
+     106.6
+    ],
+    "swordAngleDeg": 0.0
+   },
+   {
+    "rect": [
+     3061,
+     0,
+     314,
+     307
+    ],
+    "anchor": [
+     115.9,
+     301
+    ],
+    "durationMs": 520,
+    "grip": [
+     194.5,
+     68.8
+    ],
+    "tip": [
+     300.0,
+     11.5
+    ],
+    "swordAngleDeg": -28.51
+   }
+  ]
+ },
+ "rebuilt-floodguard-walk": {
+  "referenceBodyHeight": 330,
+  "displayBodyHeight": 152,
+  "durationMs": 1250,
+  "loop": true,
+  "file": "v14/rebuilt-floodguard-walk-v14.png",
+  "size": [
+   2937,
+   345
+  ],
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     7,
+     402,
+     338
+    ],
+    "anchor": [
+     200.6,
+     332
+    ],
+    "durationMs": 138,
+    "plantX": 259.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     402,
+     33,
+     393,
+     312
+    ],
+    "anchor": [
+     194.7,
+     306
+    ],
+    "durationMs": 150,
+    "plantX": 209.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     795,
+     8,
+     350,
+     337
+    ],
+    "anchor": [
+     150.1,
+     331
+    ],
+    "durationMs": 206,
+    "plantX": 123.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1145,
+     0,
+     350,
+     345
+    ],
+    "anchor": [
+     151.3,
+     339
+    ],
+    "durationMs": 131,
+    "plantX": 65.5,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     1495,
+     19,
+     394,
+     326
+    ],
+    "anchor": [
+     200.4,
+     320
+    ],
+    "durationMs": 138,
+    "plantX": 35.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1889,
+     39,
+     380,
+     306
+    ],
+    "anchor": [
+     190.6,
+     300
+    ],
+    "durationMs": 150,
+    "plantX": 40.5,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     2269,
+     8,
+     333,
+     337
+    ],
+    "anchor": [
+     137.7,
+     331
+    ],
+    "durationMs": 206,
+    "plantX": 80.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     2602,
+     2,
+     335,
+     343
+    ],
+    "anchor": [
+     141.5,
+     337
+    ],
+    "durationMs": 131,
+    "plantX": 80.5,
+    "plantLink": false
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-chop": {
+  "file": "v14/rebuilt-boss-chop-v14.png",
+  "referenceBodyHeight": 318,
+  "displayBodyHeight": 182,
+  "durationMs": 1600,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 3,
+  "impactTimeMs": 760,
+  "activeEndsMs": 880,
+  "size": [
+   2577,
+   347
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     21,
+     276,
+     326
+    ],
+    "anchor": [
+     94.4,
+     320
+    ],
+    "durationMs": 160,
+    "grip": [
+     175.2,
+     180.9
+    ],
+    "tip": [
+     259.6,
+     164.0
+    ],
+    "swordAngleDeg": 168.67
+   },
+   {
+    "rect": [
+     276,
+     0,
+     253,
+     347
+    ],
+    "anchor": [
+     108.4,
+     341
+    ],
+    "durationMs": 555,
+    "grip": [
+     123.5,
+     21.8
+    ],
+    "tip": [
+     16.9,
+     8.1
+    ],
+    "swordAngleDeg": -172.67
+   },
+   {
+    "rect": [
+     529,
+     28,
+     342,
+     319
+    ],
+    "anchor": [
+     121.5,
+     313
+    ],
+    "durationMs": 45,
+    "grip": [
+     240.2,
+     174.2
+    ],
+    "tip": [
+     317.6,
+     225.1
+    ],
+    "swordAngleDeg": 33.35
+   },
+   {
+    "rect": [
+     871,
+     66,
+     387,
+     281
+    ],
+    "anchor": [
+     151.6,
+     275
+    ],
+    "durationMs": 50,
+    "grip": [
+     279.4,
+     197.7
+    ],
+    "tip": [
+     368.0,
+     252.3
+    ],
+    "swordAngleDeg": 31.66
+   },
+   {
+    "rect": [
+     1258,
+     70,
+     394,
+     277
+    ],
+    "anchor": [
+     229.0,
+     271
+    ],
+    "durationMs": 70,
+    "grip": [
+     299.4,
+     204.4
+    ],
+    "tip": [
+     375.6,
+     240.0
+    ],
+    "swordAngleDeg": 25.0
+   },
+   {
+    "rect": [
+     1652,
+     47,
+     333,
+     300
+    ],
+    "anchor": [
+     132.7,
+     294
+    ],
+    "durationMs": 180,
+    "grip": [
+     228.7,
+     177.5
+    ],
+    "tip": [
+     318.4,
+     194.3
+    ],
+    "swordAngleDeg": 10.58
+   },
+   {
+    "rect": [
+     1985,
+     22,
+     314,
+     325
+    ],
+    "anchor": [
+     109.6,
+     319
+    ],
+    "durationMs": 220,
+    "grip": [
+     216.5,
+     170.6
+    ],
+    "tip": [
+     295.5,
+     154.3
+    ],
+    "swordAngleDeg": -11.71
+   },
+   {
+    "rect": [
+     2299,
+     17,
+     278,
+     330
+    ],
+    "anchor": [
+     88.8,
+     324
+    ],
+    "durationMs": 320,
+    "grip": [
+     180.9,
+     174.4
+    ],
+    "tip": [
+     261.4,
+     157.9
+    ],
+    "swordAngleDeg": 168.43
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-boss-death": {
+  "file": "v14/rebuilt-boss-death-v14.png",
+  "referenceBodyHeight": 350,
+  "displayBodyHeight": 182,
+  "durationMs": 1000,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   2305,
+   400
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     331,
+     400
+    ],
+    "anchor": [
+     70.5,
+     394
+    ],
+    "durationMs": 80
+   },
+   {
+    "rect": [
+     331,
+     28,
+     361,
+     372
+    ],
+    "anchor": [
+     110.2,
+     366
+    ],
+    "durationMs": 90
+   },
+   {
+    "rect": [
+     692,
+     93,
+     380,
+     307
+    ],
+    "anchor": [
+     145.2,
+     301
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     1072,
+     165,
+     395,
+     235
+    ],
+    "anchor": [
+     175.0,
+     229
+    ],
+    "durationMs": 120
+   },
+   {
+    "rect": [
+     1467,
+     214,
+     409,
+     186
+    ],
+    "anchor": [
+     141.6,
+     180
+    ],
+    "durationMs": 140
+   },
+   {
+    "rect": [
+     1876,
+     275,
+     429,
+     125
+    ],
+    "anchor": [
+     175.0,
+     119
+    ],
+    "durationMs": 450
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-guard": {
+  "file": "v14/rebuilt-boss-guard-v14.png",
+  "referenceBodyHeight": 445,
+  "displayBodyHeight": 182,
+  "durationMs": 650,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1650,
+   479
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     13,
+     386,
+     466
+    ],
+    "anchor": [
+     143.4,
+     460
+    ],
+    "durationMs": 65
+   },
+   {
+    "rect": [
+     386,
+     22,
+     385,
+     457
+    ],
+    "anchor": [
+     153.7,
+     451
+    ],
+    "durationMs": 85
+   },
+   {
+    "rect": [
+     771,
+     0,
+     458,
+     479
+    ],
+    "anchor": [
+     183.4,
+     473
+    ],
+    "durationMs": 450
+   },
+   {
+    "rect": [
+     1229,
+     19,
+     421,
+     460
+    ],
+    "anchor": [
+     154.2,
+     454
+    ],
+    "durationMs": 50
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-hurt": {
+  "file": "v14/rebuilt-boss-hurt-v14.png",
+  "referenceBodyHeight": 482,
+  "displayBodyHeight": 182,
+  "durationMs": 180,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1749,
+   498
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     24,
+     447,
+     474
+    ],
+    "anchor": [
+     131.3,
+     468
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     447,
+     9,
+     430,
+     489
+    ],
+    "anchor": [
+     105.3,
+     483
+    ],
+    "durationMs": 50
+   },
+   {
+    "rect": [
+     877,
+     19,
+     460,
+     479
+    ],
+    "anchor": [
+     198.1,
+     473
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     1337,
+     0,
+     412,
+     498
+    ],
+    "anchor": [
+     166.4,
+     492
+    ],
+    "durationMs": 40
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-idle": {
+  "file": "v14/rebuilt-boss-idle-v14.png",
+  "referenceBodyHeight": 531,
+  "displayBodyHeight": 182,
+  "durationMs": 900,
+  "loop": true,
+  "authoredWeight": true,
+  "size": [
+   1801,
+   549
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     450,
+     549
+    ],
+    "anchor": [
+     148.2,
+     543
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     450,
+     19,
+     442,
+     530
+    ],
+    "anchor": [
+     148.5,
+     524
+    ],
+    "durationMs": 210
+   },
+   {
+    "rect": [
+     892,
+     0,
+     467,
+     549
+    ],
+    "anchor": [
+     153.1,
+     543
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     1359,
+     19,
+     442,
+     530
+    ],
+    "anchor": [
+     145.9,
+     524
+    ],
+    "durationMs": 210
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-parried": {
+  "file": "v14/rebuilt-boss-parried-v14.png",
+  "referenceBodyHeight": 469,
+  "displayBodyHeight": 182,
+  "durationMs": 220,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1601,
+   612
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     48,
+     392,
+     564
+    ],
+    "anchor": [
+     140.2,
+     558
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     392,
+     0,
+     365,
+     612
+    ],
+    "anchor": [
+     159.7,
+     606
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     757,
+     90,
+     389,
+     522
+    ],
+    "anchor": [
+     178.0,
+     516
+    ],
+    "durationMs": 70
+   },
+   {
+    "rect": [
+     1146,
+     140,
+     455,
+     472
+    ],
+    "anchor": [
+     181.7,
+     466
+    ],
+    "durationMs": 60
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-phase": {
+  "file": "v14/rebuilt-boss-phase-v14.png",
+  "referenceBodyHeight": 435,
+  "displayBodyHeight": 182,
+  "durationMs": 1200,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1835,
+   498
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     125,
+     506,
+     373
+    ],
+    "anchor": [
+     308.9,
+     367
+    ],
+    "durationMs": 240
+   },
+   {
+    "rect": [
+     506,
+     49,
+     452,
+     449
+    ],
+    "anchor": [
+     202.4,
+     443
+    ],
+    "durationMs": 360
+   },
+   {
+    "rect": [
+     958,
+     0,
+     365,
+     498
+    ],
+    "anchor": [
+     121.0,
+     492
+    ],
+    "durationMs": 420
+   },
+   {
+    "rect": [
+     1323,
+     63,
+     512,
+     435
+    ],
+    "anchor": [
+     216.6,
+     429
+    ],
+    "durationMs": 180
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-retreat": {
+  "file": "v14/rebuilt-boss-retreat-v14.png",
+  "referenceBodyHeight": 467,
+  "displayBodyHeight": 182,
+  "durationMs": 680,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1820,
+   471
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     427,
+     471
+    ],
+    "anchor": [
+     146.4,
+     465
+    ],
+    "durationMs": 55
+   },
+   {
+    "rect": [
+     427,
+     12,
+     429,
+     459
+    ],
+    "anchor": [
+     132.7,
+     453
+    ],
+    "durationMs": 125
+   },
+   {
+    "rect": [
+     856,
+     44,
+     480,
+     427
+    ],
+    "anchor": [
+     154.8,
+     421
+    ],
+    "durationMs": 160
+   },
+   {
+    "rect": [
+     1336,
+     80,
+     484,
+     391
+    ],
+    "anchor": [
+     169.2,
+     385
+    ],
+    "durationMs": 340
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-rush": {
+  "referenceBodyHeight": 327,
+  "displayBodyHeight": 182,
+  "durationMs": 1600,
+  "loop": false,
+  "file": "v14/rebuilt-boss-rush-v14.png",
+  "size": [
+   2601,
+   339
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 760,
+  "activeEndsMs": 880,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     5,
+     278,
+     334
+    ],
+    "anchor": [
+     92.3,
+     328
+    ],
+    "durationMs": 236,
+    "grip": [
+     181.9,
+     183.6
+    ],
+    "tip": [
+     262.8,
+     164.6
+    ],
+    "swordAngleDeg": -13.22
+   },
+   {
+    "rect": [
+     278,
+     10,
+     274,
+     329
+    ],
+    "anchor": [
+     85.6,
+     323
+    ],
+    "durationMs": 213,
+    "grip": [
+     177.5,
+     191.7
+    ],
+    "tip": [
+     257.4,
+     177.2
+    ],
+    "swordAngleDeg": 169.7
+   },
+   {
+    "rect": [
+     552,
+     61,
+     313,
+     278
+    ],
+    "anchor": [
+     187.1,
+     272
+    ],
+    "durationMs": 231,
+    "grip": [
+     214.0,
+     188.3
+    ],
+    "tip": [
+     296.0,
+     187.0
+    ],
+    "swordAngleDeg": -0.94
+   },
+   {
+    "rect": [
+     865,
+     67,
+     372,
+     272
+    ],
+    "anchor": [
+     177.2,
+     266
+    ],
+    "durationMs": 80,
+    "grip": [
+     282.2,
+     150.0
+    ],
+    "tip": [
+     355.4,
+     135.0
+    ],
+    "swordAngleDeg": 168.47
+   },
+   {
+    "rect": [
+     1237,
+     51,
+     417,
+     288
+    ],
+    "anchor": [
+     234.4,
+     282
+    ],
+    "durationMs": 40,
+    "grip": [
+     325.1,
+     105.5
+    ],
+    "tip": [
+     403.1,
+     101.1
+    ],
+    "swordAngleDeg": 176.76
+   },
+   {
+    "rect": [
+     1654,
+     38,
+     368,
+     301
+    ],
+    "anchor": [
+     195.3,
+     295
+    ],
+    "durationMs": 80,
+    "grip": [
+     264.9,
+     128.2
+    ],
+    "tip": [
+     348.3,
+     114.9
+    ],
+    "swordAngleDeg": 170.95
+   },
+   {
+    "rect": [
+     2022,
+     3,
+     298,
+     336
+    ],
+    "anchor": [
+     104.6,
+     330
+    ],
+    "durationMs": 250,
+    "grip": [
+     205.1,
+     183.8
+    ],
+    "tip": [
+     280.5,
+     171.9
+    ],
+    "swordAngleDeg": -9.0
+   },
+   {
+    "rect": [
+     2320,
+     0,
+     281,
+     339
+    ],
+    "anchor": [
+     89.0,
+     333
+    ],
+    "durationMs": 470,
+    "grip": [
+     187.6,
+     184.7
+    ],
+    "tip": [
+     264.9,
+     167.7
+    ],
+    "swordAngleDeg": 167.54
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-boss-secondcut": {
+  "referenceBodyHeight": 313,
+  "displayBodyHeight": 182,
+  "durationMs": 1600,
+  "loop": false,
+  "file": "v14/rebuilt-boss-secondcut-v14.png",
+  "size": [
+   2365,
+   326
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 760,
+  "activeEndsMs": 880,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     6,
+     257,
+     320
+    ],
+    "anchor": [
+     99.0,
+     314
+    ],
+    "durationMs": 236,
+    "grip": [
+     179.2,
+     168.9
+    ],
+    "tip": [
+     241.0,
+     153.1
+    ],
+    "swordAngleDeg": -14.37
+   },
+   {
+    "rect": [
+     257,
+     27,
+     256,
+     299
+    ],
+    "anchor": [
+     126.5,
+     293
+    ],
+    "durationMs": 213,
+    "grip": [
+     92.1,
+     71.6
+    ],
+    "tip": [
+     13.0,
+     87.9
+    ],
+    "swordAngleDeg": 168.39
+   },
+   {
+    "rect": [
+     513,
+     0,
+     233,
+     326
+    ],
+    "anchor": [
+     114.0,
+     320
+    ],
+    "durationMs": 231,
+    "grip": [
+     121.2,
+     15.3
+    ],
+    "tip": [
+     10.2,
+     13.3
+    ],
+    "swordAngleDeg": -179.0
+   },
+   {
+    "rect": [
+     746,
+     33,
+     354,
+     293
+    ],
+    "anchor": [
+     160.3,
+     287
+    ],
+    "durationMs": 80,
+    "grip": [
+     260.8,
+     187.3
+    ],
+    "tip": [
+     340.1,
+     246.6
+    ],
+    "swordAngleDeg": -143.21
+   },
+   {
+    "rect": [
+     1100,
+     48,
+     382,
+     278
+    ],
+    "anchor": [
+     198.9,
+     272
+    ],
+    "durationMs": 40,
+    "grip": [
+     295.1,
+     201.5
+    ],
+    "tip": [
+     364.6,
+     241.7
+    ],
+    "swordAngleDeg": 30.09
+   },
+   {
+    "rect": [
+     1482,
+     27,
+     326,
+     299
+    ],
+    "anchor": [
+     149.4,
+     293
+    ],
+    "durationMs": 80,
+    "grip": [
+     235.9,
+     188.0
+    ],
+    "tip": [
+     302.5,
+     206.0
+    ],
+    "swordAngleDeg": -164.88
+   },
+   {
+    "rect": [
+     1808,
+     4,
+     290,
+     322
+    ],
+    "anchor": [
+     107.3,
+     316
+    ],
+    "durationMs": 235,
+    "grip": [
+     206.4,
+     165.4
+    ],
+    "tip": [
+     277.6,
+     142.9
+    ],
+    "swordAngleDeg": 162.52
+   },
+   {
+    "rect": [
+     2098,
+     1,
+     267,
+     325
+    ],
+    "anchor": [
+     85.7,
+     319
+    ],
+    "durationMs": 485,
+    "grip": [
+     188.6,
+     167.3
+    ],
+    "tip": [
+     249.4,
+     153.9
+    ],
+    "swordAngleDeg": 167.57
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-boss-stagger": {
+  "file": "v14/rebuilt-boss-stagger-v14.png",
+  "referenceBodyHeight": 499,
+  "displayBodyHeight": 182,
+  "durationMs": 1150,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1952,
+   502
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     31,
+     486,
+     471
+    ],
+    "anchor": [
+     128.2,
+     465
+    ],
+    "durationMs": 95
+   },
+   {
+    "rect": [
+     486,
+     61,
+     503,
+     441
+    ],
+    "anchor": [
+     269.8,
+     435
+    ],
+    "durationMs": 165
+   },
+   {
+    "rect": [
+     989,
+     103,
+     504,
+     399
+    ],
+    "anchor": [
+     191.3,
+     393
+    ],
+    "durationMs": 650
+   },
+   {
+    "rect": [
+     1493,
+     0,
+     459,
+     502
+    ],
+    "anchor": [
+     164.1,
+     496
+    ],
+    "durationMs": 240
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-stop": {
+  "file": "v14/rebuilt-boss-stop-v14.png",
+  "referenceBodyHeight": 460,
+  "displayBodyHeight": 182,
+  "durationMs": 120,
+  "loop": false,
+  "authoredWeight": true,
+  "size": [
+   1878,
+   464
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     45,
+     520,
+     419
+    ],
+    "anchor": [
+     324.6,
+     413
+    ],
+    "durationMs": 25
+   },
+   {
+    "rect": [
+     607,
+     23,
+     452,
+     441
+    ],
+    "anchor": [
+     176.39999999999998,
+     435
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     1059,
+     9,
+     425,
+     455
+    ],
+    "anchor": [
+     150.5,
+     449
+    ],
+    "durationMs": 35
+   },
+   {
+    "rect": [
+     1484,
+     0,
+     394,
+     464
+    ],
+    "anchor": [
+     121.8,
+     458
+    ],
+    "durationMs": 25
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-sweep": {
+  "referenceBodyHeight": 316,
+  "displayBodyHeight": 182,
+  "durationMs": 1600,
+  "loop": false,
+  "file": "v14/rebuilt-boss-sweep-v14.png",
+  "size": [
+   2547,
+   329
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 760,
+  "activeEndsMs": 880,
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     260,
+     329
+    ],
+    "anchor": [
+     88.2,
+     323
+    ],
+    "durationMs": 236,
+    "grip": [
+     176.6,
+     186.1
+    ],
+    "tip": [
+     246.2,
+     166.3
+    ],
+    "swordAngleDeg": 164.1
+   },
+   {
+    "rect": [
+     260,
+     21,
+     288,
+     308
+    ],
+    "anchor": [
+     189.5,
+     302
+    ],
+    "durationMs": 213,
+    "grip": [
+     79.7,
+     195.2
+    ],
+    "tip": [
+     17.3,
+     222.1
+    ],
+    "swordAngleDeg": 156.69
+   },
+   {
+    "rect": [
+     548,
+     50,
+     336,
+     279
+    ],
+    "anchor": [
+     221.1,
+     273
+    ],
+    "durationMs": 231,
+    "grip": [
+     107.0,
+     168.9
+    ],
+    "tip": [
+     18.1,
+     192.1
+    ],
+    "swordAngleDeg": 165.38
+   },
+   {
+    "rect": [
+     884,
+     44,
+     373,
+     285
+    ],
+    "anchor": [
+     154.7,
+     279
+    ],
+    "durationMs": 80,
+    "grip": [
+     271.5,
+     177.4
+    ],
+    "tip": [
+     353.3,
+     205.1
+    ],
+    "swordAngleDeg": 18.7
+   },
+   {
+    "rect": [
+     1257,
+     43,
+     393,
+     286
+    ],
+    "anchor": [
+     186.9,
+     280
+    ],
+    "durationMs": 44,
+    "grip": [
+     304.2,
+     134.1
+    ],
+    "tip": [
+     377.4,
+     129.0
+    ],
+    "swordAngleDeg": -3.99
+   },
+   {
+    "rect": [
+     1650,
+     26,
+     337,
+     303
+    ],
+    "anchor": [
+     133.7,
+     297
+    ],
+    "durationMs": 76,
+    "grip": [
+     249.4,
+     188.7
+    ],
+    "tip": [
+     318.9,
+     209.8
+    ],
+    "swordAngleDeg": 16.86
+   },
+   {
+    "rect": [
+     1987,
+     9,
+     301,
+     320
+    ],
+    "anchor": [
+     99.9,
+     314
+    ],
+    "durationMs": 238,
+    "grip": [
+     208.1,
+     203.4
+    ],
+    "tip": [
+     278.1,
+     231.2
+    ],
+    "swordAngleDeg": -158.32
+   },
+   {
+    "rect": [
+     2288,
+     1,
+     259,
+     328
+    ],
+    "anchor": [
+     86.4,
+     322
+    ],
+    "durationMs": 482,
+    "grip": [
+     180.6,
+     185.7
+    ],
+    "tip": [
+     245.8,
+     166.7
+    ],
+    "swordAngleDeg": 163.79
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-boss-thrust": {
+  "referenceBodyHeight": 239,
+  "displayBodyHeight": 182,
+  "durationMs": 1600,
+  "loop": false,
+  "file": "v14/rebuilt-boss-thrust-v14-taper.png",
+  "size": [
+   2443,
+   251
+  ],
+  "impactFrame": 4,
+  "impactTimeMs": 760,
+  "activeEndsMs": 880,
+  "authoredWeight": true,
+  "redrawn": true,
+  "integratedWeapon": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     2,
+     210,
+     249
+    ],
+    "anchor": [
+     73.3,
+     243
+    ],
+    "durationMs": 236,
+    "grip": [
+     139.0,
+     140.1
+    ],
+    "tip": [
+     195.4,
+     124.4
+    ],
+    "swordAngleDeg": 164.43
+   },
+   {
+    "rect": [
+     210,
+     11,
+     238,
+     240
+    ],
+    "anchor": [
+     95.1,
+     234
+    ],
+    "durationMs": 213,
+    "grip": [
+     143.0,
+     133.8
+    ],
+    "tip": [
+     222.3,
+     124.6
+    ],
+    "swordAngleDeg": -6.62
+   },
+   {
+    "rect": [
+     448,
+     48,
+     245,
+     203
+    ],
+    "anchor": [
+     102.7,
+     197
+    ],
+    "durationMs": 231,
+    "grip": [
+     174.1,
+     129.5
+    ],
+    "tip": [
+     232.1,
+     120.9
+    ],
+    "swordAngleDeg": 171.51
+   },
+   {
+    "rect": [
+     693,
+     44,
+     301,
+     207
+    ],
+    "anchor": [
+     176.2,
+     201
+    ],
+    "durationMs": 80,
+    "grip": [
+     236.0,
+     121.5
+    ],
+    "tip": [
+     289.5,
+     126.2
+    ],
+    "swordAngleDeg": -175.0
+   },
+   {
+    "rect": [
+     994,
+     62,
+     573,
+     189
+    ],
+    "anchor": [
+     181.2,
+     183
+    ],
+    "durationMs": 48,
+    "grip": [
+     258.1,
+     74.2
+    ],
+    "tip": [
+     509.0,
+     72.0
+    ],
+    "swordAngleDeg": 176.18
+   },
+   {
+    "rect": [
+     1567,
+     49,
+     420,
+     202
+    ],
+    "anchor": [
+     134.5,
+     196
+    ],
+    "durationMs": 72,
+    "grip": [
+     241.1,
+     89.0
+    ],
+    "tip": [
+     414.0,
+     85.0
+    ],
+    "swordAngleDeg": 173.5
+   },
+   {
+    "rect": [
+     1987,
+     15,
+     241,
+     236
+    ],
+    "anchor": [
+     100.9,
+     230
+    ],
+    "durationMs": 200,
+    "grip": [
+     173.9,
+     135.7
+    ],
+    "tip": [
+     227.4,
+     120.3
+    ],
+    "swordAngleDeg": 163.92
+   },
+   {
+    "rect": [
+     2228,
+     0,
+     215,
+     251
+    ],
+    "anchor": [
+     72.3,
+     245
+    ],
+    "durationMs": 520,
+    "grip": [
+     138.5,
+     140.1
+    ],
+    "tip": [
+     201.6,
+     124.4
+    ],
+    "swordAngleDeg": 166.09
+   }
+  ]
+ },
+ "rebuilt-boss-walk": {
+  "referenceBodyHeight": 320,
+  "displayBodyHeight": 182,
+  "durationMs": 1334,
+  "loop": true,
+  "file": "v14/rebuilt-boss-walk-v14.png",
+  "size": [
+   2490,
+   355
+  ],
+  "authoredWeight": true,
+  "frames": [
+   {
+    "rect": [
+     0,
+     2,
+     304,
+     353
+    ],
+    "anchor": [
+     108.3,
+     347
+    ],
+    "durationMs": 147,
+    "plantX": 222.0,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     304,
+     19,
+     323,
+     336
+    ],
+    "anchor": [
+     130.3,
+     330
+    ],
+    "durationMs": 160,
+    "plantX": 223.5,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     627,
+     11,
+     310,
+     344
+    ],
+    "anchor": [
+     118.7,
+     338
+    ],
+    "durationMs": 220,
+    "plantX": 54.0,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     937,
+     1,
+     307,
+     354
+    ],
+    "anchor": [
+     118.4,
+     348
+    ],
+    "durationMs": 140,
+    "plantX": 54.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1244,
+     5,
+     312,
+     350
+    ],
+    "anchor": [
+     117.8,
+     344
+    ],
+    "durationMs": 147,
+    "plantX": 31.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     1556,
+     19,
+     325,
+     336
+    ],
+    "anchor": [
+     132.5,
+     330
+    ],
+    "durationMs": 160,
+    "plantX": 34.0,
+    "plantLink": false
+   },
+   {
+    "rect": [
+     1881,
+     13,
+     306,
+     342
+    ],
+    "anchor": [
+     106.9,
+     336
+    ],
+    "durationMs": 220,
+    "plantX": 100.5,
+    "plantLink": true
+   },
+   {
+    "rect": [
+     2187,
+     0,
+     303,
+     355
+    ],
+    "anchor": [
+     110.2,
+     349
+    ],
+    "durationMs": 140,
+    "plantX": 61.0,
+    "plantLink": false
+   }
+  ],
+  "redrawn": true
+ },
+ "rebuilt-boss-return-thrust": {
+  "file": "v14/rebuilt-boss-return-thrust-v14.png",
+  "referenceBodyHeight": 405,
+  "displayBodyHeight": 182,
+  "durationMs": 1600,
+  "loop": false,
+  "authoredWeight": true,
+  "impactFrame": 2,
+  "impactTimeMs": 760,
+  "activeEndsMs": 880,
+  "size": [
+   1804,
+   417
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     23,
+     458,
+     394
+    ],
+    "anchor": [
+     227.8,
+     388
+    ],
+    "durationMs": 705,
+    "grip": [
+     334.7,
+     278.5
+    ],
+    "tip": [
+     432.8,
+     328.4
+    ],
+    "swordAngleDeg": -153.06
+   },
+   {
+    "rect": [
+     458,
+     37,
+     432,
+     380
+    ],
+    "anchor": [
+     238.4,
+     374
+    ],
+    "durationMs": 55,
+    "grip": [
+     326.7,
+     221.4
+    ],
+    "tip": [
+     411.8,
+     228.4
+    ],
+    "swordAngleDeg": -175.28
+   },
+   {
+    "rect": [
+     890,
+     42,
+     549,
+     375
+    ],
+    "anchor": [
+     198.5,
+     369
+    ],
+    "durationMs": 120,
+    "grip": [
+     434.8,
+     134.3
+    ],
+    "tip": [
+     535.2,
+     127.6
+    ],
+    "swordAngleDeg": 176.14
+   },
+   {
+    "rect": [
+     1439,
+     0,
+     365,
+     417
+    ],
+    "anchor": [
+     132.5,
+     411
+    ],
+    "durationMs": 720,
+    "grip": [
+     260.5,
+     215.9
+    ],
+    "tip": [
+     339.4,
+     194.5
+    ],
+    "swordAngleDeg": 164.81
+   }
+  ],
+  "redrawn": true,
+  "integratedWeapon": true
+ },
+ "rebuilt-spear-regrip": {
+  "file": "v14/rebuilt-spear-regrip-v14-clean.png",
+  "referenceBodyHeight": 317,
+  "displayBodyHeight": 144,
+  "durationMs": 220,
+  "loop": false,
+  "authoredWeight": true,
+  "redrawn": true,
+  "integratedWeapon": true,
+  "size": [
+   680,
+   360
+  ],
+  "frames": [
+   {
+    "rect": [
+     0,
+     0,
+     340,
+     360
+    ],
+    "anchor": [
+     118,
+     350
+    ],
+    "durationMs": 110
+   },
+   {
+    "rect": [
+     340,
+     0,
+     340,
+     360
+    ],
+    "anchor": [
+     118,
+     350
+    ],
+    "durationMs": 110
+   }
+  ]
+ }
+}

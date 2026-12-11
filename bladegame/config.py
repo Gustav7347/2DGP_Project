@@ -1,18 +1,27 @@
 """Initial playable balance. Times are seconds, distances are world pixels."""
 WIDTH, HEIGHT = 1280, 720
-SOUND_FILES = {**{f'swing{i}':f'external-swing-{i}.wav' for i in range(1,4)},
-               **{f'parry{i}':f'external-parry-{i}.wav' for i in (1,3)},
-               'enemy_clash':'external-parry-2.wav',
-               **{f'impact{i}':f'external-impact-{i}.wav' for i in range(1,4)},
-               'echo':'external-impact-1.wav','counter':'external-impact-3.wav',
-               'hurt':'external-impact-2.wav','reward':'presentation-v2-select.wav',
+# 전투 효과음 v23: tools/build_sfx_v23.py (녹음된 실제 칼 소리: Chequered Ink CC0 + Hove Audio). v21·v22 파일은 그대로 둔다.
+SOUND_FILES = {**{f'swing{i}':f'sfx-v23-swing-{i}.wav' for i in range(1,4)},
+               **{f'parry{i}':f'sfx-v23-parry-{i}.wav' for i in (1,3)},
+               'enemy_clash':'sfx-v23-clash.wav',
+               **{f'impact{i}':f'sfx-v23-hit-{i}.wav' for i in range(1,4)},
+               'echo':'sfx-v23-hit-1.wav','counter':'sfx-v23-counter.wav',
+               'hurt':'sfx-v23-hurt.wav','reward':'sfx-v23-reward.wav',
                'footstep1':'presentation-v2-footstep-1.wav','footstep2':'presentation-v2-footstep-2.wav',
                'footstep_wood1':'footstep-wood-1.wav','footstep_wood2':'footstep-wood-2.wav',
                'jump':'presentation-v2-jump.wav','land':'presentation-v2-land.wav','land_wood':'land-wood.wav'}
-SOUND_FILES.update(enemy_swing='external-swing-3.wav',enemy_thrust='external-swing-2.wav')
+SOUND_FILES.update(enemy_swing='sfx-v23-swing-3.wav',enemy_thrust='sfx-v23-enemy-thrust.wav',parry_block='sfx-v23-block.wav')
 SOUND_FILES['fatal_hit']=SOUND_FILES['hurt']
 SOUND_FILES.update(sweep_ready='spear-sweep-cue.wav',drop_ready='roof-drop-cue.wav',rear_ready='rear-ready.wav',
                    return_ready='footstep-wood-2.wav')
+# 캐릭터 시트를 미리 줄여 두고 선형 필터로 그린다(bladegame/smooth.py). False면 예전 최근접 축소.
+SMOOTH_SPRITES = True
+# 전투 이펙트 v2(bladegame/vfx.py: 불꽃·먹물·섬광·충격파·검호·먼지). False면 예전 스프라이트 이펙트.
+VFX_V2 = True
+# 달리기·적 보행에서 디딘 발을 바닥에 고정한다 (프레임의 plantX/plantLink, motion.plant_shift).
+FOOT_PLANT = True
+# 전투원 뒤의 옅은 푸른 후광(색, 중심 불투명도 0~255). 0이면 끈다.
+ACTOR_BACKLIGHT = ((96,112,148),48)
 ATTACK_WARNINGS = {'sweep':(.34,'sweep_ready'), 'drop':(.43,'drop_ready'), 'rear':(.27,'rear_ready')}
 AMBIENCE_FILE = 'courtyard-wind.wav'
 SLUICE_AMBIENCE_FILE = 'sluice-drips.wav'
@@ -31,21 +40,32 @@ ATTACKS = [
 COMBO_BUFFER, HOLD_CHAIN_LEAD = .32, .10
 LUNGE_LEAD, LUNGE_TIME = .07, .11
 RUN_STOP_TIME, RUN_ATTACK_BRAKE = .145, .050
+# The run trails the sword behind and every pose it hands over to holds it in front: for this long the
+# carry pose (sword hanging straight down) shows the blade passing between them.
+SWORD_CARRY_TIME = .050
+# The second cut ends overhead; finishing the combo there lowers the sword through a recovery pose for this long.
+ATTACK2_RECOVER = .100
 ENEMY_WALK_SETTLE = .12
 ENEMY_WALK_START = .09
 LANDING_ATTACK_ENTRY = .050
+LANDING_POSE = .065  # seconds the landing pose (and squash) is shown
+SHADOW_OPACITY = 150  # peak alpha of the foot shadow
 BODY_GAP, BOSS_BODY_GAP, BODY_HEIGHT = 64., 76., 52.
 GROUND_SLASH_BOTTOM, AIR_SLASH_BOTTOM, SLASH_TOP = 8., 48., 151.
 IMPACTS = [
-    {'stop':.042,'shake':2.,'push':13.,'hurt':.13,'recoil':.14},
-    {'stop':.048,'shake':2.4,'push':17.,'hurt':.15,'recoil':.15},
-    {'stop':.072,'shake':4.2,'push':28.,'hurt':.20,'recoil':.18},
+    {'stop':.06,'shake':2.,'push':13.,'hurt':.13,'recoil':.14},
+    {'stop':.066,'shake':2.4,'push':17.,'hurt':.15,'recoil':.15},
+    {'stop':.09,'shake':4.2,'push':28.,'hurt':.20,'recoil':.18},
 ]
 ECHO_IMPACT_SCALE, BOSS_PUSH_SCALE = .5, .20
+HIT_FLASH = .08  # seconds the struck enemy stays lit white
 PLAYER_HIT_PUSH, PLAYER_RECOIL_TIME, HURT_MOVE_FACTOR = 12., .16, .30
 PARRY_WINDOW, PARRY_TIME, PARRY_COOLDOWN = .18, .34, .39
 PARRY_PUSH, PARRY_PUSH_TIME, HEAL_TIME = 64., .16, .85
 PARRY_PUSH_RADIUS = 150.
+# Presentation only (the input window and damage are above): a successful parry freezes the world,
+# then runs it at PARRY_SLOW_SCALE for PARRY_SLOW_TIME seconds of wall time so the clash can be read.
+PARRY_HIT_STOP, PARRY_SLOW_TIME, PARRY_SLOW_SCALE = .10, .22, .4  # 2026-12-11 .13→.10: 반격 입력 응답
 INVULNERABILITY = .40
 COUNTER_DISPLAY = .30
 CHAIN_CAP, CHAIN_BONUS, CHAIN_GRACE, CHAIN_DECAY = 12, .045, 2.0, 3.0
@@ -53,7 +73,17 @@ BLEED_TIME, BLEED_DPS = 2.8, 4.0
 UNYIELDING_TIME, UNYIELDING_BONUS = 3.0, .50
 BLOOD_BONUS, MOON_HEAL = 1., 7.
 NORMAL_STUN, BOSS_STUN, BOSS_PARRIES = 1., 1.15, 3
-INSIGHT_DAMAGE, INSIGHT_RANGE = 1.75, 1.5
+# Insight stays above OPENING_DAMAGE: every parry now opens the enemy for x1.75 on its own.
+INSIGHT_DAMAGE, INSIGHT_RANGE = 2.4, 1.5
+# Pressure: hits that land outside an opening (parry, stun, or the enemy's own attack recovery)
+# make the enemy guard after this many in a row; striking the guard is turned back into a riposte.
+GUARD_AFTER_HITS = {'sword':2, 'spear':2, 'boss':2}
+PRESSURE_GUARD_TIME = .55
+RIPOSTE_DAMAGE = 1.4  # an enemy riposte after its guard turned a strike back
+HEAL_AMOUNT = 50.  # the potion; it used to restore everything, which made trading hits free
+OPENING_DAMAGE = 1.75  # the first hit after a parry, for every style
+REPRISAL_DAMAGE, REPRISAL_HEAL = 1.35, 10.
+BREAKER_STUN = 1.1
 ECHO_DAMAGE, ECHO_DELAY, COUNTER_DAMAGE = .65, .16, 2.6
 BOSS_PHASE_THRESHOLD, BOSS_TRANSITION, BOSS_PHASE_RECOVERY = .5, 1.2, .6
 ENEMY_ACTIVE, ENEMY_RECOVERY, BOSS_RECOVERY = .12, .70, .72
@@ -65,10 +95,10 @@ CLEAR_WAIT, WAITING_DISTANCE = .75, 72.
 STAGE_ENTRY_GRACE = .5
 ENDING_DURATION = 3.8
 ENEMIES = {
-    'sword': {'hp':44., 'damage':12., 'speed':111., 'windup':.65, 'reach':117., 'stop':90., 'thrust_speed':110.},
+    'sword': {'hp':56., 'damage':12., 'speed':111., 'windup':.65, 'reach':117., 'stop':90., 'thrust_speed':110.},
     # Active spear tip is about 124 world pixels from the body anchor.
-    'spear': {'hp':52., 'damage':15., 'speed':88., 'windup':.78, 'reach':124., 'stop':110., 'thrust_speed':110.},
-    'boss': {'hp':420., 'damage':24., 'speed':108., 'windup':.76, 'reach':175., 'stop':140., 'thrust_speed':340.},
+    'spear': {'hp':60., 'damage':15., 'speed':88., 'windup':.78, 'reach':124., 'stop':110., 'thrust_speed':110.},
+    'boss': {'hp':700., 'damage':24., 'speed':108., 'windup':.76, 'reach':175., 'stop':140., 'thrust_speed':340.},
 }
 BOSS_THRUST_REACH = 250.
 BOSS_RUSH_REACH, BOSS_RUSH_SPEED = 136., 240.
@@ -77,9 +107,9 @@ BOSS_RETURN_RETREAT_SPEED, BOSS_RETURN_DASH_SPEED, BOSS_RETURN_REACH = 320., 690
 ATTACK_WARNINGS['return_thrust']=(BOSS_RETURN_BRACE,'return_ready')
 BOSS_PATTERNS = {1:['slash','thrust'], 2:['combo','guard','chain','thrust','slash']}
 STYLES = {
-    'blood': ('혈인', '잃은 체력에 비례해 공격 피해 증가'),
-    'moon': ('반월', '패링 시 회복 · 일반 적 기절\n보스는 3회 성공 시 기절'),
-    'chain': ('연참', '적중마다 공격력 중첩\n2초 미적중 후 점차 감소'),
+    'blood': ('혈인', '잃은 체력에 비례해 공격 피해 증가\n검기가 모자라면 체력으로 낸다'),
+    'moon': ('반월', '패링 시 회복 · 일반 적 기절\n정확 패링이 넉넉하고 무겁다'),
+    'chain': ('연참', '적중마다 공격력 중첩\n공격이 기세를 쌓고 붕괴가 번진다'),
 }
 AUGMENTS = {
     'counter': ('육참골단', '패링해도 피해를 받는 대신\n다음 공격을 강화'),
@@ -92,6 +122,8 @@ AUGMENTS = {
     'vault': ('비상', '패링 후 다음 점프가 높아진다'),
     'retreat': ('후퇴', '지상 패링 성공 직후 뒤로 빠르게 물러난다'),
     'stomp': ('진각', '패링 다음 착지 때 양옆의 지상 적을 벤다'),
+    'reprisal': ('역습', '패링 뒤 첫 반격 피해 추가 증가\n반격으로 쓰러뜨리면 체력 회복'),
+    'breaker': ('파세', '받아치기 자세의 적을 베면\n튕기지 않고 자세를 무너뜨린다'),
 }
 MANEUVER_AUGMENTS = ('backcut',)
 COURTYARD_AUGMENTS = ('retreat',)
@@ -101,9 +133,11 @@ RETREAT_DISTANCE, RETREAT_TIME = 112., .16
 STOMP_DAMAGE, STOMP_RADIUS, STOMP_HEIGHT = 12., 135., 45.
 STAGES = [
     {'name':'절벽 아래', 'subtitle':'도장을 빼앗긴 검객이 절벽 아래에서 눈을 뜬다', 'width':2050,
-     'waves':[['sword'],['sword','sword']],
+     'waves':[['sword'],['spear','sword']],
      'encounters':[{'trigger':0,'positions':[720],'name':'첫 검', 'hint':'검이 내려올 때 우클릭', 'duel':'lesson'},
-                   {'trigger':1080,'positions':[1430,1690],'name':'돌길의 두 검', 'hint':'검을 거두면 연타를 멈추고 되베기를 읽어라', 'duel':'riposte'}],
+                   {'trigger':1080,'positions':[1390,1740],'name':'돌길의 창과 검',
+                    'hint':'앞 창병의 첫 찌르기를 넘기면 뒤쪽 검병과 싸울 틈이 난다',
+                    'duel':'trial_spear','health':{0:56.}}],
      'platforms':[(540,205,180),(900,300,185),(1210,205,185),(1570,230,190)]},
     {'name':'산길', 'subtitle':'긴 창의 사거리를 읽어라', 'width':2350,
      'waves':[['spear'],['sword','spear'],['spear','sword']],
@@ -181,13 +215,13 @@ LOWER_TRAIL = {
     **STAGES[1],
     'name': '아래 창길',
     'subtitle': ROUTES['lower'][1],
-    'waves': [['spear', 'sword'], ['spear', 'sword'], ['spear', 'spear']],
+    'waves': [['spear'], ['spear', 'sword'], ['spear', 'spear']],
     'encounters': [
-        {'trigger':0,'positions':[720,825],'name':'창병의 줄','hint':'선두 창을 받아내고 뒤쪽까지 노려라'},
-        {'trigger':1000,'positions':[1250,1380],'name':'낮은 돌길',
-         'hint':'앞 창이 버틴다 · 찌르기 직전에 패링','duel':'trial_spear'},
-        {'trigger':1610,'positions':[1860,2010],'name':'길목의 창',
-         'hint':'낮게 휘두르는 창 · 점프 또는 패링','duel':'brace_sweep'},
+        {'trigger':0,'positions':[720],'name':'창의 거리','hint':'찌르기를 받아내거나 사거리 밖으로 물러나라'},
+        {'trigger':1000,'positions':[1250,1480],'name':'낮은 돌길',
+         'hint':'앞 창이 버틴다 · 찌르기 직전에 패링','duel':'trial_spear','health':{0:56.}},
+        {'trigger':1610,'positions':[1860,2090],'name':'길목의 창',
+         'hint':'낮게 휘두르는 창 · 점프 또는 패링','duel':'brace_sweep','health':{0:56.}},
     ],
     'platforms': [(550,185,160),(1100,185,165),(1700,185,170)],
 }
@@ -199,7 +233,8 @@ UPPER_TRAIL = {
     'encounters': [
         {'trigger':0,'positions':[640,850],'perches':{1:1},'name':'층계 입구','hint':'낮은 돌을 밟고 위 검병에게 접근'},
         {'trigger':1120,'positions':[1340,930],'perches':{0:3},'name':'층계의 협공','hint':'층계에 오르면 아래 창병과 거리를 벌릴 수 있다'},
-        {'trigger':1680,'positions':[1510,2040],'name':'산길 위쪽','hint':'한쪽부터 돌파하라'},
+        {'trigger':1680,'positions':[1510,2040],'name':'산길 위쪽',
+         'hint':'뒤쪽 검의 되베기를 넘기고 앞쪽으로 길을 열어라','duel':'riposte','health':{0:56.}},
     ],
     'platforms': [(420,180,230),(670,274,260),(980,170,200),(1210,274,220),(1490,177,220),(1830,235,220)],
 }
@@ -210,7 +245,8 @@ WATER_TRAIL = {
         {'trigger':0,'positions':[780],'name':'첫 돌다리',
          'hint':'돌다리 아래에서 낙창을 피하고 다리 밖에서 되받아라','duel':'drop_spear','perches':{0:1}},
         {'trigger':1000,'positions':[1160,1325],'name':'갈라진 수로',
-         'hint':'바닥의 횡창과 돌 위의 검 · 높이를 나눠 상대하라','duel':'brace_sweep','perches':{1:2}},
+         'hint':'바닥의 횡창과 돌 위의 검 · 높이를 나눠 상대하라','duel':'brace_sweep',
+         'health':{0:56.},'perches':{1:2}},
         {'trigger':1565,'positions':[1910,1455,2090],'name':'물굽이의 망루',
          'hint':'뒤쪽 검을 확인하고 돌다리의 안팎을 오가라','duel':'drop_spear','perches':{0:4}},
     ],
@@ -492,3 +528,146 @@ PRISM_FUSIONS = {
         'seal_delay': ('파열진', '적이 밟고 0.28초 뒤 폭발\n더 넓은 범위에 높은 피해'),
     },
 }
+
+# Scene backgrounds the renderer can show behind combat.
+SCENE_BACKGROUNDS = ('mountain','dojo','mountain-trail-v1','dojo-courtyard-v1','dojo-eaves',
+                     'dojo-inner-hall','dojo-upper-gallery','dojo-epilogue','dojo-bell-court',
+                     'mountain-waterway','watergate-courtyard','watergate-hall')
+# Colour multiplied into every actor so characters take the scene's light.
+ACTOR_TINT = {
+    'mountain':(255,228,218), 'mountain-trail-v1':(214,232,236), 'dojo-courtyard-v1':(255,226,220),
+    'dojo-inner-hall':(222,222,248), 'dojo':(206,216,255), 'dojo-eaves':(212,222,246),
+    'dojo-bell-court':(214,222,244), 'dojo-upper-gallery':(220,226,244), 'dojo-epilogue':(255,236,222),
+    'mountain-waterway':(210,230,236), 'watergate-courtyard':(210,230,236), 'watergate-hall':(206,226,232),
+}
+ACTOR_RIM_SIDE = -1      # light comes from screen left
+ACTOR_RIM_OFFSET = 2.    # px the additive rim copy is shifted toward the light
+ACTOR_RIM_ALPHA = .35
+# Dark scene colour faded up from the floor so the combat floor meets the painted background.
+GROUND_HAZE = {
+    'mountain':(30,34,44), 'mountain-trail-v1':(24,36,40), 'dojo-courtyard-v1':(34,34,42),
+    'dojo-inner-hall':(20,22,32), 'dojo':(16,18,28), 'dojo-eaves':(22,30,42),
+    'dojo-bell-court':(22,30,42), 'dojo-upper-gallery':(22,28,38), 'dojo-epilogue':(30,28,32),
+    'mountain-waterway':(22,36,42), 'watergate-courtyard':(22,36,42), 'watergate-hall':(18,32,38),
+}
+GROUND_HAZE_HEIGHT, GROUND_HAZE_ALPHA = 170., 170
+ART_SET = 'v14'  # layers assets/<kind>/v14/*.json over the originals; 'legacy' shows the original art only
+
+# Combat phase 1 (docs/superpowers/specs/2026-12-09-posture-phase1-design.md).
+# Posture: enemies break when it fills; a strike on a broken enemy is an execution.
+POSTURE_MAX = {'sword':100., 'spear':100., 'gatekeeper':120., 'boss':200.}
+POSTURE_HIT, POSTURE_OPENING = 8., 28.     # per normal hit (x attack damage factor); extra on an opening
+POSTURE_PERFECT, POSTURE_LATE = 40., 15.    # parry contact
+POSTURE_DELAY, POSTURE_DECAY = 1.4, 18.     # seconds without gain, then points per second
+BREAK_TIME, BOSS_BREAK_TIME = 1.5, 1.8
+EXECUTE_DAMAGE = {'gatekeeper':60., 'boss':110.}  # ordinary enemies die outright
+ARMORED_DAMAGE = .5  # bosses and gatekeepers shrug off hits that find no opening
+EXECUTE_HIT_STOP = .16
+# 일섬 카메라 킥: 베는 방향으로 EXECUTE_KICK px 밀었다가 EXECUTE_KICK_TIME 초에 걸쳐 돌아온다.
+EXECUTE_KICK, EXECUTE_KICK_TIME = 4., .12
+PERFECT_WINDOW = .10  # first part of PARRY_WINDOW; later contacts are plain blocks
+# A late block costs posture instead of health: chain them and the swordsman staggers.
+PLAYER_POSTURE_MAX, PLAYER_POSTURE_HURT, PLAYER_POSTURE_LATE, PLAYER_POSTURE_BOUNCE = 100., 1.6, 20., 25.
+PLAYER_POSTURE_DELAY, PLAYER_POSTURE_DECAY, PLAYER_BREAK_TIME = 1.0, 25., .7
+# Sword energy (geomgi): earned by parrying, spent on a wide finishing cut.
+KI_MAX, KI_PERFECT, KI_LATE, KI_EXECUTE, KI_SKILL_COST = 5, 2, 1, 2, 3
+SKILL_DAMAGE, SKILL_RANGE, SKILL_POSTURE = 1.8, 1.5, 45.
+
+# Combat phase 2 (docs/superpowers/specs/2026-12-09-styles-augments-phase2-design.md).
+# Each style keeps its old effect and adds one verb.
+BLOOD_KI_HP, BLOOD_EXECUTE_HEAL = 10., 12.     # blood: pay missing energy with health; executions heal
+MOON_PERFECT_BONUS, MOON_POSTURE = .03, 1.5     # moon: wider perfect parry, heavier perfect parries
+CHAIN_POSTURE, CHAIN_SPREAD, CHAIN_SPREAD_RANGE = 1.6, 35., 420.  # chain: hits build posture; breaks spread
+# Skill cards replace the default cut on the energy key. Cost in energy.
+SKILLS = {'skill_cut':3, 'skill_spin':3, 'skill_mirror':2, 'skill_wake':2}
+SPIN_DAMAGE, MIRROR_TIME, WAKE_CHARGES = 1.4, 4., 3
+AUGMENTS.update({
+    'crush': ('쇄골', '공격으로 쌓는 기세 증가'),
+    'steady': ('부동심', '내 기세 한도 증가\n막기로 쌓이는 기세 절반'),
+    'skill_spin': ('회천', '검기 기술 · 앞뒤를 동시에 벤다'),
+    'skill_mirror': ('명경', '검기 기술 · 잠시 모든 막기가 정확 패링'),
+    'skill_wake': ('잔월', '검기 기술 · 다음 공격 3번이 잔영을 남긴다'),
+})
+SKILL_NAMES = {'skill_cut':'검기베기','skill_spin':'회천','skill_mirror':'명경','skill_wake':'잔월'}
+CRUSH_POSTURE, STEADY_POSTURE = 1.6, 50.
+# Tags: owning two augments of one tag turns on its set bonus.
+AUGMENT_TAGS = {'counter':'반격','insight':'반격','reprisal':'반격','flow':'반격','backcut':'반격',
+                'breaker':'기세','crush':'기세','steady':'기세',
+                'bleed':'잔혈','echo':'잔혈',
+                'unyielding':'생존','revive':'생존','retreat':'생존',
+                'skill_spin':'검기','skill_mirror':'검기','skill_wake':'검기'}
+TAG_BONUS = {'반격':'정확 판정 +0.02초','기세':'일섬 시 검기 +1','잔혈':'출혈 적 기세 +30%','생존':'회복약 +20'}
+TAG_PERFECT, TAG_EXECUTE_KI, TAG_BLEED_POSTURE, TAG_HEAL = .02, 1, 1.3, 20.
+
+# ---- 2026-12-11 개편: 보상 한 층 + 주제별 스테이지 ----------------------------------------------------
+# 본편(normal·chaos)은 갈림길·첫 증강·쉼터 선택 없이 한 길로 간다. 절벽을 넘으면 검술(스타일)을 고르고,
+# 산길·마당·회랑을 넘을 때마다 증강 2장 + 큰 힘(프리즘·비기·검기 기술 중 아직 없는 갈래) 1장 중 하나를 고른다.
+# 세트 보너스·프리즘 변형·융합은 본편에서 나오지 않는다. 옛 갈림길 데이터는 연습·삼연전이 그대로 쓴다.
+REWARD_LINES = {
+    '반격': ('reprisal','insight','backcut','flow'),
+    '공세': ('bleed','echo','crush','breaker'),
+    # 비상(점프 강화)은 '맛없음'(2026-12-02 사용자 평가), 진각은 착지 12회 적중 0회라 본편 신규 보상에서 뺀 채로 둔다.
+    '생존': ('retreat','unyielding','revive','steady'),
+}
+REWARD_AUGMENTS = tuple(key for keys in REWARD_LINES.values() for key in keys)
+REWARD_LINE_OF = {key:line for line,keys in REWARD_LINES.items() for key in keys}
+# 같은 효과를 내는 짝: 하나를 가지면 다른 하나는 제안하지 않는다(잔영검과 잔월은 같은 지연 검격 분기를 쓴다).
+REWARD_EXCLUSIVE = {'echo':'skill_wake','skill_wake':'echo'}
+REWARD_BIG = {'prism':tuple(PRISMS), 'form':tuple(FINAL_FORMS), 'skill':('skill_spin','skill_mirror','skill_wake')}
+AUGMENT_TAGS = {}  # 세트 보너스 없음
+
+STAGES[:] = [
+    # 1. 절벽 아래 — 한 명씩, 한 가지씩 읽는 법을 배운다.
+    {'name':'절벽 아래', 'subtitle':'도장을 빼앗긴 검객이 절벽 아래에서 눈을 뜬다', 'width':2300,
+     'waves':[['sword'],['spear'],['sword']],
+     'encounters':[
+         {'trigger':0,'positions':[720],'name':'첫 검','hint':'검이 내려올 때 우클릭','duel':'lesson'},
+         {'trigger':1000,'positions':[1330],'name':'창의 거리','hint':'첫 찌르기를 받아내면 창이 열린다',
+          'duel':'trial_spear','health':{0:56.}},
+         {'trigger':1600,'positions':[1950],'name':'되베는 검','hint':'검을 들어 올린 적은 받아친다 · 연타를 멈춰라',
+          'duel':'riposte','health':{0:56.}},
+     ],
+     'platforms':[(560,205,180),(1180,205,185),(1520,280,170)]},
+    # 2. 산길 — 높이. 발판 위의 적과 위에서 떨어지는 창.
+    {'name':'산길', 'subtitle':'발판을 오르고 위에서 떨어지는 창을 읽어라', 'width':2500,
+     'waves':[['sword','sword'],['spear'],['spear','sword','sword']],
+     'encounters':[
+         {'trigger':0,'positions':[650,860],'perches':{1:1},'name':'층계 입구','hint':'낮은 돌을 밟고 위의 검병에게 접근'},
+         {'trigger':1000,'positions':[1420],'perches':{0:3},'name':'층계 위의 낙창',
+          'hint':'바닥에 찍힌 자리를 피하거나 낙창을 패링','duel':'drop_spear'},
+         {'trigger':1700,'positions':[2050,1880,2260],'perches':{2:6},'name':'산마루',
+          'hint':'앞 창의 횡베기를 넘고 위쪽 검으로 올라라','duel':'brace_sweep','health':{0:56.}},
+     ],
+     'platforms':[(420,180,230),(680,274,250),(1000,180,200),(1300,280,240),(1640,190,200),(1900,180,160),(2180,275,230)]},
+    # 3. 도장 앞 마당 — 넓고 평평하다. 앞뒤에서 동시에 온다.
+    {'name':'도장 앞 마당', 'subtitle':'넓은 마당 · 앞뒤에서 동시에 온다', 'width':2700,
+     'background':'dojo-bell-court',
+     'waves':[['sword','spear'],['sword','sword','spear'],['spear','sword','spear'],['spear']],
+     'encounters':[
+         {'trigger':0,'positions':[640,880],'name':'정문 초병','hint':'선두 검을 받아내면 뒤의 창이 열린다'},
+         {'trigger':900,'positions':[1250,620,1460],'name':'등 뒤의 검','hint':'뒤에서 한 명이 들어온다 · 보는 방향을 바꿔라'},
+         {'trigger':1600,'positions':[1950,1350,2150],'name':'낮은 횡창','hint':'낮게 휘두르는 창은 점프나 패링','duel':'sweep_spear'},
+         {'trigger':2150,'positions':[2480],'name':'마당의 장창','hint':'낮은 횡창 뒤에도 공중으로 찌른다',
+          'duel':'floodguard'},
+     ],
+     'platforms':[(900,190,190),(1700,190,190)]},
+    # 4. 내전 회랑 — 좁고 낮다. 결투가 쉬지 않고 이어진다.
+    {'name':'내전 회랑', 'subtitle':'좁은 회랑 · 쉬지 않고 이어지는 결투', 'width':2300,
+     'background':'dojo-inner-hall',
+     'waves':[['spear'],['sword','spear'],['sword']],
+     'encounters':[
+         {'trigger':0,'positions':[640],'name':'기둥 사이의 횡창','hint':'첫 횡창 전엔 검격을 버틴다 · 점프 또는 패링',
+          'duel':'brace_sweep'},
+         {'trigger':900,'positions':[1200,760],'name':'등 뒤의 빗장','hint':'앞의 검은 받아친다 · 뒤에서 창이 온다',
+          'duel':'riposte'},
+         {'trigger':1500,'positions':[1950],'name':'내전 수문장','hint':'이어 오는 올려베기는 공중까지 닿는다',
+          'duel':'sentinel'},
+     ],
+     'platforms':[(1050,185,170)]},
+    # 5. 도장 — 사형.
+    {'name':'도장', 'subtitle':'그날의 검을 든 사형과 다시 마주한다', 'width':1280,
+     'boss_patterns':{1:['slash','rush','thrust','sweep'],2:['rush','guard','combo','return_thrust','pierce_sweep']},
+     'waves':[['boss']],
+     'encounters':[{'trigger':0,'positions':[850],'name':'도장주','hint':'공격의 끝을 읽어라 · 체력 절반에서 2페이즈'}],
+     'platforms':[]},
+]

@@ -26,6 +26,7 @@ class Controls:
     parry: bool = False
     heal: bool = False
     attack_held: bool = False
+    skill: bool = False
 
     def held(self):
         return Controls(move=self.move,attack_held=self.attack_held)
@@ -61,6 +62,8 @@ class Player:
     attack_landing_entry: float = 0.
     attack_from_run: bool = False
     brake_left: float = 0.
+    recover_left: float = 0.
+    attack_grounded: bool = True
     brake_origin: tuple | None = None
     jump_buffer: float = 0.
     coyote: float = 0.
@@ -73,6 +76,7 @@ class Player:
     counter_left: float = 0.
     counter_facing: int = 1
     counter_ready: bool = False
+    parry_perfect: bool = False  # the stored parry was perfect: its counter may start right after the freeze
     attack_counter: bool = False
     parry_rewarded: bool = False
     parried_targets: set[int] = field(default_factory=set)
@@ -111,6 +115,13 @@ class Player:
     revive_used: bool = False
     kills: int = 0
     parries: int = 0
+    posture: float = 0.
+    posture_idle: float = 0.
+    break_time: float = 0.  # a posture break keeps the hurt pose this long
+    ki: int = 0             # sword energy (geomgi)
+    attack_skill: str = ''   # which energy skill this attack is ('' for none)
+    mirror_left: float = 0.
+    wake_charges: int = 0
 
     @property
     def bounds(self):
@@ -120,6 +131,31 @@ class Player:
     def retreat_available(self):
         return ('retreat' in self.augments and not self.retreat_spent and self.grounded
                 and self.action=='parry' and self.parry_rewarded and self.parry_feedback>.025)
+
+    def tag_count(self, tag):
+        return sum(1 for key in self.augments if C.AUGMENT_TAGS.get(key)==tag)
+
+    def tag_bonus(self, tag):
+        return self.tag_count(tag)>=2
+
+    @property
+    def skill(self):
+        return next((key for key in C.SKILLS if key in self.augments),'skill_cut')
+
+    @property
+    def perfect_window(self):
+        window=C.PERFECT_WINDOW
+        if self.style=='moon':window+=C.MOON_PERFECT_BONUS
+        if self.tag_bonus('반격'):window+=C.TAG_PERFECT
+        return window
+
+    @property
+    def posture_max(self):
+        return C.PLAYER_POSTURE_MAX+(C.STEADY_POSTURE if 'steady' in self.augments else 0.)
+
+    def skill_affordable(self):
+        missing=C.SKILLS[self.skill]-self.ki
+        return missing<=0 or self.style=='blood' and self.hp>missing*C.BLOOD_KI_HP
 
     @property
     def multiplier(self):
@@ -143,6 +179,7 @@ class Enemy:
     timer: float = 0.0
     elapsed: float = 0.0
     hurt: float = 0.0
+    hit_flash: float = 0.0
     bleed_left: float = 0.0
     parry_count: int = 0
     phase: int = 1
@@ -173,12 +210,20 @@ class Enemy:
     aim_x: float = 0.
     aim_y: float = 0.
     drop_blocked: bool = False
+    pressure: int = 0  # hits taken in a row outside an opening; see GUARD_AFTER_HITS
+    posture: float = 0.
+    posture_idle: float = 0.
+    broken: bool = False  # posture broke; the next strike executes
 
     @property
     def alive(self): return self.hp > 0
 
     @property
     def boss(self): return self.kind == 'boss'
+
+    @property
+    def posture_cap(self):
+        return C.POSTURE_MAX['boss' if self.boss else 'gatekeeper' if self.gatekeeper else self.kind]
 
     @property
     def gatekeeper(self): return self.duel in ('sentinel','floodguard')
@@ -202,7 +247,7 @@ class Enemy:
     def current_attack(self):
         if self.pattern in ('sweep','drop'):return self.pattern
         if self.pattern=='sweep_thrust':return 'thrust' if self.combo_index else 'sweep'
-        if self.duel=='floodguard' and self.pattern=='riposte':return 'thrust'
+        if self.pattern=='riposte' and (self.duel=='floodguard' or self.kind=='spear'):return 'thrust'
         if self.pattern=='pierce_sweep':return 'sweep' if self.combo_index else 'thrust'
         if self.pattern=='rush_sweep' and self.combo_index:return 'sweep'
         return 'thrust' if self.pattern in ('thrust','double_thrust','return_thrust') or (self.pattern=='chain' and self.combo_index==1) else 'slash'
@@ -248,6 +293,7 @@ class Strike:
     combo_index: int = 0
     facing: int = 0
     target: int | None = None
+    skill: bool = False
 
 
 class Game:
@@ -282,6 +328,7 @@ class Game:
         self.transition_banner = 0.0
         self.ending_left = 0.
         self.hit_stop = 0.
+        self.slow_left = 0.
         self.shake = 0.
         self.pending=Controls()
         self.practiced=set()
@@ -447,7 +494,8 @@ class Game:
         self.camera = 0.0
         self.stage_time = self.clear_wait = 0.0
         self.transition_banner = 2.5
-        self.hit_stop=self.shake=0.
+        self.hit_stop=self.shake=self.slow_left=0.
+        self.kick=(1,0.)
         self.pending=Controls()
         if self.practice_drill:
             self.practice_guard_at=None
@@ -461,7 +509,7 @@ class Game:
         p.parry_ready = False
         p.parry_feedback=0.
         p.counter_left=0.
-        p.counter_ready=p.attack_counter=p.parry_rewarded=False
+        p.counter_ready=p.attack_counter=p.parry_rewarded=p.parry_perfect=False
         p.form_ready=False
         p.fall_edge_impact=None
         p.fall_edge_landing_left=0.
@@ -477,6 +525,7 @@ class Game:
         p.combo_index=0
         p.recoil_left=p.lunge_applied=0.
         p.stacks,p.since_hit,p.decay_fraction = 0,0.,0.
+        p.posture=p.posture_idle=p.break_time=0.
         p.invulnerable = C.STAGE_ENTRY_GRACE
         self._spawn_wave()
         if self.boss_practice:
@@ -555,7 +604,7 @@ class Game:
         if choice in C.FINAL_FORMS:
             self.player.form=choice
             self.event('reward_selected',choice=choice)
-            self._enter_stage(C.FINAL_STAGE)
+            self._enter_stage(self.stage_index+1)
             return True
         if choice in C.ROUTES:
             self.route=choice
@@ -582,15 +631,17 @@ class Game:
         if choice in C.PRISMS:
             self.player.prism=choice
             self.choices=[]
-            self.state='playing'
             self.event('prism_selected',choice=choice)
+            if self.stage_index==0:self.state='playing'      # chaos opens with a prism before the first fight
+            else:self._enter_stage(self.stage_index+1)
             return True
         if self.stage_index == 0:
             self.player.style = choice
             self.event('reward_selected',choice=choice)
-            self.choices=list(C.ROUTES)
+            self._enter_stage(1)
             return True
         else:
+            if choice in C.SKILLS:self.player.augments-=set(C.SKILLS)
             self.player.augments.add(choice)
         self.event('reward_selected',choice=choice)
         self._enter_stage(self.stage_index+1)
@@ -607,9 +658,12 @@ class Game:
         if self.state not in ('playing','dead'): return
         controls = controls or Controls()
         controls=Controls(controls.move,controls.jump or self.pending.jump,controls.attack or self.pending.attack,
-                          controls.parry or self.pending.parry,controls.heal or self.pending.heal,controls.attack_held)
+                          controls.parry or self.pending.parry,controls.heal or self.pending.heal,controls.attack_held,
+                          controls.skill or self.pending.skill)
         self.pending=Controls()
         remaining=max(0.,min(float(dt),.25))
+        # The hit flash is presentation: it fades on wall time, also while hit-stop freezes the simulation.
+        for enemy in self.enemies:enemy.hit_flash=max(0.,enemy.hit_flash-remaining)
         while remaining > 1e-8:
             step=min(remaining,1/120)
             if self.hit_stop>0:
@@ -618,7 +672,13 @@ class Game:
                 remaining-=frozen
                 # Keep edge inputs until simulation resumes; held state is separate.
                 continue
-            self._step(step,controls)
+            if self.slow_left>0:
+                # Parry slow-down: wall time passes at full rate, the world at PARRY_SLOW_SCALE.
+                step=min(step,self.slow_left)
+                self.slow_left-=step
+                self._step(step*C.PARRY_SLOW_SCALE,controls)
+            else:
+                self._step(step,controls)
             controls=controls.held()
             remaining-=step
             if self.hit_stop>0:
@@ -627,7 +687,8 @@ class Game:
                 self.hit_stop=max(0.,self.hit_stop-remaining)
                 break
             if self.state not in ('playing','dead'): break
-        self.pending=Controls(jump=controls.jump,attack=controls.attack,parry=controls.parry,heal=controls.heal)
+        self.pending=Controls(jump=controls.jump,attack=controls.attack,parry=controls.parry,heal=controls.heal,
+                              skill=controls.skill)
 
     def _step(self, dt, c):
         for effect in self.effects: effect['life']-=dt
@@ -638,6 +699,7 @@ class Game:
             return
         self.time+=dt
         self.shake=max(0.,self.shake-dt*28)
+        self.kick=(self.kick[0],max(0.,self.kick[1]-dt))
         self.stage_time+=dt
         self.transition_banner=max(0.,self.transition_banner-dt)
         self._update_player(dt,c)
@@ -700,11 +762,15 @@ class Game:
         p.landing_left=max(0.,p.landing_left-dt)
         p.fall_edge_landing_left=max(0.,p.fall_edge_landing_left-dt)
         p.brake_left=max(0.,p.brake_left-dt)
+        p.recover_left=max(0.,p.recover_left-dt) if p.action=='idle' else 0.
         p.counter_left=max(0.,p.counter_left-dt)
         p.jump_buffer=max(0.,p.jump_buffer-dt)
         if c.jump:p.jump_buffer=C.JUMP_BUFFER
         p.coyote=C.COYOTE_TIME if p.grounded else max(0.,p.coyote-dt)
         p.unyielding_left=max(0.,p.unyielding_left-dt)
+        p.mirror_left=max(0.,p.mirror_left-dt)
+        p.posture_idle+=dt
+        if p.posture_idle>C.PLAYER_POSTURE_DELAY:p.posture=max(0.,p.posture-C.PLAYER_POSTURE_DECAY*dt)
         p.since_hit+=dt
         if p.since_hit>C.CHAIN_GRACE:
             p.decay_fraction+=dt*C.CHAIN_DECAY
@@ -736,6 +802,9 @@ class Game:
             p.attack_queue=0.
             p.counter_left=p.run_time=0.
             p.parry_cooldown=C.PARRY_COOLDOWN
+        if (not transition and c.skill and p.skill_affordable() and p.attack_lock<=0
+                and (p.action=='idle' or p.action=='attack' and p.attack_fired)):
+            self._use_skill(c)
         if p.action=='attack':
             attack=C.ATTACKS[p.combo_index]
             if p.combo_index<2 and c.attack:
@@ -769,18 +838,22 @@ class Game:
                     self.event('flow_step',enemy=flow_target.uid)
                 p.opening_mark=None
                 finisher=p.form_ready and p.form=='final_cut' and p.combo_index==2
-                reach=attack['reach']*(C.INSIGHT_RANGE if p.attack_enhanced else 1.)
+                reach=attack['reach']*(C.INSIGHT_RANGE if p.attack_enhanced else 1.)*(C.SKILL_RANGE if p.attack_skill=='skill_cut' else 1.)
                 if finisher:reach+=55.
                 end=p.x+p.facing*reach
                 bottom=C.GROUND_SLASH_BOTTOM if p.grounded else C.AIR_SLASH_BOTTOM
                 rect=Rect(min(p.x,end),p.y+bottom,max(p.x,end),p.y+C.SLASH_TOP)
                 damage=C.BASE_DAMAGE*p.multiplier*attack['damage']*(C.INSIGHT_DAMAGE if p.attack_enhanced else 1.)
                 if finisher:damage*=1.30
+                if p.attack_skill=='skill_cut':damage*=C.SKILL_DAMAGE
+                elif p.attack_skill=='skill_spin':damage*=C.SPIN_DAMAGE
+                waking=p.wake_charges>0 and not p.attack_skill
+                if waking:p.wake_charges-=1
                 if p.attack_counter:
                     damage*=C.COUNTER_DAMAGE
                     self.event('counter')
-                if 'echo' in p.augments:
-                    self._resolve_strike(Strike(rect,damage*C.ECHO_DAMAGE,kind='counter' if p.attack_counter else 'normal',enhanced=p.attack_enhanced,combo_index=p.combo_index,facing=p.facing))
+                if 'echo' in p.augments or waking:
+                    self._resolve_strike(Strike(rect,damage*C.ECHO_DAMAGE,kind='counter' if p.attack_counter else 'normal',enhanced=p.attack_enhanced,combo_index=p.combo_index,facing=p.facing,skill=p.attack_skill))
                     if p.attack_lock<=0:
                         echo_rect,echo_face=rect,p.facing
                         if mark:
@@ -788,7 +861,7 @@ class Game:
                             end=x+echo_face*reach
                             echo_rect=Rect(min(x,end),y+echo_bottom,max(x,end),y+C.SLASH_TOP)
                         self.strikes.append(Strike(echo_rect,damage*C.ECHO_DAMAGE,C.ECHO_DELAY,'echo',p.attack_enhanced,p.combo_index,echo_face))
-                else: self._resolve_strike(Strike(rect,damage,kind='counter' if p.attack_counter else 'normal',enhanced=p.attack_enhanced,combo_index=p.combo_index,facing=p.facing))
+                else: self._resolve_strike(Strike(rect,damage,kind='counter' if p.attack_counter else 'normal',enhanced=p.attack_enhanced,combo_index=p.combo_index,facing=p.facing,skill=p.attack_skill))
                 if p.attack_lock>0:return
                 slash_art={}
                 if flow_target:
@@ -797,8 +870,14 @@ class Game:
                     slash_art['augment_pose']=('augment-fall','plunge')
                     slash_art['art_floor']=self._landing_surface(p.x,p.y,C.GROUND)
                 self.effect('slash',p.x+p.facing*43,p.y+85,.30 if p.combo_index==2 else .25,facing=p.facing,reach=reach,
-                            enhanced=p.attack_enhanced or p.attack_counter or finisher,combo=p.combo_index,
+                            enhanced=p.attack_enhanced or p.attack_counter or finisher or p.attack_skill,combo=p.combo_index,
                             finisher=finisher,airborne=not p.grounded,**slash_art)
+                if p.attack_skill=='skill_spin':
+                    back=p.x-p.facing*reach
+                    area=Rect(min(p.x,back),p.y+bottom,max(p.x,back),p.y+C.SLASH_TOP)
+                    self.strikes.append(Strike(area,damage,.045,'normal',combo_index=p.combo_index,facing=-p.facing,skill=True))
+                    self.effect('slash',p.x-p.facing*43,p.y+85,.28,facing=-p.facing,
+                                reach=reach,backcut=True,combo=p.combo_index)
                 if mark and 'backcut' in p.augments:
                     back=p.x-p.facing*C.BACKCUT_REACH
                     area=Rect(min(p.x,back),p.y+bottom,max(p.x,back),p.y+C.SLASH_TOP)
@@ -818,6 +897,7 @@ class Game:
                 self._begin_attack(p.combo_index+1)
             elif p.action_time>=attack['time']:
                 p.action='idle'
+                if p.combo_index==1 and p.grounded and p.attack_grounded:p.recover_left=C.ATTACK2_RECOVER
                 if p.combo_index==2 and p.attack_queue>0:
                     if c.move:p.facing=1 if c.move>0 else -1
                     self._begin_attack()
@@ -839,17 +919,23 @@ class Game:
                 self.event('retreat')
             if p.parry_rewarded and c.attack and p.attack_lock<=0:
                 p.attack_queue=C.COMBO_BUFFER
-            if p.parry_rewarded and p.attack_queue>0 and p.parry_feedback<=.025 and p.attack_lock<=0:
+            # A perfect parry already paid its weight in the freeze: the counter starts on the first free step
+            # and cuts the slow-motion short, so a well-timed parry answers faster than a late block.
+            ready=p.parry_feedback<=.025 or (p.parry_perfect and self.hit_stop<=0)
+            if p.parry_rewarded and p.attack_queue>0 and ready and p.attack_lock<=0:
+                if p.parry_perfect:self.slow_left=0.
                 self._begin_attack()
             elif p.action_time>=C.PARRY_TIME:
                 p.action='idle'
-        elif p.action=='hurt' and p.action_time>=C.HURT_TIME: p.action='idle'
+        elif p.action=='hurt' and p.action_time>=max(C.HURT_TIME,p.break_time):
+            p.action='idle'
+            p.break_time=0.
         elif p.action=='heal' and p.action_time>=C.HEAL_TIME:
-            p.hp=C.MAX_HP
+            p.hp=min(C.MAX_HP,p.hp+C.HEAL_AMOUNT+(C.TAG_HEAL if p.tag_bonus('생존') else 0.))
             p.heals=0
             p.action='idle'
             self.effect('heal',p.x,p.y+75,.7)
-            self.notice('회복약 사용 · 체력 전체 회복')
+            self.notice(f'회복약 사용 · 체력 {round(C.HEAL_AMOUNT)} 회복')
             self.event('healed')
         if c.move and p.action=='idle' and not transition: p.facing=1 if c.move>0 else -1
         if c.heal and self.can_heal():
@@ -901,7 +987,7 @@ class Game:
                 if not p.grounded:
                     fall_speed=-p.vy
                     p.run_time=0.
-                    p.landing_left=.065
+                    p.landing_left=C.LANDING_POSE
                     if (p.action=='attack' and p.combo_index==0 and not p.attack_fired
                             and p.action_time<.09):
                         p.attack_landing_entry=p.action_time+C.LANDING_ATTACK_ENTRY
@@ -940,9 +1026,11 @@ class Game:
         p.brake_left=0.
         p.counter_left=p.run_time=0.
         p.combo_index=index
+        p.attack_grounded=p.grounded
         p.action,p.action_time,p.attack_fired,p.attack_sounded='attack',0.,False,False
         p.attack_enhanced,p.insight=p.insight,False
         p.attack_counter,p.counter_ready=p.counter_ready,False
+        p.attack_skill=''
         if p.attack_counter:self.effect('combat_label',p.x-p.facing*38,p.y+180,.35,text='육참골단')
         if p.attack_enhanced:self.effect('combat_label',p.x-p.facing*38,p.y+155,.35,text='간파')
         p.attack_queue=0.
@@ -1144,6 +1232,14 @@ class Game:
                 if strike.kind=='seal':
                     direction=1 if enemy.x>=(strike.rect.left+strike.rect.right)*.5 else -1
                 if (enemy.state=='guard' and strike.kind in ('normal','counter')
+                        and direction==-enemy.facing and 'breaker' in self.player.augments):
+                    enemy.pressure=0
+                    enemy.state,enemy.timer,enemy.elapsed='stunned',C.BOSS_STUN if enemy.boss else C.BREAKER_STUN,0.
+                    if self.attack_owner==enemy.uid:self.attack_owner=None
+                    self.effect('stun',enemy.x,enemy.y+165,enemy.timer)
+                    self.effect('combat_label',enemy.x,enemy.y+200,.48,text='파세')
+                    self.event('guard_broken',enemy=enemy.uid)
+                elif (enemy.state=='guard' and strike.kind in ('normal','counter')
                         and direction==-enemy.facing):
                     p=self.player
                     p.action,p.action_time='idle',0.
@@ -1159,6 +1255,7 @@ class Game:
                         p.recoil_distance=enemy.facing*16.
                         self._windup(enemy)
                     self.hit_stop=max(self.hit_stop,.055)
+                    self._add_player_posture(C.PLAYER_POSTURE_BOUNCE)
                     self.effect('parry',(enemy.x+p.x)/2,enemy.y+96,.24,facing=enemy.facing)
                     self.effect('combat_label',p.x,p.y+180,.48,text='받아쳐짐')
                     self.event('boss_parry' if enemy.boss else 'sword_parry',enemy=enemy.uid)
@@ -1168,14 +1265,57 @@ class Game:
                 lesson_riposte=enemy.duel=='lesson' and enemy.state=='stunned' and strike.kind=='normal'
                 impact_kind='counter' if lesson_riposte else strike.kind
                 damage=enemy.hp if lesson_riposte else strike.damage
+                # Openings: a parried enemy, a stunned one, or one recovering from its own attack.
+                opened=lesson_riposte or enemy.state=='stunned' or (enemy.state=='recovery' and enemy.attack_recovery)
+                reprisal=False
                 if (enemy.riposte_open and enemy.state in ('active','recovery','stunned')
                         and strike.kind in ('normal','counter')):
                     enemy.riposte_open=False
+                    opened=True
                     if strike.kind=='normal' and not strike.enhanced:
-                        damage*=C.INSIGHT_DAMAGE
+                        damage*=C.OPENING_DAMAGE
                         impact_kind='counter'
+                    if 'reprisal' in self.player.augments:
+                        damage*=C.REPRISAL_DAMAGE
+                        reprisal=True
+                if (enemy.boss or enemy.gatekeeper) and not opened and strike.kind in ('normal','counter','echo'):
+                    damage*=C.ARMORED_DAMAGE
+                executed=enemy.broken and strike.kind in ('normal','counter')
+                if executed:
+                    enemy.broken=False
+                    kind='boss' if enemy.boss else 'gatekeeper' if enemy.gatekeeper else None
+                    damage=max(damage,C.EXECUTE_DAMAGE[kind]) if kind else enemy.hp
+                    impact_kind='counter'
                 self._hit_enemy(enemy,damage,combo_index=strike.combo_index,
                                 facing=direction,impact_kind=impact_kind,contact_x=contact_x)
+                if executed:
+                    p=self.player
+                    p.ki=min(C.KI_MAX,p.ki+C.KI_EXECUTE+(C.TAG_EXECUTE_KI if p.tag_bonus('기세') else 0))
+                    if p.style=='blood':p.hp=min(C.MAX_HP,p.hp+C.BLOOD_EXECUTE_HEAL)
+                    self.hit_stop=max(self.hit_stop,C.EXECUTE_HIT_STOP)
+                    self.shake=max(self.shake,6.)
+                    self.kick=(direction or p.facing,C.EXECUTE_KICK_TIME)
+                    self.effect('combat_label',enemy.x,enemy.y+215,.6,text='일섬')
+                    self.event('execute',enemy=enemy.uid)
+                    if enemy.alive and enemy.state=='stunned':
+                        enemy.state,enemy.timer,enemy.elapsed,enemy.attack_recovery='recovery',.45,0.,False
+                elif strike.kind in ('normal','counter','echo') and enemy.alive:
+                    gain=C.POSTURE_HIT*C.ATTACKS[strike.combo_index]['damage']
+                    if opened:gain+=C.POSTURE_OPENING
+                    if strike.skill:gain+=C.SKILL_POSTURE
+                    if strike.kind=='echo':gain*=.5
+                    attacker=self.player
+                    if attacker.style=='chain':gain*=C.CHAIN_POSTURE
+                    if 'crush' in attacker.augments:gain*=C.CRUSH_POSTURE
+                    if enemy.bleed_left>0 and attacker.tag_bonus('잔혈'):gain*=C.TAG_BLEED_POSTURE
+                    self._add_posture(enemy,gain)
+                if reprisal and not enemy.alive:
+                    p=self.player
+                    p.hp=min(C.MAX_HP,p.hp+C.REPRISAL_HEAL)
+                    self.effect('combat_label',p.x,p.y+180,.48,text=f'역습 +{round(C.REPRISAL_HEAL)}')
+                if strike.kind=='normal' and enemy.alive:
+                    if opened:enemy.pressure=0
+                    else:self._press_enemy(enemy,direction)
                 if (self.practice_drill and strike.kind=='normal' and enemy.uid==self.practice_counter_target
                         and self.time<=self.practice_counter_until):
                     self.practice_counter_target=None
@@ -1200,6 +1340,87 @@ class Game:
             self.effect('slash',origin+facing*43,strike.rect.bottom+77,.23,
                         facing=facing,reach=strike.rect.right-strike.rect.left,echo=True,combo=strike.combo_index)
 
+    def _add_posture(self, enemy, gain):
+        """Fill the enemy's posture; when it is full the enemy breaks and the next strike executes."""
+        # A parry stun (moon) still lets the counter build posture; only an existing break blocks more.
+        if (not enemy.alive or enemy.broken or enemy.state in ('transition','dead')
+                or enemy.duel=='lesson' or self.practice_drill):
+            return
+        enemy.posture_idle=0.
+        enemy.posture=min(enemy.posture_cap,enemy.posture+gain)
+        if enemy.posture<enemy.posture_cap:return
+        enemy.posture=0.
+        enemy.broken=True
+        enemy.pressure=0
+        enemy.riposte_open=False
+        enemy.state,enemy.timer,enemy.elapsed='stunned',C.BOSS_BREAK_TIME if enemy.boss else C.BREAK_TIME,0.
+        if self.attack_owner==enemy.uid:self.attack_owner=None
+        self.effects=[e for e in self.effects if not (e['kind']=='enemy_slash' and e.get('enemy')==enemy.uid)]
+        self.hit_stop=max(self.hit_stop,.10)
+        self.effect('stun',enemy.x,enemy.y+165,enemy.timer)
+        self.effect('combat_label',enemy.x,enemy.y+215,.6,text='붕괴')
+        self.event('posture_break',enemy=enemy.uid)
+        if self.player.style=='chain':
+            for other in self.living:
+                if other is not enemy and abs(other.x-enemy.x)<=C.CHAIN_SPREAD_RANGE:
+                    self.effect('combat_label',other.x,other.y+200,.45,text='연쇄')
+                    self._add_posture(other,C.CHAIN_SPREAD)
+
+    def _use_skill(self, c):
+        p=self.player
+        skill=p.skill
+        cost=C.SKILLS[skill]
+        missing=max(0,cost-p.ki)
+        p.ki-=cost-missing
+        if missing:
+            p.hp-=missing*C.BLOOD_KI_HP
+            self.effect('combat_label',p.x,p.y+205,.45,text=f'혈검 -{round(missing*C.BLOOD_KI_HP)}')
+        if c.move:p.facing=1 if c.move>0 else -1
+        name=C.SKILL_NAMES[skill]
+        if skill=='skill_mirror':
+            p.mirror_left=C.MIRROR_TIME
+        elif skill=='skill_wake':
+            p.wake_charges=C.WAKE_CHARGES
+        else:
+            self._begin_attack(2)
+            p.attack_skill=skill
+        self.effect('combat_label',p.x-p.facing*38,p.y+180,.4,text=name)
+        self.event('skill',skill=skill)
+
+    def _add_player_posture(self, gain):
+        p=self.player
+        if self.state!='playing' or p.hp<=0 or p.action=='death':return
+        p.posture_idle=0.
+        p.posture=min(p.posture_max,p.posture+gain)
+        if p.posture<p.posture_max:return
+        p.posture=0.
+        p.action,p.action_time,p.parry_ready='hurt',0.,False
+        p.break_time=C.PLAYER_BREAK_TIME
+        p.attack_queue=0.
+        self.effect('combat_label',p.x,p.y+180,.6,text='휘청')
+        self.event('player_posture_break')
+
+    def _press_enemy(self, enemy, direction):
+        """Count a hit that found no opening; enough in a row and the enemy guards."""
+        limit=C.GUARD_AFTER_HITS.get(enemy.kind)
+        if (not limit or enemy.gatekeeper or enemy.perch or self.practice_drill
+                or enemy.duel in ('lesson','trial_spear','brace_sweep','riposte')):
+            return
+        enemy.pressure+=1
+        if (enemy.pressure<limit or enemy.state not in ('approach','recovery')
+                or self.attack_owner not in (None,enemy.uid) or self.state!='playing'):
+            return
+        enemy.pressure=0
+        enemy.facing=-direction
+        enemy.attack_recovery=False
+        enemy.state,enemy.timer,enemy.elapsed='guard',C.PRESSURE_GUARD_TIME,0.
+        self.attack_owner=enemy.uid
+        if 'pressure_guard' not in self.practiced:
+            self.practiced.add('pressure_guard')
+            self.notice('연달아 베면 적이 받아치기 자세를 잡는다 · 패링으로 틈을 만들어라',2.6)
+        self.event('pressure_guard',enemy=enemy.uid)
+        self.event('boss_guard' if enemy.boss else 'sword_guard',enemy=enemy.uid)
+
     def _hit_enemy(self, enemy, damage, bleed=False, *, combo_index=0, facing=None, impact_kind='normal', contact_x=None):
         if not enemy.alive or enemy.state=='transition': return
         direction=facing or self.player.facing
@@ -1222,6 +1443,7 @@ class Game:
                 factor*=.45
             else:
                 enemy.hurt=enemy.hurt_duration=impact['hurt']*factor
+                enemy.hit_flash=C.HIT_FLASH
                 enemy.recoil_time=enemy.recoil_left=impact['recoil']
                 enemy.recoil_distance=direction*impact['push']*factor*(C.BOSS_PUSH_SCALE if enemy.boss else 1.)
             self.hit_stop=max(self.hit_stop,impact['stop']*factor)
@@ -1237,6 +1459,7 @@ class Game:
                        impact=impact_kind,braced=braced)
         if enemy.hp<=0:
             enemy.state,enemy.elapsed,enemy.bleed_left='dead',0.,0.
+            enemy.hit_flash=0.
             self.player.kills+=1
             if self.attack_owner==enemy.uid: self.attack_owner=None
             self.event('enemy_defeated',enemy=enemy.uid,boss=enemy.boss)
@@ -1245,6 +1468,7 @@ class Game:
             enemy.phase=2
             enemy.pattern_count=0
             enemy.state,enemy.timer,enemy.elapsed='transition',C.BOSS_TRANSITION,0.
+            enemy.posture,enemy.broken=0.,False
             enemy.bleed_left=0.
             enemy.recoil_left=0.
             self.strikes=[]
@@ -1314,6 +1538,7 @@ class Game:
             self.effect('heal_interrupted',p.x,p.y,1.1)
         p.action,p.action_time,p.parry_ready='hurt',0.,False
         p.run_time=0.
+        self._add_player_posture(damage*C.PLAYER_POSTURE_HURT)
         self.effect('hurt',p.x,p.y+70,.25,facing=direction or -p.facing)
         self.event('player_hit',damage=damage,hp=round(p.hp,2),hit=self.last_hit.copy())
         return True
@@ -1336,8 +1561,10 @@ class Game:
         p=self.player
         if not enemy.attack_reaches(p): return
         damage=7. if enemy.duel=='lesson' else C.ENEMIES[enemy.kind]['damage']
+        if enemy.pattern=='riposte' and not enemy.gatekeeper:damage*=C.RIPOSTE_DAMAGE
         facing_enemy=(enemy.x-p.x)*p.facing>=-18
         if p.parry_ready and p.action=='parry' and p.action_time<=C.PARRY_WINDOW and facing_enemy:
+            perfect=p.action_time<=p.perfect_window or p.mirror_left>0
             first=not p.parry_rewarded
             new_target=enemy.uid not in p.parried_targets
             p.parry_rewarded=True
@@ -1346,6 +1573,7 @@ class Game:
             falling=enemy.pattern=='drop'
             if first:
                 p.parry_feedback=.22
+                p.parry_perfect=perfect
                 p.parries+=1
                 self.practiced.add('parry')
                 if self.practice_drill:
@@ -1365,21 +1593,28 @@ class Game:
                     p.opening_mark=(p.x,p.y,p.facing,enemy.uid,bottom)
             contact=dict(origin=(p.x,p.y),facing=p.facing,pose_time=p.action_time,pose_feedback=p.parry_feedback,
                          grounded=p.grounded)
-            if enemy.duel=='lesson' and not counter:
-                contact['duel_enemy']=(enemy.x,enemy.y,enemy.facing)
             # Ground contacts belong below the hat; airborne guards still project
             # this hint onto their actual blade rather than inventing a fixed point.
             contact_height=55 if enemy.current_attack=='sweep' and enemy.gatekeeper else 100
             if enemy.duel=='floodguard' and enemy.current_attack=='thrust':contact_height=138
             hint=(enemy.aim_x,p.y+103) if falling else (p.x+p.facing*54,min(p.y+120,enemy.y+contact_height))
-            self.effect('parry',*hint,.28,counter=counter,**contact)
+            self.effect('parry',*hint,.28,counter=counter,perfect=perfect,**contact)
             if not counter and new_target and not falling:
                 enemy.deflect_left=.22
                 enemy.deflect_context=dict(**contact,hint=hint)
-                enemy.riposte_open=enemy.duel in ('trial_spear','brace_sweep')
-            self.hit_stop=max(self.hit_stop,.075)
-            self.shake=max(self.shake,5.)
-            if first:self.event('parry',enemy=enemy.uid)
+                enemy.riposte_open=perfect or enemy.duel in ('trial_spear','brace_sweep')
+            if perfect:
+                self.hit_stop=max(self.hit_stop,C.PARRY_HIT_STOP)
+                self.slow_left=max(self.slow_left,C.PARRY_SLOW_TIME)
+                self.shake=max(self.shake,5.)
+            else:
+                self.hit_stop=max(self.hit_stop,.075)
+                self.shake=max(self.shake,3.)
+            if first:
+                p.ki=min(C.KI_MAX,p.ki+(C.KI_PERFECT if perfect else C.KI_LATE))
+                self.effect('combat_label',p.x,p.y+205,.4,text='정확' if perfect else '막기')
+                self.event('parry',enemy=enemy.uid,perfect=perfect)
+                if not perfect:self._add_player_posture(C.PLAYER_POSTURE_LATE*(.5 if 'steady' in p.augments else 1.))
             # Damage remains the cost of storing a counter; death wins over rewards.
             if counter:
                 action_time=p.action_time
@@ -1412,7 +1647,9 @@ class Game:
                 self.effects=[e for e in self.effects if not (e['kind']=='enemy_slash' and e.get('enemy')==enemy.uid)]
             if p.style=='moon' and first:
                 p.hp=min(C.MAX_HP,p.hp+C.MOON_HEAL)
-            if (p.style=='moon' or enemy.duel=='lesson') and new_target and not falling:
+            if new_target and not falling:
+                self._add_posture(enemy,C.POSTURE_PERFECT*(C.MOON_POSTURE if p.style=='moon' else 1.) if perfect else C.POSTURE_LATE)
+            if (p.style=='moon' or enemy.duel=='lesson') and new_target and not falling and not enemy.broken:
                 enemy.parry_count+=1
                 if not enemy.boss or enemy.parry_count>=C.BOSS_PARRIES:
                     enemy.parry_count=0
@@ -1431,6 +1668,7 @@ class Game:
             if not facing_enemy:reason='behind'
             elif p.action=='parry' and p.action_time>C.PARRY_WINDOW:reason='window_ended'
             elif p.action=='parry' and not p.parry_ready:reason='spent'
+            elif enemy.pattern=='riposte' and not enemy.gatekeeper:reason='riposte'
             self._hurt_player(damage,direction=enemy.facing,enemy=enemy,reason=reason)
 
     def _windup(self, enemy, followup=False):
@@ -1438,6 +1676,7 @@ class Game:
         enemy.deflect_left=0.
         enemy.deflect_context={}
         enemy.riposte_open=False
+        enemy.pressure=0
         enemy.state,enemy.elapsed,enemy.strike_spent='windup',0.,False
         enemy.facing=1 if self.player.x>enemy.x else -1
         if enemy.pattern=='drop':
@@ -1481,6 +1720,9 @@ class Game:
         enemy.deflect_left=max(0.,enemy.deflect_left-dt)
         enemy.elapsed+=dt
         enemy.hurt=max(0.,enemy.hurt-dt)
+        if enemy.state!='stunned':
+            enemy.posture_idle+=dt
+            if enemy.posture_idle>C.POSTURE_DELAY:enemy.posture=max(0.,enemy.posture-C.POSTURE_DECAY*dt)
         # On a deflection let contact register before the blade drives the target back.
         delay=min(dt,enemy.parry_push_delay)
         enemy.parry_push_delay-=delay
@@ -1503,7 +1745,9 @@ class Game:
             return
         if enemy.state=='stunned':
             enemy.timer-=dt
-            if enemy.timer<=0: enemy.state='approach'
+            if enemy.timer<=0:
+                enemy.state='approach'
+                enemy.broken=False
             return
         if enemy.hurt>0 and not enemy.boss and enemy.state in ('approach','recovery'): return
         if enemy.state=='guard':
@@ -1611,7 +1855,8 @@ class Game:
         if self.attack_owner is None and visible and distance<stop+20 and p.y<enemy.y+110:
             if enemy.boss:
                 patterns=(self.stage.get('boss_patterns',C.GAUNTLET_BOSS_PATTERNS) if self.gauntlet_round is not None else
-                          C.DOJO_PATTERNS.get(self.route,C.BOSS_PATTERNS))[enemy.phase]
+                          C.DOJO_PATTERNS[self.route] if self.route in C.DOJO_PATTERNS else
+                          self.stage.get('boss_patterns',C.BOSS_PATTERNS))[enemy.phase]
                 enemy.pattern=patterns[enemy.pattern_count%len(patterns)]
                 enemy.pattern_count+=1
             elif enemy.duel=='sentinel':
@@ -1640,15 +1885,6 @@ class Game:
         if self.clear_wait<C.CLEAR_WAIT: return
         if self.practice_drill:
             self._repeat_practice()
-            return
-        if (self.stage_index==0 and self.wave_index==0 and getattr(self,'mode','normal')=='normal'
-                and not getattr(self,'early_chosen',False)):
-            self.state='reward'
-            self.choices=list(C.OPENING_AUGMENTS)
-            return
-        if self.stage_index==0 and self.wave_index==1 and not self.opening_path:
-            self.state='reward'
-            self.choices=list(C.OPENING_PATHS)
             return
         if self.wave_index+1<len(self.stage['waves']):
             if self.player.x<self.next_encounter['trigger']:return
@@ -1682,28 +1918,34 @@ class Game:
             self.state='clear'
             self.ending_left=C.ENDING_DURATION
             self.event('run_cleared')
-        elif self.stage_index==C.FINAL_STAGE-1:
+        elif self.stage_index==0:
             self.state='reward'
-            self.choices=list(C.FINAL_FORMS)
+            self.choices=list(C.STYLES)
         else:
             self.state='reward'
-            excluded=self.player.augments|{'stomp','vault'}
-            if self.route=='upper':excluded.add('backcut')
-            pool=list(C.STYLES) if self.stage_index==0 else [k for k in C.AUGMENTS if k not in excluded]
-            candidates=C.COURTYARD_AUGMENTS if self.stage_index==2 else C.MANEUVER_AUGMENTS
-            maneuvers=[key for key in candidates if key in pool]
-            if self.stage_index==1 and self.player.prism and not self.player.prism_upgrade:
-                self.choices=list(C.PRISM_UPGRADES[self.player.prism])
-            elif self.stage_index==2 and self.player.prism:
-                self.choices=[*C.PRISM_FUSIONS[self.player.prism],self.rng.choice(pool)]
-            elif self.stage_index in (1,2) and maneuvers:
-                offered=self.rng.choice(maneuvers)
-                self.choices=[*self.rng.sample([key for key in pool if key!=offered],2),offered]
-            else:
-                self.choices=self.rng.sample(pool,3)
-            if 'unyielding' in self.choices and 'revive' in self.choices:
-                second=max(self.choices.index('unyielding'),self.choices.index('revive'))
-                self.choices[second]=self.rng.choice([key for key in pool if key not in self.choices])
+            self.choices=self.reward_offer()
+
+    def reward_offer(self):
+        """Two augments from different lines, then one big power from a kind the swordsman lacks."""
+        p=self.player
+        lines=list(C.REWARD_LINES);self.rng.shuffle(lines)
+        picks=[]
+        for line in lines:
+            free=[key for key in C.REWARD_LINES[line] if key not in p.augments and C.REWARD_EXCLUSIVE.get(key) not in p.augments]
+            if free and len(picks)<2:picks.append(self.rng.choice(free))
+        rest=[key for key in C.REWARD_AUGMENTS if key not in p.augments and key not in picks
+              and C.REWARD_EXCLUSIVE.get(key) not in p.augments]
+        while len(picks)<2 and rest:
+            key=self.rng.choice(rest);picks.append(key);rest.remove(key)
+        owned={'prism':bool(p.prism),'form':bool(p.form),'skill':bool(p.augments.intersection(C.SKILLS))}
+        kinds=[kind for kind in C.REWARD_BIG if not owned[kind]]
+        if kinds:
+            kind=self.rng.choice(kinds)
+            picks.append(self.rng.choice([key for key in C.REWARD_BIG[kind]
+                                          if C.REWARD_EXCLUSIVE.get(key) not in p.augments|set(picks)] or C.REWARD_BIG[kind]))
+        while len(picks)<3 and rest:
+            key=self.rng.choice(rest);picks.append(key);rest.remove(key)
+        return picks
 
     def _repeat_practice(self):
         self.player.hp=C.MAX_HP
