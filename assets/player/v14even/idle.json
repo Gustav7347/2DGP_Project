@@ -1,0 +1,101 @@
+{
+ "file": "v14even/idle-v14.png",
+ "size": [
+  1144,
+  297
+ ],
+ "referenceBodyHeight": 278,
+ "loop": true,
+ "integratedWeapon": true,
+ "frames": [
+  {
+   "rect": [
+    0,
+    15,
+    282,
+    282
+   ],
+   "anchor": [
+    119.5,
+    276
+   ],
+   "durationMs": 230,
+   "grip": [
+    133.5,
+    173.1
+   ],
+   "tip": [
+    262.0,
+    157.1
+   ],
+   "swordAngleDeg": -7.12
+  },
+  {
+   "rect": [
+    282,
+    4,
+    285,
+    293
+   ],
+   "anchor": [
+    125.5,
+    287
+   ],
+   "durationMs": 210,
+   "grip": [
+    143.5,
+    173.7
+   ],
+   "tip": [
+    266.3,
+    161.1
+   ],
+   "swordAngleDeg": -5.88
+  },
+  {
+   "rect": [
+    567,
+    0,
+    293,
+    297
+   ],
+   "anchor": [
+    134.8,
+    291
+   ],
+   "durationMs": 230,
+   "grip": [
+    155.8,
+    173.0
+   ],
+   "tip": [
+    273.4,
+    157.9
+   ],
+   "swordAngleDeg": -7.31
+  },
+  {
+   "rect": [
+    860,
+    15,
+    284,
+    282
+   ],
+   "anchor": [
+    123.2,
+    276
+   ],
+   "durationMs": 210,
+   "grip": [
+    136.7,
+    172.7
+   ],
+   "tip": [
+    264.2,
+    161.6
+   ],
+   "swordAngleDeg": -4.97
+  }
+ ],
+ "redrawn": true
+}

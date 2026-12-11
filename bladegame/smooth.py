@@ -118,8 +118,9 @@ def load(p2,root,file,scale,enabled=True):
     f=factor(scale)
     if f>=.95:
         image=p2.load_image(str(path));_linear(p2,image);return image
-    from PIL import Image
-    ow,oh=Image.open(path).size
+    try:from PIL import Image
+    except ImportError:return p2.load_image(str(path))   # no Pillow: plain sheet, still playable
+    with Image.open(path) as source:ow,oh=source.size
     image=p2.load_image(str(bake(root,file,f)));_linear(p2,image)
     return SmoothSheet(image,ow,oh)
 

@@ -1,0 +1,77 @@
+{
+  "cellSize": [
+    384,
+    384
+  ],
+  "anchor": [
+    192,
+    192
+  ],
+  "facing": "right",
+  "frameIndexBase": 1,
+  "effects": {
+    "enemy-slash": {
+      "file": "enemy-slash.png",
+      "cellSize": [
+        384,
+        384
+      ],
+      "frameCount": 6,
+      "anchor": [
+        192,
+        192
+      ],
+      "impactFrame": 3,
+      "frameMs": [
+        28,
+        28,
+        39,
+        34,
+        37,
+        41
+      ]
+    },
+    "enemy-low": {
+      "file": "enemy-low.png",
+      "cellSize": [
+        384,
+        384
+      ],
+      "frameCount": 6,
+      "anchor": [
+        192,
+        192
+      ],
+      "impactFrame": 3,
+      "frameMs": [
+        30,
+        30,
+        40,
+        35,
+        40,
+        42
+      ]
+    },
+    "enemy-thrust": {
+      "file": "enemy-thrust.png",
+      "cellSize": [
+        384,
+        384
+      ],
+      "frameCount": 6,
+      "anchor": [
+        192,
+        192
+      ],
+      "impactFrame": 3,
+      "frameMs": [
+        27,
+        26,
+        34,
+        29,
+        33,
+        37
+      ]
+    }
+  }
+}

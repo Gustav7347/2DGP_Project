@@ -5,7 +5,7 @@ from pico2d import pico2d as p2
 from . import config as C
 from .motion import blade_edge,run_contact,run_touchdown,run_weight,grip_travel,sample_frame,blade_angle,blade_ribbon,attack_pose_time,counter_pose_time,parry_pose_time,parry_contact,deflect_frame,held_blade_angle
 from .motion import run_footfall,run_footfall_clock
-from .artset import overlay
+from .artset import overlay, hero_overlay
 from . import smooth as smoothsheets
 from .vfx import Effects as VfxEffects, crescent as vfx_crescent
 from .motion import plant_shift,plant_leg
@@ -44,6 +44,11 @@ class Renderer:
         art=lambda data,kind,name:overlay(data,kind,name,C.ART_SET,ASSETS)
         self.hero_data=art(json.loads((ASSETS/'player'/'animations.json').read_text('utf-8')),'player','animations.json')
         self.hero_data['animations'].update(art(json.loads((ASSETS/'player'/'air-cuts.json').read_text('utf-8')),'player','air-cuts.json'))
+        if C.ART_SET=='v14':hero_overlay(self.hero_data['animations'],ASSETS,C.HERO_ART)
+        # The art is matched in a 148 px basis; growing every referenceBodyHeight shrinks the hero as one piece,
+        # so grip/tip, foot plants and effects (all divided by it) stay on the drawn body.
+        for clip in {id(a):a for a in self.hero_data['animations'].values()}.values():
+            clip['referenceBodyHeight']*=148/C.HERO_HEIGHT
         self.run_parts=json.loads((ASSETS/'player'/'run-parts.json').read_text('utf-8'))
         self.duel_atlases=json.loads((ASSETS/'player'/'augment-poses.json').read_text('utf-8'))
         self.duel_images={key:p2.load_image(str(ASSETS/data['file'])) for key,data in self.duel_atlases.items()}
@@ -74,6 +79,8 @@ class Renderer:
         self.combat_fx=json.loads((ASSETS/'fx'/'rebuilt-combat.json').read_text('utf-8'))
         self.combat_fx_image=p2.load_image(str(ASSETS/'fx'/'rebuilt-combat.png'))
         self.vfx=VfxEffects();self.vfx_dt=1/60
+        self.art_fx=ArtFx(ASSETS/'fx'/'v3') if C.FX_ART and (ASSETS/'fx'/'v3'/'fx-v3.json').exists() else None
+        if self.art_fx:self.vfx.art={'hit','parry'}
         self.clock=0.
         self.last_hero_pose=None
         self.pose_link=None
@@ -242,15 +249,16 @@ class Renderer:
     def update_ambience(self,game):
         if not getattr(self,'ambience',None) or self.muted:return
         stage=getattr(game,'stage_index',C.FINAL_STAGE)
-        outdoor=game.state=='playing' and stage<3
+        # without the indoor score the wind carries on through the hall and the dojo, a little quieter
+        outdoor=game.state=='playing' and stage<(3 if C.INDOOR_SCORE else len(C.STAGES))
         channel=7
         if not outdoor:
             if self.ambience_active and not p2.Mix_FadeOutChannel(channel,220):
                 self.stop_sound(channel)
             self.ambience_active=False
             return
-        levels=(.34,.60,.45 if getattr(game,'route','')=='upper' else .24)
-        level=levels[stage]
+        levels=(.34,.60,.45 if getattr(game,'route','')=='upper' else .24,.22,.20)
+        level=levels[min(stage,len(levels)-1)]
         if not self.ambience_active or self.channel_levels[channel]!=level:
             self.channel_levels[channel]=level
             p2.Mix_Volume(channel,int(128*self.volume*level))
@@ -258,7 +266,7 @@ class Renderer:
             self.ambience_active=p2.Mix_FadeInChannel(channel,self.ambience.wav,-1,200)>=0
 
     def update_music(self,game,dt,combat_cue):
-        if not getattr(self,'music',()):return
+        if not getattr(self,'music',()) or not C.INDOOR_SCORE:return
         dt=max(0.,min(dt,.1))
         if combat_cue:self.music_duck=.18
         else:self.music_duck=max(0.,self.music_duck-dt)
@@ -1167,7 +1175,7 @@ class Renderer:
                 e['_vfx']=True
                 self.vfx.spawn(e)
             if e['kind']=='retreat':
-                self.draw_duel_pose('augment-retreat','guard',x,y,e['facing'],148,alpha=.18*(1-t))
+                self.draw_duel_pose('augment-retreat','guard',x,y,e['facing'],C.HERO_HEIGHT,alpha=.18*(1-t))
             elif e['kind']=='stomp':
                 half=C.STOMP_RADIUS*min(1.,t*3.8+.16)
                 p2.draw_line(x-half,y+8,x+half,y+8,*TEAL,a)
@@ -1232,7 +1240,7 @@ class Renderer:
                 scale=1.06 if e.get('finisher') else .93
                 pin_tip=False
                 if e.get('augment_pose'):
-                    grip,tip=self.duel_blade(*e['augment_pose'],x-face*43,y-85,face,148)
+                    grip,tip=self.duel_blade(*e['augment_pose'],x-face*43,y-85,face,C.HERO_HEIGHT)
                     floor=e.get('art_floor')
                     if floor is not None and tip[1]<floor<grip[1]:
                         fraction=(grip[1]-floor)/(grip[1]-tip[1])
@@ -1253,7 +1261,12 @@ class Renderer:
                     pin_tip=True
                 color=GOLD if e.get('enhanced') else TEAL if e.get('echo') or e.get('backcut') else None
                 if v2:
-                    if fresh:
+                    if fresh and self.art_fx and not e.get('echo'):
+                        name='counter' if e.get('counter') else f'slash-{min(2,combo)+1}'
+                        k=scale*(1.12 if pin_tip else 1.)*(.80 if name=='counter' else .68 if combo==2 else .60)
+                        lift=0. if pin_tip or name=='counter' else 10.
+                        self.art_fx.spawn(name,x+camera+face*(28 if name=='counter' else 6),y+lift,face,angle,k)
+                    elif fresh:
                         self.vfx.slash(x+camera,y,face,combo,angle,scale*(1.12 if pin_tip else 1.),color,e['max_life'])
                 else:
                     self.draw_combat_fx('slash',age,x,y,face,scale,
@@ -1266,7 +1279,9 @@ class Renderer:
                     contact=self.contact_point(e,(e['x'],e['y']))
                     x,y=contact[0]-camera,contact[1]
                 if v2:
-                    if fresh:self.vfx.parry(x+camera,y,e.get('facing',1),strong=e.get('perfect',True) and not e.get('counter'))
+                    strong=e.get('perfect',True) and not e.get('counter')
+                    if fresh:self.vfx.parry(x+camera,y,e.get('facing',1),strong=strong)
+                    if fresh and strong and self.art_fx:self.art_fx.spawn('parry',x+camera,y,e.get('facing',1),0.,.55)
                 else:
                     self.draw_combat_fx('parry',age,x,y,e.get('facing',1),.89)
             elif e['kind']=='brace':
@@ -1275,7 +1290,10 @@ class Renderer:
                 p2.draw_circle(int(x),int(y),int(25+t*30),*TEAL,a)
                 self.text('+ 회복',x,y+35+t*40,18,TEAL,True)
             elif e['kind'] in ('hit','hurt'):
-                if v2:continue
+                if v2:
+                    if fresh and e['kind']=='hit' and self.art_fx:
+                        self.art_fx.spawn('hit',x+camera,y,e.get('facing',1),0.,.62 if e.get('finisher') else .50)
+                    continue
                 self.draw_combat_fx('hit',age,x,y,e.get('facing',1),1.12 if e.get('finisher') else .92)
                 color=RED if e['kind']=='hurt' else GOLD
                 facing=e.get('facing',1)
@@ -1295,6 +1313,8 @@ class Renderer:
                     if not getattr(enemy,'_vfx_phase',False):
                         enemy._vfx_phase=True;self.vfx.phase(enemy.x,enemy.y)
                 else:self.draw_combat_fx('phase',enemy.elapsed-.095,enemy.x-camera,enemy.y+8,enemy.facing,alpha=.70)
+        if v2 and self.art_fx:
+            self.art_fx.update(self.vfx_dt);self.art_fx.draw(camera,self.additive)
         if v2:
             self.vfx.update(self.vfx_dt)
             self.vfx.draw(self.mesh,camera,screen=lambda a:box(0,0,C.WIDTH,C.HEIGHT,(255,255,255),a),additive=self.additive)
@@ -1324,7 +1344,9 @@ class Renderer:
             # v2: the enemy's cut is drawn in warm steel so it reads apart from the player's white arcs.
             if fresh:
                 wx=x+camera
-                if name=='thrust':self.vfx.thrust(wx,y,face,face*angle if pin_tip else 0.,(255,170,140),170*scale,e['max_life'])
+                if self.art_fx and 'enemy-'+name in self.art_fx.clips:
+                    self.art_fx.spawn('enemy-'+name,wx,y,face,angle,ENEMY_FX_SCALE[name]*scale)
+                elif name=='thrust':self.vfx.thrust(wx,y,face,face*angle if pin_tip else 0.,(255,170,140),170*scale,e['max_life'])
                 else:self.vfx.slash(wx,y,face,2 if name=='low' else 0,angle,scale*(.9 if name=='low' else 1.),(255,176,150),e['max_life'])
             return
         self.draw_combat_fx(name,age,x,y,face,scale,.86,angle,pin_tip=pin_tip)
@@ -1462,15 +1484,15 @@ class Renderer:
                 heal_help=('연습에서는 대련을 다시 시작할 때 체력 회복' if practice else
                            '심화 삼연전에는 회복약이 없다' if getattr(game,'mode','')=='gauntlet_master' else
                            '삼연전 전체에서 회복약 하나' if game.gauntlet_round is not None else '제자리 회복 · 완료 시 소모 · 돌파마다 충전')
-                rows=[(keys['left']+' / '+keys['right'],'좌우 이동 · 보는 방향으로 검격'),
-                      (keys['jump'],'점프 · 공중 검격/패링 가능'),
-                      ('좌클릭 / '+keys['attack'],'클릭마다 검격 · 추가 입력으로 연격'),
+                rows=[(keys['left']+' / '+keys['right'],'좌우 이동'),
+                      (keys['jump'],'점프 · 공중에서도 베기와 패링'),
+                      ('좌클릭 / '+keys['attack'],'베기 · 이어 누르면 연격'),
                       ('우클릭 / '+keys['parry'],'타격 직전 정면 패링 · 빠를수록 정확'),
                       (keys['heal'],heal_help),
                       (keys.get('skill','E'),f'검기 {C.KI_SKILL_COST} 소모 · 넓고 강한 검기베기')]
                 if getattr(self,'gamepad_active',False):
-                    rows=[('스틱·십자키','좌우 이동 · 보는 방향으로 검격'),('A','점프 · 메뉴 확인'),
-                          ('X','검격 · 추가 입력으로 연격'),('RB','타격 직전 정면 패링 · 빠를수록 정확'),('Y',heal_help),
+                    rows=[('스틱·십자키','좌우 이동'),('A','점프 · 메뉴 확인'),
+                          ('X','베기 · 이어 누르면 연격'),('RB','타격 직전 정면 패링 · 빠를수록 정확'),('Y',heal_help),
                           ('LB',f'검기 {C.KI_SKILL_COST} 소모 · 넓고 강한 검기베기')]
                     self.text('Start 일시정지 · B 돌아가기',145,140,18,MUTED)
                 for i,(key,desc) in enumerate(rows):
@@ -1486,11 +1508,14 @@ class Renderer:
                     name,description=C.PRISM_FUSIONS[player.prism][player.prism_fusion]
                     self.text(name,145,131,21,GOLD,display=True)
                     self.skin.block(description,145,103,550,18,INK)
-                keys=[player.style]+[k for k in C.AUGMENTS if k in player.augments]
-                keys=keys+[None]*max(0,3-len(keys))
+                # only what the player has: empty 'not chosen yet' slots were three rows of noise
+                keys=([player.style] if player.style else [])+[k for k in C.AUGMENTS if k in player.augments]
                 condensed=len(keys)>3
+                if not keys:
+                    self.text('아직 없음',953,500,21,MUTED,True)
+                    self.text('전투를 넘길 때마다 하나씩 고른다',953,466,18,MUTED,True)
                 for i,key in enumerate(keys):
-                    y=510-i*(72 if condensed else 116);catalog=C.STYLES if i==0 else C.AUGMENTS
+                    y=510-i*(72 if condensed else 116);catalog=C.STYLES if key in C.STYLES else C.AUGMENTS
                     if key:
                         spent=(key=='revive' and player.revive_used) or (key=='unyielding' and player.unyielding_used)
                         active=key=='unyielding' and player.unyielding_left>0
@@ -1499,17 +1524,14 @@ class Renderer:
                         self.text(title,810,y,21,MUTED if spent and not active else GOLD,display=True)
                         for j,line in enumerate(choice_detail(key,player)):
                             self.text(line,780,y-(24 if condensed else 34)-j*(15 if condensed else 22),15 if condensed else 18,INK if j<2 else MUTED)
-                    else:
-                        self.text(('전투 스타일 미선택','첫 번째 증강 미선택','두 번째 증강 미선택')[i],780,y,21,MUTED)
-                        self.text(('첫 전투 돌파 후 선택','두 번째 돌파 후 선택','세 번째 돌파 후 선택')[i],780,y-34,18,MUTED)
                 self.text('아이콘: Lorc / Game-icons.net · CC BY 3.0',640,46,15,MUTED,True)
             else:
                 self.text(ui.settings_status,640,565,18,MUTED,True)
                 if getattr(self,'gamepad_active',False):
-                    self.text('← → 음량 조절 · A 변경',640,526,18,MUTED,True)
+                    self.text('← → 음량 조절 · A 변경',640,565 if not ui.settings_status else 526,18,MUTED,True)
                     self.text('B 돌아가기   Back 조작 안내',640,78,18,MUTED,True)
                 else:
-                    self.text('← → 로 음량 조절 · ENTER 또는 클릭으로 변경',640,526,18,MUTED,True)
+                    self.text('← → 음량 조절 · Enter 또는 클릭으로 변경',640,565 if not ui.settings_status else 526,18,MUTED,True)
                     self.text('M 음소거   F7/F8 음량   F6 흔들림   F1 조작 안내',640,78,18,MUTED,True)
         for i,(action,label,x,y,w,h) in enumerate(ui.buttons(game)):
             if action=='ending_result' and getattr(self,'gamepad_active',False):label='기록 보기 · A'
@@ -1624,12 +1646,17 @@ class Renderer:
             seconds+=1e-8
         elif p.action=='attack':
             run_entry=0.
+            bridge=self.hero_data['animations'].get('run-slash')
             if p.attack_from_run and p.grounded:
-                ready=self.hero_data['animations']['run-ready']
-                run_entry=C.RUN_ATTACK_BRAKE+sum(f['durationMs'] for f in ready['frames'])/1000
+                ready=bridge or self.hero_data['animations']['run-ready']
+                run_entry=(0. if bridge else C.RUN_ATTACK_BRAKE)+sum(f['durationMs'] for f in ready['frames'])/1000
             landing_beat=p.landing_left>0 and p.attack_fired and seconds>C.ATTACKS[p.combo_index]['impact']+.065
             if seconds<p.attack_landing_entry or landing_beat:
                 name='jump'
+            elif run_entry and bridge and seconds<run_entry:
+                name='run-slash'  # drawn bridge: the runner plants and raises the sword in one motion
+            elif run_entry and bridge:
+                seconds=attack_pose_time(self.hero_data['animations'][name],seconds,p.combo_index,run_entry,0.,3)
             elif run_entry and seconds<C.RUN_ATTACK_BRAKE:
                 name='brake'
             elif run_entry and seconds<run_entry:
@@ -1681,7 +1708,7 @@ class Renderer:
         if augment_pose:
             group,pose=augment_pose
             floor=game._landing_surface(p.x,p.y,C.GROUND) if pose=='plunge' else None
-            self.draw_duel_pose(group,pose,p.x-camera,p.y,p.facing,148,alpha,floor=floor)
+            self.draw_duel_pose(group,pose,p.x-camera,p.y,p.facing,C.HERO_HEIGHT,alpha,floor=floor)
         else:
             squash=landing_squash(p.landing_left,C.LANDING_POSE) if name=='jump' and p.grounded else (1.,1.)
             self.draw_recover_ghost(p,name,seconds,frame,draw_x,face,alpha)
@@ -1755,3 +1782,39 @@ def capture(path):
         return struct.pack('>I',len(data))+kind+data+struct.pack('>I',zlib.crc32(kind+data)&0xffffffff)
     png=b'\x89PNG\r\n\x1a\n'+chunk(b'IHDR',struct.pack('>2I5B',width,height,8,6,0,0,0))+chunk(b'IDAT',zlib.compress(rows))+chunk(b'IEND',b'')
     path=Path(path); path.parent.mkdir(parents=True,exist_ok=True); path.write_bytes(png)
+
+
+ENEMY_FX_SCALE={'thrust':.70,'low':.70,'slash':.70}  # enemy trails stay smaller than the player's cuts
+
+
+class ArtFx:
+    """Hand-painted effect strips (assets/fx/v3, ink-brush blade energy drawn by Codex). Each spawn plays one strip
+    in world space, starting one frame before its impact frame because the game spawns effects on contact."""
+    def __init__(self,root):
+        self.clips={};self.live=[]
+        # fx-v3-enemy.json holds the enemies' rust-ink trails; optional so the player set works alone
+        for sheet in ('fx-v3.json','fx-v3-enemy.json'):
+            if not (root/sheet).exists():continue
+            for name,c in json.loads((root/sheet).read_text('utf-8'))['effects'].items():
+                self.clips[name]=dict(c,image=p2.load_image(str(root/c['file'])))
+
+    def spawn(self,name,x,y,face,angle=0.,scale=1.):
+        c=self.clips[name];start=max(0,c['impactFrame']-2)
+        self.live.append({'c':c,'x':x,'y':y,'face':1 if face>=0 else -1,'angle':angle,'scale':scale,
+                          'time':sum(c['frameMs'][:start])/1000,'impact':sum(c['frameMs'][:c['impactFrame']-1])/1000})
+
+    def update(self,dt):
+        for f in self.live:f['time']+=dt
+        self.live=[f for f in self.live if f['time']<sum(f['c']['frameMs'])/1000]
+
+    def draw(self,camera,additive=None):
+        for f in self.live:
+            c=f['c'];t=f['time']*1000;i=0
+            while i<len(c['frameMs'])-1 and t>=c['frameMs'][i]:t-=c['frameMs'][i];i+=1
+            w,h=c['cellSize'];img=c['image'];size=w*f['scale']
+            args=(i*w,0,w,h,f['face']*f['angle'],'h' if f['face']<0 else '',f['x']-camera,f['y'],size,size*h/w)
+            img.opacify(1.);img.clip_composite_draw(*args)
+            # around the impact the brush core blooms: a light additive copy makes the white edge flare
+            glow=max(0.,1-abs(f['time']-f['impact'])/.06)
+            if glow>0 and additive:
+                additive(True);img.opacify(.55*glow);img.clip_composite_draw(*args);additive(False);img.opacify(1.)

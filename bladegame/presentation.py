@@ -21,15 +21,45 @@ def rect(x,y,w,h,color,alpha=255):
 
 
 class GameUI:
+    kit={}  # painted UI pieces; empty means the code-drawn frames (also for GameUI.__new__ in tests)
+
     def __init__(self,renderer):
         self.r=renderer
         root=Path(__file__).resolve().parents[1]/'assets/ui'
         names=sorted(set(GLYPHS.values())|{'potion-ball','vignette'})
         self.images={name:p2.load_image(str(root/f'{name}.png')) for name in names}
+        # hand-painted UI kit (assets/ui/v2, drawn by Codex): lacquer panels, brass corners, nine-slice
+        self.kit={}
+        kit=root/'v2'/'ui-v2.json'
+        if C.UI_ART and kit.exists():
+            import json
+            for item in json.loads(kit.read_text('utf-8'))['assets']:
+                self.kit[item['file'][:-4]]=(p2.load_image(str(root/'v2'/item['file'])),item['slice_insets'])
+
+    def nine(self,piece,x,y,w,h,alpha=1.):
+        """Draw a kit piece stretched to (x,y,w,h), y-up. Corners keep their size, shrinking only when the box is
+        smaller than two corners; edges stretch along one axis, the middle along both."""
+        image,(l,t,rr,b)=self.kit[piece]
+        k=min(1.,w/max(1,l+rr),h/max(1,t+b))
+        L,T,R,B=l*k,t*k,rr*k,b*k
+        iw,ih=image.w,image.h
+        cols=((0,l,x,L),(l,iw-l-rr,x+L,w-L-R),(iw-rr,rr,x+w-R,R))
+        rows=((0,t,y+h-T,T),(t,ih-t-b,y+B,h-T-B),(ih-b,b,y,B))   # source rows from the top, screen rows y-up
+        image.opacify(alpha)
+        for sx,sw,dx,dw in cols:
+            if sw<=0 or dw<=0:continue
+            for sy,sh,dy,dh in rows:
+                if sh<=0 or dh<=0:continue
+                image.clip_draw_to_origin(sx,ih-sy-sh,sw,sh,dx,dy,dw,dh)
+        image.opacify(1.)
 
     def frame(self,name,x,y,w,h,alpha=1.):
         if name=='vignette':
             image=self.images[name];image.opacify(alpha);image.draw(x+w/2,y+h/2,w,h);image.opacify(1.)
+            return
+        if self.kit:
+            piece={'reward':'card','reward-selected':'card-selected'}.get(name,'panel')
+            self.nine(piece,x,y,w,h,alpha)
             return
         rect(x,y,w,h,DARK,round(239*alpha))
         edge=(91,86,70)
@@ -46,8 +76,11 @@ class GameUI:
         p2.SDL_SetTextureColorMod(image.texture,255,255,255);image.opacify(1.)
 
     def seal(self,key,x,y,size=48,color=GOLD,alpha=1.):
-        half=size/2;rect(x-half,y-half,size,size,DARK,round(210*alpha))
-        p2.draw_rectangle(x-half,y-half,x+half,y+half,*color,round(110*alpha))
+        half=size/2
+        if self.kit:self.nine('seal',x-half,y-half,size,size,alpha)
+        else:
+            rect(x-half,y-half,size,size,DARK,round(210*alpha))
+            p2.draw_rectangle(x-half,y-half,x+half,y+half,*color,round(110*alpha))
         if key in ('pointy-sword','eye-shield'):self.action_glyph(key,x,y,size*.65,color)
         else:self.icon(GLYPHS.get(key,key),x,y,size*.65,color,alpha)
 
@@ -61,7 +94,8 @@ class GameUI:
 
     def key(self,label,x,y,width=38):
         width=max(width,self.r.text_width(label,20)+14)
-        rect(x-width/2,y-13,width,28,(29,38,44));rect(x-width/2,y-13,width,2,(92,109,113))
+        if self.kit:self.nine('keycap',x-width/2,y-14,width,30)
+        else:rect(x-width/2,y-13,width,28,(29,38,44));rect(x-width/2,y-13,width,2,(92,109,113))
         self.r.text(label,x,y,20,PALE,True)
 
     def bar(self,x,y,w,h,value,trail=None):
@@ -69,6 +103,7 @@ class GameUI:
         if trail is not None:rect(x,y,w*max(0,min(1,trail)),h,GOLD,180)
         width=w*max(0,min(1,value))
         if width:rect(x,y,width,h,RED);rect(x,y+h-3,width,3,(220,109,105))
+        if self.kit:self.nine('bar-frame',x-4,y-4,w+8,h+8)
 
     def block(self,text,x,y,width,size=20,color=PALE,display=False):
         for line in self.r.wrap_text(text,size,width,display):
@@ -122,21 +157,24 @@ class GameUI:
         keys=[k for k in C.AUGMENTS if k in p.augments]
         compact=len(keys)>3
         # The swordsman's portrait anchors the vitality strip.
-        self.frame('panel',22,16,506 if compact else 480,78)
+        # the painted kit has a thicker top rim than the old line frame: give the name row room under it
+        self.frame('panel',22,16,506 if compact else 480,88 if self.kit else 78)
         image=r.hero['idle']
         # Read the standing pose from the active atlas, including its local anchor.
         left,top,_,_=r.hero_data['animations']['idle']['frames'][0]['rect']
         anchor_x=r.hero_data['animations']['idle']['frames'][0]['anchor'][0]
         crop=116
         image.clip_draw(left+round(anchor_x)-crop//2,image.h-top-crop,crop,crop,64,56,76,76)
-        p2.draw_line(101,18,101,91,*GOLD,210)
-        p2.draw_line(105,91,406,91,*GOLD,155)
+        if not self.kit:
+            p2.draw_line(101,18,101,91,*GOLD,210)
+            p2.draw_line(105,91,406,91,*GOLD,155)
+        else:p2.draw_line(101,22,101,92,*GOLD,150)
         style=C.STYLES[p.style][0] if p.style else '검객'
         detail=f'  {p.stacks}중첩' if p.style=='chain' else f'  ×{p.multiplier:.2f}' if p.style=='blood' else ''
-        r.text(style+detail,108,84,24,PALE,display=True)
-        self.bar(108,52,252,15,p.hp/C.MAX_HP,r.hp_trail/C.MAX_HP)
+        r.text(style+detail,108,77,24,PALE,display=True)
+        self.bar(108,49,252,15,p.hp/C.MAX_HP,r.hp_trail/C.MAX_HP)
         if p.posture>0:
-            rect(108,43,252,4,(30,30,34));rect(108,43,252*p.posture/C.PLAYER_POSTURE_MAX,4,GOLD)
+            rect(108,41,252,4,(30,30,34));rect(108,41,252*p.posture/C.PLAYER_POSTURE_MAX,4,GOLD)
         cost=C.SKILLS[p.skill]
         for i in range(C.KI_MAX):
             lit=i<p.ki
@@ -175,7 +213,7 @@ class GameUI:
         master=getattr(g,'mode','')=='gauntlet_master'
         if label and not g.practice_drill:r.text(label,potion_x,30,18,color,True)
         if any(effect['kind']=='heal_interrupted' for effect in g.effects):
-            self.toast('회복 중단 · 약은 남아 있음',272,126,330)
+            self.toast('회복 중단 · 회복약 유지',272,126,330)
         if p.unyielding_left>0 or p.insight or p.counter_ready:
             self.frame('band',530,18,350,50);r.text(combat_status(p),550,43,20,TEAL)
         if p.form:
@@ -209,10 +247,12 @@ class GameUI:
                     x=350-(capacity-i)*15
                     lit=i<len(p.prism_marks)
                     rect(x,647,10,8,TEAL if lit else (57,69,75))
-        self.frame('panel',1010,636,248,68);r.text(g.stage['name'],1029,684,24,PALE,display=True)
+        show_left=(g.state=='playing' and not g.practice_drill and not g.next_encounter and g.living
+                   and not any(e.boss or e.gatekeeper for e in g.living))
+        self.frame('panel',1010,612 if show_left else 636,248,92 if show_left else 68);r.text(g.stage['name'],1029,684,24,PALE,display=True)
         current=g.stage_index if g.gauntlet_round is None else g.gauntlet_round
         total=len(C.STAGES) if g.gauntlet_round is None else len(C.GAUNTLET_COURSES[g.mode])
-        label='전체' if g.gauntlet_round is None else '심화' if master else '삼연전'
+        label='구역' if g.gauntlet_round is None else '심화' if master else '삼연전'
         if g.practice_drill:
             r.text(f'패링 {p.parries}   반격 {g.practice_ripostes}',1029,654,15,MUTED)
             if g.practice_feedback:
@@ -221,13 +261,17 @@ class GameUI:
         else:
             r.text(f'{label} {current+1}/{total}',1029,654,15,MUTED)
             r.text(f'전투 {g.wave_index+1}/{len(g.stage["waves"])}',1205,654,15,MUTED,True)
+            if show_left:  # remaining enemies live in the stage panel instead of floating over the sky
+                r.text(f'남은 적 {len(g.living)}',1029,630,15,PALE)
+        # The attack/parry seals exist to teach the keys; without their key caps they were bare icons
+        # in the corner, so they show only while the key hints do.
         for x,key,label,remaining,duration in (
                 (1110,'pointy-sword',attack_key,p.attack_lock,C.BOSS_PARRY_LOCK),
-                (1210,'eye-shield',parry_key,p.parry_cooldown,C.PARRY_COOLDOWN)):
+                (1210,'eye-shield',parry_key,p.parry_cooldown,C.PARRY_COOLDOWN)) if self.show_input_hints(g) else ():
             enabled=remaining<=0
             active=key=='eye-shield' and (p.parry_ready or p.parry_feedback>0)
             self.seal(key,x,91,42,TEAL if active else PALE if enabled else MUTED,1. if enabled or active else .45)
-            if self.show_input_hints(g):self.key(label,x,43,76)
+            self.key(label,x,43,76)
             if not enabled:
                 rect(x-21,64,42,3,(39,48,53));rect(x-21,64,42*(1-remaining/duration),3,TEAL)
         if r.hints_enabled and g.stage_index==0 and g.wave_index==0:
@@ -242,16 +286,15 @@ class GameUI:
                 r.text(f'{boss.phase}페이즈',833,681,20,color,True)
             self.bar(412,644,456,13,boss.hp/boss.max_hp)
             rect(412,634,456,5,(30,30,34));rect(412,634,456*boss.posture/boss.posture_cap,5,GOLD)
-            if boss.broken:r.text('일섬 기회',640,612,20,GOLD,True)
+            if boss.broken:r.text('일섬',640,612,20,GOLD,True)
             if boss.boss and p.style=='moon':
                 for i in range(3):rect(617+i*18,624,10,5,TEAL if i<boss.parry_count else (51,66,73))
-            if boss.state=='stunned':r.text('공격 기회',640,598,18,TEAL,True)
+            if boss.state=='stunned':r.text('빈틈',640,598,18,TEAL,True)
         if g.state!='playing':return
         next_area=g.next_encounter
         if next_area:
             x=max(90,min(1190,next_area['trigger']-camera));y=C.GROUND+60
             p2.draw_line(x-7,y-5,x+7,y,*GOLD,255);p2.draw_line(x+7,y,x-7,y+5,*GOLD,255);r.text('다음 전투',x,y+35,20,PALE,True)
-        elif not boss and g.living:r.text(f'남은 적 {len(g.living)}',1134,617,20,MUTED,True)
         if r.hints_enabled and g.stage_index==0 and g.wave_index==0:
             lesson=None
             move='왼쪽 스틱' if pad else (keys['left']+' / '+keys['right'] if keys else '← / →')
@@ -262,12 +305,12 @@ class GameUI:
             elif p.seals:
                 if not any(seal.armed for seal in p.seals):lesson=(move,'새긴 진에서 물러나 열기')
             elif any(e.duel=='lesson' and e.state=='stunned' for e in g.living):
-                lesson=(attack_key,'열린 틈에 한 번 베기')
+                lesson=(attack_key,'빈틈에 한 번 베기')
             elif any(e.state=='stunned' for e in g.living):
-                lesson=(attack_key,'열린 틈에 반격')
+                lesson=(attack_key,'빈틈에 반격')
             elif p.action=='idle' and not any(e.state=='active' for e in g.living):
                 jump='A' if pad else (keys['jump'] if keys else 'SPACE')
-                lessons=(('move',move,'이동'),('attack',attack_key,'한 번 눌러 검격 · 연속 입력으로 연격'),
+                lessons=(('move',move,'이동'),('attack',attack_key,'눌러서 베기 · 이어 누르면 연격'),
                          ('jump',jump,'점프'))
                 lesson=next(((key,label) for action,key,label in lessons
                              if action not in g.practiced and (action!='jump' or not g.living)),None)
@@ -313,15 +356,15 @@ class GameUI:
         elif first in C.OPENING_PATHS:
             catalog,title,prompt=C.OPENING_PATHS,'절벽의 갈림길',f'현재 체력 {g.player.hp:.0f} / {C.MAX_HP:.0f}'
         elif first in fusions:
-            catalog,title={**C.AUGMENTS,**fusions},'프리즘 융합'
+            catalog,title={**C.AUGMENTS,**fusions},'오의 융합'
             name=(upgrades[g.player.prism_upgrade] if g.player.prism_upgrade else C.PRISMS[g.player.prism])[0]
-            prompt=f'현재 프리즘 · {name}'
+            prompt=f'현재 오의 · {name}'
         elif first in C.ROUTES:
             style=C.STYLES[g.player.style][0] if g.player.style else ''
             catalog,title,prompt=C.ROUTES,'산길에 오르다',f'길 선택 · {style}' if style else '길 선택'
         elif special:
-            catalog,title,prompt=(C.PRISMS,'프리즘 증강','') if first in C.PRISMS else (
-                upgrades,'프리즘 변형',f'현재 프리즘 · {C.PRISMS[g.player.prism][0]}')
+            catalog,title,prompt=(C.PRISMS,'오의','') if first in C.PRISMS else (
+                upgrades,'오의 변형',f'현재 오의 · {C.PRISMS[g.player.prism][0]}')
         elif first in C.STYLES:
             catalog,title,prompt=C.STYLES,'산길에 오르다','검술 선택'
             result='간파 획득' if g.opening_path=='opening_trial' else (
@@ -335,9 +378,17 @@ class GameUI:
             highest=max(top for trail in C.TRAILS.values() for _,top,_ in trail['platforms'])
             route_height_scale=50/(highest-C.GROUND)
         for i,(key,(x,width)) in enumerate(zip(g.choices,Interface.reward_cards(len(g.choices)))):
-            selected=i==r.ui.reward_focus;self.frame('card',x,180,width,320)
-            if selected:
-                rect(x,180,7,320,RED);p2.draw_rectangle(x,180,x+width,500,*PALE,255);rect(x,490,width,10,RED)
+            selected=i==r.ui.reward_focus
+            if self.kit:
+                self.frame('reward-selected' if selected else 'reward',x,180,width,320)
+                if selected:
+                    # the painted red inner line alone is too quiet at a glance: brighten the brass and add the red cord
+                    r.additive(True);self.nine('card-selected',x,180,width,320,.45);r.additive(False)
+                    rect(x+16,489,width-32,4,RED)
+            else:
+                self.frame('card',x,180,width,320)
+                if selected:
+                    rect(x,180,7,320,RED);p2.draw_rectangle(x,180,x+width,500,*PALE,255);rect(x,490,width,10,RED)
             r.text(str(i+1),x+28,462,24,PALE if selected else MUTED,display=True)
             if special and key not in C.AUGMENTS:
                 if key in C.PRISMS:
@@ -409,7 +460,11 @@ class GameUI:
         r.text(help_key,1174-r.text_width(help_key,18),80,18,MUTED)
 
     def button(self,label,x,y,w,h,selected,value=''):
-        if selected:
+        if self.kit:
+            # only the focused row gets the lacquer bar; idle rows stay a quiet wash so the list reads as one column
+            if selected:self.nine('button-selected',x,y,w,h)
+            else:rect(x,y,w,h,DARK,70)
+        elif selected:
             rect(x,y,w,h,(33,42,48));rect(x,y,6,h,RED);rect(x+w-13,y+8,5,h-16,RED)
         else:rect(x,y,w,h,DARK,100)
         self.r.text(label,x+26,y+h/2,24,PALE if selected else MUTED,display=selected)
@@ -421,7 +476,6 @@ class GameUI:
         r.text('벼랑 아래',100,581,48,PALE,display=True);r.text('칼날',99,493,96,PALE,display=True)
         subpage=r.ui.page=='modes';pad=getattr(r,'gamepad_active',False)
         r.text('다른 모드' if subpage else '빼앗긴 도장으로 돌아간다.',103,409,20,MUTED)
-        r.draw_hero('idle',r.clock,940,128,1,370)
         controls='↑ ↓ 선택 · A 확인' if pad else '↑ ↓ 선택 · Enter 확인'
         secondary=('B 돌아가기' if pad else 'Esc 돌아가기') if subpage else ('Back 조작 안내' if pad else 'F1 조작 안내')
         r.text(f'{controls}   ·   {secondary}',103,51,18,MUTED)

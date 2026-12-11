@@ -1,0 +1,253 @@
+{
+ "referenceBodyHeight": 277.1,
+ "displayBodyHeight": 148,
+ "durationMs": 954,
+ "loop": true,
+ "file": "v14even/run-v21-tone.png",
+ "size": [
+  4645,
+  333
+ ],
+ "footContacts": [
+  {
+   "frame": 0,
+   "foot": "near"
+  },
+  {
+   "frame": 8,
+   "foot": "far"
+  }
+ ],
+ "integratedWeapon": true,
+ "redrawn": true,
+ "frames": [
+  {
+   "rect": [
+    0,
+    14,
+    321,
+    319
+   ],
+   "anchor": [
+    210.1,
+    313
+   ],
+   "durationMs": 40,
+   "plantX": 245.5,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    321,
+    23,
+    289,
+    310
+   ],
+   "anchor": [
+    193.9,
+    304
+   ],
+   "durationMs": 52,
+   "plantX": 205.5,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    610,
+    30,
+    285,
+    303
+   ],
+   "anchor": [
+    213.5,
+    297
+   ],
+   "durationMs": 82,
+   "plantX": 201.5,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    895,
+    19,
+    289,
+    314
+   ],
+   "anchor": [
+    185.5,
+    308
+   ],
+   "durationMs": 40,
+   "plantX": 124.0,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    1184,
+    6,
+    275,
+    327
+   ],
+   "anchor": [
+    188.1,
+    321
+   ],
+   "durationMs": 78,
+   "plantX": 109.5,
+   "plantLink": false
+  },
+  {
+   "rect": [
+    1459,
+    46,
+    294,
+    287
+   ],
+   "anchor": [
+    185.1,
+    329
+   ],
+   "durationMs": 77
+  },
+  {
+   "rect": [
+    1753,
+    32,
+    286,
+    301
+   ],
+   "anchor": [
+    190.1,
+    338
+   ],
+   "durationMs": 54
+  },
+  {
+   "rect": [
+    2039,
+    32,
+    285,
+    301
+   ],
+   "anchor": [
+    197.6,
+    319
+   ],
+   "durationMs": 54
+  },
+  {
+   "rect": [
+    2324,
+    26,
+    287,
+    307
+   ],
+   "anchor": [
+    198.1,
+    301
+   ],
+   "durationMs": 40,
+   "plantX": 251.5,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    2611,
+    26,
+    285,
+    307
+   ],
+   "anchor": [
+    198.3,
+    301
+   ],
+   "durationMs": 52,
+   "plantX": 230.0,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    2896,
+    19,
+    280,
+    314
+   ],
+   "anchor": [
+    184.8,
+    308
+   ],
+   "durationMs": 82,
+   "plantX": 185.0,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    3176,
+    26,
+    279,
+    307
+   ],
+   "anchor": [
+    149.5,
+    301
+   ],
+   "durationMs": 40,
+   "plantX": 102.0,
+   "plantLink": true
+  },
+  {
+   "rect": [
+    3455,
+    0,
+    307,
+    333
+   ],
+   "anchor": [
+    183.3,
+    327
+   ],
+   "durationMs": 78,
+   "plantX": 115.5,
+   "plantLink": false
+  },
+  {
+   "rect": [
+    3762,
+    78,
+    288,
+    255
+   ],
+   "anchor": [
+    171.0,
+    319
+   ],
+   "durationMs": 77
+  },
+  {
+   "rect": [
+    4050,
+    76,
+    290,
+    257
+   ],
+   "anchor": [
+    176.6,
+    332
+   ],
+   "durationMs": 54
+  },
+  {
+   "rect": [
+    4340,
+    43,
+    305,
+    290
+   ],
+   "anchor": [
+    179.4,
+    320
+   ],
+   "durationMs": 54
+  }
+ ]
+}

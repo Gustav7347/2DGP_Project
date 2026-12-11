@@ -1,0 +1,36 @@
+{
+ "file": "v14even/attack2-recover-v14-tone.png",
+ "size": [
+  322,
+  302
+ ],
+ "referenceBodyHeight": 266.7,
+ "loop": false,
+ "integratedWeapon": true,
+ "redrawn": true,
+ "durationMs": 100,
+ "frames": [
+  {
+   "rect": [
+    0,
+    0,
+    322,
+    302
+   ],
+   "anchor": [
+    150.5,
+    296
+   ],
+   "durationMs": 100,
+   "grip": [
+    209.0,
+    128.0
+   ],
+   "tip": [
+    313.0,
+    9.0
+   ],
+   "swordAngleDeg": -48.85
+  }
+ ]
+}

@@ -120,6 +120,7 @@ class AudioControlsTests(unittest.TestCase):
             self.renderer.muted=False;self.renderer.sound(g)
             self.assertEqual(play.call_count,1)
 
+    @patch('bladegame.config.INDOOR_SCORE',True)  # the indoor score is off in the shipped build; test it when on
     def test_sluice_hall_stone_foley_and_water_bed_leave_the_combat_cue_audible(self):
         from bladegame import config as C
         r=self.renderer
@@ -156,6 +157,7 @@ class AudioControlsTests(unittest.TestCase):
             self.assertNotIn(11,r.music_active)
 
 
+    @patch('bladegame.config.INDOOR_SCORE',True)
     def test_indoor_score_keeps_position_through_reward_and_ducks_for_cues(self):
         r=self.renderer
         r.sounds={}
@@ -194,6 +196,22 @@ class AudioControlsTests(unittest.TestCase):
             for _ in range(60):r.sound(g)
             self.assertEqual(r.channel_levels[8:],[0.,0.])
             self.assertEqual([call.args[0] for call in stop.call_args_list],[8,9])
+
+    def test_without_indoor_score_the_wind_runs_through_every_stage_and_no_music_plays(self):
+        from bladegame import config as C
+        r=self.renderer
+        r.music=(SimpleNamespace(wav='hall'),SimpleNamespace(wav='drums'))
+        r.music_active=set();r.music_duck=0.;r.channel_levels=[0.]*12
+        r.ambience=SimpleNamespace(wav='wind');r.ambience_active=False;r.muted=False
+        with patch('bladegame.render.p2.Mix_PlayChannel',return_value=8) as play, \
+             patch('bladegame.render.p2.Mix_FadeInChannel',return_value=7) as fade, \
+             patch('bladegame.render.p2.Mix_Volume'):
+            for stage in range(len(C.STAGES)):
+                g=SimpleNamespace(stage_index=stage,state='playing',events=[],enemies=[],route='')
+                r.update_music(g,1/60,False);r.update_ambience(g)
+                self.assertGreater(r.channel_levels[7],0,stage)
+            play.assert_not_called()
+            self.assertEqual(fade.call_count,1)
 
     def test_special_warnings_pan_from_the_enemy_and_skip_expired_events(self):
         r=self.renderer

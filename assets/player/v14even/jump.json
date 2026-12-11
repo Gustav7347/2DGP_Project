@@ -1,0 +1,147 @@
+{
+ "file": "v14even/jump-v15-tone.png",
+ "size": [
+  1715,
+  326
+ ],
+ "referenceBodyHeight": 278,
+ "loop": false,
+ "integratedWeapon": true,
+ "frames": [
+  {
+   "rect": [
+    0,
+    61,
+    249,
+    265
+   ],
+   "anchor": [
+    134.0,
+    259
+   ],
+   "durationMs": 75,
+   "grip": [
+    119.7,
+    191.0
+   ],
+   "tip": [
+    231.2,
+    253.7
+   ],
+   "swordAngleDeg": 29.39
+  },
+  {
+   "rect": [
+    249,
+    16,
+    279,
+    310
+   ],
+   "anchor": [
+    156.1,
+    304
+   ],
+   "durationMs": 75,
+   "grip": [
+    150.0,
+    187.0
+   ],
+   "tip": [
+    261.3,
+    250.8
+   ],
+   "swordAngleDeg": 29.82
+  },
+  {
+   "rect": [
+    528,
+    21,
+    290,
+    305
+   ],
+   "anchor": [
+    149.9,
+    299
+   ],
+   "durationMs": 110,
+   "grip": [
+    147.4,
+    164.1
+   ],
+   "tip": [
+    272.2,
+    187.1
+   ],
+   "swordAngleDeg": 10.46
+  },
+  {
+   "rect": [
+    818,
+    72,
+    290,
+    254
+   ],
+   "anchor": [
+    143.0,
+    301.7
+   ],
+   "durationMs": 150,
+   "grip": [
+    141.0,
+    150.4
+   ],
+   "tip": [
+    272.0,
+    152.8
+   ],
+   "swordAngleDeg": 1.05,
+   "airBodyAligned": true
+  },
+  {
+   "rect": [
+    1108,
+    0,
+    296,
+    326
+   ],
+   "anchor": [
+    168.4,
+    301.8
+   ],
+   "durationMs": 110,
+   "grip": [
+    146.8,
+    161.6
+   ],
+   "tip": [
+    280.0,
+    145.7
+   ],
+   "swordAngleDeg": -6.82,
+   "airBodyAligned": true
+  },
+  {
+   "rect": [
+    1715,
+    0,
+    278,
+    273
+   ],
+   "anchor": [
+    129.9,
+    272
+   ],
+   "durationMs": 80,
+   "grip": [
+    138.3,
+    163.2
+   ],
+   "tip": [
+    273.7,
+    127.7
+   ],
+   "swordAngleDeg": -14.93
+  }
+ ],
+ "redrawn": true
+}

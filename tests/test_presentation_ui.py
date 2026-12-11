@@ -131,10 +131,10 @@ class PresentationTests(unittest.TestCase):
         player.unyielding_left=0
         self.assertIn('불굴 · 소모',self.help_text(player))
 
-    def test_help_explains_empty_reward_slots(self):
+    def test_help_explains_empty_reward_slots_in_one_line(self):
         words=self.help_text(Game(104).player)
-        for text in ('전투 스타일 미선택','첫 전투 돌파 후 선택','두 번째 돌파 후 선택','세 번째 돌파 후 선택'):
-            self.assertIn(text,words)
+        self.assertIn('아직 없음',words);self.assertIn('전투를 넘길 때마다 하나씩 고른다',words)
+        self.assertFalse(any('미선택' in w for w in words))
 
     def test_combat_toasts_stay_visible_at_both_screen_edges(self):
         skin=GameUI.__new__(GameUI);skin.frame=Mock();skin.r=SimpleNamespace(text=Mock())
@@ -160,7 +160,7 @@ class PresentationTests(unittest.TestCase):
             text={call.args[0]:call.args for call in r.text.call_args_list}
             name=text[g.stage['name']]
             encounter=text['전투 1/3']
-            stage=text['전체 4/5']
+            stage=text['구역 4/5']
             self.assertGreaterEqual(name[2]-encounter[2],24)
             self.assertEqual(encounter[2],stage[2])
 
@@ -236,7 +236,7 @@ class PresentationTests(unittest.TestCase):
         self.assertEqual(keys,['좌클릭','우클릭'])
         keys,seals=self._hud_keys(2)
         self.assertEqual(keys,[])
-        self.assertEqual(seals,['pointy-sword','eye-shield'])  # cooldown seals stay
+        self.assertEqual(seals,[])  # without their key caps the seals were bare corner icons, so they leave together
 
     def test_input_hints_follow_same_rule_for_pad(self):
         self.assertEqual(self._hud_keys(0,pad=True)[0],['X','RB'])

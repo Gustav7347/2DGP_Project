@@ -2,3 +2,35 @@ __pycache__/
 *.py[cod]
 .venv/
 verification/
+
+# 개발 과정 문서·검수 자료(이 컴퓨터에만 둔다)
+/AGENTS.md
+/ART_DIRECTION.md
+/ASSET_REBUILD_CHECKLIST.md
+/ASSET_SPEC.md
+/DECISIONS.md
+/DEVLOG.md
+/IMPLEMENTATION_STATUS.md
+/MOTION_VFX_PLAN.md
+/PRD.md
+/PRODUCT_REVIEW.md
+/QUALITY_REVIEW.md
+/RUN_BLASPHEMOUS_REFERENCE.md
+/RUN_MOTION_VARIANTS.md
+/STORY.md
+/CLAUDE.md
+/.agents/
+/.memoc/
+/.claude/
+/docs/
+/prompts/
+assets/**/*.md
+!assets/CREDITS.md
+!assets/ui/ATTRIBUTION.md
+# 작업 중 만든 원본·임시 파일
+/assets/incoming/
+/_*.png
+/audit.py
+/debug.log
+/git-audit-report.html
+*.log

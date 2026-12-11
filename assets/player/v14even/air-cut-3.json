@@ -1,0 +1,194 @@
+{
+ "referenceBodyHeight": 293.7,
+ "displayBodyHeight": 148,
+ "durationMs": 650,
+ "loop": false,
+ "file": "v14even/air-cut-3-v15-tone.png",
+ "size": [
+  2727,
+  320
+ ],
+ "impactFrame": 4,
+ "impactTimeMs": 235,
+ "activeEndsMs": 367,
+ "frames": [
+  {
+   "rect": [
+    0,
+    0,
+    312,
+    320
+   ],
+   "anchor": [
+    168.1,
+    314
+   ],
+   "durationMs": 57,
+   "grip": [
+    164.7,
+    196.2
+   ],
+   "tip": [
+    287.9,
+    242.2
+   ],
+   "swordAngleDeg": 20.46
+  },
+  {
+   "rect": [
+    312,
+    17,
+    277,
+    303
+   ],
+   "anchor": [
+    133.9,
+    297
+   ],
+   "durationMs": 64,
+   "grip": [
+    134.1,
+    179.1
+   ],
+   "tip": [
+    254.4,
+    201.9
+   ],
+   "swordAngleDeg": 10.74
+  },
+  {
+   "rect": [
+    589,
+    25,
+    287,
+    295
+   ],
+   "anchor": [
+    180.1,
+    289
+   ],
+   "durationMs": 62,
+   "grip": [
+    124.6,
+    179.1
+   ],
+   "tip": [
+    259.3,
+    205.4
+   ],
+   "swordAngleDeg": 11.07
+  },
+  {
+   "rect": [
+    876,
+    27,
+    376,
+    293
+   ],
+   "anchor": [
+    216.0,
+    287
+   ],
+   "durationMs": 52,
+   "grip": [
+    226.9,
+    177.1
+   ],
+   "tip": [
+    354.0,
+    179.1
+   ],
+   "swordAngleDeg": 0.91
+  },
+  {
+   "rect": [
+    2727,
+    0,
+    468,
+    247
+   ],
+   "anchor": [
+    187.7,
+    246
+   ],
+   "durationMs": 46,
+   "grip": [
+    325.8,
+    107.4
+   ],
+   "tip": [
+    452.9,
+    109.4
+   ],
+   "swordAngleDeg": -8.42
+  },
+  {
+   "rect": [
+    3195,
+    0,
+    440,
+    240
+   ],
+   "anchor": [
+    170.8,
+    239
+   ],
+   "durationMs": 86,
+   "grip": [
+    296.0,
+    102.0
+   ],
+   "tip": [
+    423.1,
+    104.0
+   ],
+   "swordAngleDeg": 170.66
+  },
+  {
+   "rect": [
+    2079,
+    37,
+    329,
+    283
+   ],
+   "anchor": [
+    195.0,
+    277
+   ],
+   "durationMs": 112,
+   "grip": [
+    182.4,
+    162.6
+   ],
+   "tip": [
+    307.4,
+    196.9
+   ],
+   "swordAngleDeg": 15.33
+  },
+  {
+   "rect": [
+    2408,
+    22,
+    319,
+    298
+   ],
+   "anchor": [
+    177.0,
+    292
+   ],
+   "durationMs": 171,
+   "grip": [
+    171.1,
+    185.7
+   ],
+   "tip": [
+    295.8,
+    232.0
+   ],
+   "swordAngleDeg": 20.39
+  }
+ ],
+ "redrawn": true,
+ "integratedWeapon": true
+}

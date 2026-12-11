@@ -41,10 +41,12 @@ def deflect_frame(left):
     return 5
 
 
-def attack_pose_time(animation, seconds, combo_index, run_entry=0., landing_entry=0.):
+def attack_pose_time(animation, seconds, combo_index, run_entry=0., landing_entry=0., entry_frame=1):
+    """`entry_frame`: the attack frame the wind-up resumes from after a run entry. The running-slash
+    bridge art already raises the sword, so it resumes at frame 3 instead of the ready pose."""
     if combo_index: return seconds
     attack=ATTACKS[0]
-    ready=animation['frames'][0]['durationMs']/1000
+    ready=sum(f['durationMs'] for f in animation['frames'][:entry_frame])/1000
     contact=sum(f['durationMs'] for f in animation['frames'][:4])/1000
     end=sum(f['durationMs'] for f in animation['frames'])/1000
     time=max(0.,min(seconds,attack['time']))

@@ -1,0 +1,36 @@
+{
+ "file": "v14even/brake-ready-v14-tone.png",
+ "size": [
+  808,
+  321
+ ],
+ "referenceBodyHeight": 265.7,
+ "loop": false,
+ "integratedWeapon": true,
+ "redrawn": true,
+ "frames": [
+  {
+   "rect": [
+    0,
+    50,
+    292,
+    271
+   ],
+   "anchor": [
+    150.1,
+    265
+   ],
+   "durationMs": 67,
+   "grip": [
+    156.2,
+    178.3
+   ],
+   "tip": [
+    273.7,
+    207.3
+   ],
+   "swordAngleDeg": -166.13,
+   "plantX": 224.5
+  }
+ ]
+}

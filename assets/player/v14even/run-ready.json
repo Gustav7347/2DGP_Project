@@ -1,0 +1,59 @@
+{
+ "file": "v14even/brake-ready-v15.png",
+ "size": [
+  808,
+  321
+ ],
+ "referenceBodyHeight": 265.7,
+ "loop": false,
+ "integratedWeapon": true,
+ "redrawn": true,
+ "frames": [
+  {
+   "rect": [
+    808,
+    0,
+    283,
+    263
+   ],
+   "anchor": [
+    127.0,
+    262
+   ],
+   "durationMs": 33,
+   "grip": [
+    164.9,
+    113.1
+   ],
+   "tip": [
+    276.1,
+    27.8
+   ],
+   "swordAngleDeg": 142.29,
+   "plantX": 199.0
+  },
+  {
+   "rect": [
+    556,
+    0,
+    252,
+    321
+   ],
+   "anchor": [
+    144.9,
+    315
+   ],
+   "durationMs": 33,
+   "grip": [
+    146.2,
+    84.7
+   ],
+   "tip": [
+    46.3,
+    9.9
+   ],
+   "swordAngleDeg": -143.19,
+   "plantX": 215.0
+  }
+ ]
+}

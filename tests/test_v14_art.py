@@ -10,7 +10,8 @@ ASSETS=Path(__file__).resolve().parents[1]/'assets'
 SETS=[('player','animations.json'),('player','air-cuts.json'),('enemies','animations.json'),
       ('enemies','sentinel-registration.json'),('enemies','floodguard-registration.json'),
       ('enemies','rebuilt-animations.json')]
-V14_ONLY={'carry','attack2-recover'}
+# run-slash: the drawn bridge from the v14 trailing-sword run into the first cut
+V14_ONLY={'carry','attack2-recover','run-slash'}
 # The spear re-grip after a throw exists only in the v14 set (the legacy throw never had one).
 V14_ENEMY_ONLY={'rebuilt-spear-regrip'}
 

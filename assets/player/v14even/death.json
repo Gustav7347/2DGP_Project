@@ -1,0 +1,145 @@
+{
+ "file": "v14even/death-v14-tone.png",
+ "size": [
+  1612,
+  256
+ ],
+ "referenceBodyHeight": 245.0,
+ "loop": false,
+ "integratedWeapon": true,
+ "frames": [
+  {
+   "rect": [
+    0,
+    0,
+    244,
+    256
+   ],
+   "anchor": [
+    131.5,
+    250
+   ],
+   "durationMs": 90,
+   "grip": [
+    132.5,
+    159.6
+   ],
+   "tip": [
+    228.5,
+    215.4
+   ],
+   "swordAngleDeg": -149.82
+  },
+  {
+   "rect": [
+    244,
+    27,
+    219,
+    229
+   ],
+   "anchor": [
+    106.1,
+    223
+   ],
+   "durationMs": 100,
+   "grip": [
+    107.5,
+    164.1
+   ],
+   "tip": [
+    201.0,
+    218.3
+   ],
+   "swordAngleDeg": 30.14
+  },
+  {
+   "rect": [
+    463,
+    68,
+    249,
+    188
+   ],
+   "anchor": [
+    118.0,
+    182
+   ],
+   "durationMs": 120,
+   "grip": [
+    119.9,
+    158.8
+   ],
+   "tip": [
+    230.9,
+    177.3
+   ],
+   "swordAngleDeg": 9.49
+  },
+  {
+   "rect": [
+    712,
+    93,
+    272,
+    163
+   ],
+   "anchor": [
+    105.0,
+    157
+   ],
+   "durationMs": 140,
+   "grip": [
+    140.3,
+    143.5
+   ],
+   "tip": [
+    254.1,
+    152.6
+   ],
+   "swordAngleDeg": 4.57
+  },
+  {
+   "rect": [
+    984,
+    144,
+    304,
+    112
+   ],
+   "anchor": [
+    110.0,
+    106
+   ],
+   "durationMs": 160,
+   "grip": [
+    175.0,
+    94.2
+   ],
+   "tip": [
+    288.0,
+    95.3
+   ],
+   "swordAngleDeg": 0.55
+  },
+  {
+   "rect": [
+    1288,
+    164,
+    324,
+    92
+   ],
+   "anchor": [
+    105.0,
+    86
+   ],
+   "durationMs": 180,
+   "grip": [
+    204.0,
+    74.3
+   ],
+   "tip": [
+    310.0,
+    75.1
+   ],
+   "swordAngleDeg": 0.41
+  }
+ ],
+ "redrawn": true
+}

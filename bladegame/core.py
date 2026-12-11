@@ -870,7 +870,7 @@ class Game:
                     slash_art['augment_pose']=('augment-fall','plunge')
                     slash_art['art_floor']=self._landing_surface(p.x,p.y,C.GROUND)
                 self.effect('slash',p.x+p.facing*43,p.y+85,.30 if p.combo_index==2 else .25,facing=p.facing,reach=reach,
-                            enhanced=p.attack_enhanced or p.attack_counter or finisher or p.attack_skill,combo=p.combo_index,
+                            enhanced=p.attack_enhanced or p.attack_counter or finisher or p.attack_skill,combo=p.combo_index,counter=p.attack_counter,
                             finisher=finisher,airborne=not p.grounded,**slash_art)
                 if p.attack_skill=='skill_spin':
                     back=p.x-p.facing*reach
@@ -1612,7 +1612,7 @@ class Game:
                 self.shake=max(self.shake,3.)
             if first:
                 p.ki=min(C.KI_MAX,p.ki+(C.KI_PERFECT if perfect else C.KI_LATE))
-                self.effect('combat_label',p.x,p.y+205,.4,text='정확' if perfect else '막기')
+                # no '정확'/'막기' word: the clash, hit stop and spark already say how the parry landed
                 self.event('parry',enemy=enemy.uid,perfect=perfect)
                 if not perfect:self._add_player_posture(C.PLAYER_POSTURE_LATE*(.5 if 'steady' in p.augments else 1.))
             # Damage remains the cost of storing a counter; death wins over rewards.

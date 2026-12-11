@@ -1,0 +1,37 @@
+{
+ "file": "v14even/carry-v14-tone.png",
+ "size": [
+  254,
+  261
+ ],
+ "referenceBodyHeight": 257.4,
+ "loop": false,
+ "integratedWeapon": true,
+ "redrawn": true,
+ "frames": [
+  {
+   "rect": [
+    0,
+    0,
+    254,
+    261
+   ],
+   "anchor": [
+    142.0,
+    255
+   ],
+   "durationMs": 67,
+   "grip": [
+    115.5,
+    146.0
+   ],
+   "tip": [
+    205.8,
+    246.3
+   ],
+   "swordAngleDeg": 48.0,
+   "plantX": 186.5
+  }
+ ],
+ "durationMs": 67
+}

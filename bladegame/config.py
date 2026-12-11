@@ -20,12 +20,18 @@ SMOOTH_SPRITES = True
 VFX_V2 = True
 # 달리기·적 보행에서 디딘 발을 바닥에 고정한다 (프레임의 plantX/plantLink, motion.plant_shift).
 FOOT_PLANT = True
+# 손그림 전투 이펙트(assets/fx/v3: 붓 획 베기·타격·패링·반격). False면 v2 절차적 호·섬광만 그린다.
+FX_ART = True
+# 손그림 UI 키트(assets/ui/v2: 옻칠 패널·놋쇠 모서리, 9분할). False면 코드로 그린 사각형.
+UI_ART = True
 # 전투원 뒤의 옅은 푸른 후광(색, 중심 불투명도 0~255). 0이면 끈다.
 ACTOR_BACKLIGHT = ((96,112,148),48)
 ATTACK_WARNINGS = {'sweep':(.34,'sweep_ready'), 'drop':(.43,'drop_ready'), 'rear':(.27,'rear_ready')}
 AMBIENCE_FILE = 'courtyard-wind.wav'
 SLUICE_AMBIENCE_FILE = 'sluice-drips.wav'
 DOJO_MUSIC = ('dojo-whispers.wav', 'dojo-taiko.wav')
+# 뒤쪽 구역(내전 회랑·도장)의 음악과 수문 물소리. 끄면 그 구역에도 바람 소리만 깔린다.
+INDOOR_SCORE = False
 GROUND = 112.0
 MOVE_SPEED, JUMP_SPEED, GRAVITY = 280.0, 710.0, 1700.0
 JUMP_BUFFER, COYOTE_TIME, ARRIVAL_TIME = .10, .08, .75
@@ -112,13 +118,13 @@ STYLES = {
     'chain': ('연참', '적중마다 공격력 중첩\n공격이 기세를 쌓고 붕괴가 번진다'),
 }
 AUGMENTS = {
-    'counter': ('육참골단', '패링해도 피해를 받는 대신\n다음 공격을 강화'),
-    'echo': ('잔영검', '첫 타격 피해 감소\n같은 위치에 지연 검격'),
+    'counter': ('육참골단', '패링해도 피해를 받는 대신\n다음 베기를 강화'),
+    'echo': ('잔영검', '첫 타격 피해 감소\n같은 위치에 지연 베기'),
     'bleed': ('혈흔', '공격 시 출혈\n패링한 적의 잔여 출혈 피해 적용'),
-    'insight': ('간파', '패링 후 다음 공격을\n넓고 강한 검격으로 변경'),
+    'insight': ('간파', '패링 후 다음 베기를\n넓고 강하게'),
     'unyielding': ('불굴', '치명상에 체력 1로 3초 생존\n피해 증가 · 한 판 1회'),
     'revive': ('회생', '치명상 무시 후 전체 회복\n한 판 1회'),
-    'backcut': ('쌍면', '패링 후 다음 베기에 뒤쪽 검격 추가'),
+    'backcut': ('쌍면', '패링 후 다음 베기에 뒤쪽 베기 추가'),
     'vault': ('비상', '패링 후 다음 점프가 높아진다'),
     'retreat': ('후퇴', '지상 패링 성공 직후 뒤로 빠르게 물러난다'),
     'stomp': ('진각', '패링 다음 착지 때 양옆의 지상 적을 벤다'),
@@ -142,12 +148,12 @@ STAGES = [
     {'name':'산길', 'subtitle':'긴 창의 사거리를 읽어라', 'width':2350,
      'waves':[['spear'],['sword','spear'],['spear','sword']],
      'encounters':[{'trigger':0,'positions':[720],'name':'창의 거리', 'hint':'긴 사거리를 넘거나 공격 뒤의 틈을 노려라'},
-                   {'trigger':850,'positions':[1180,1440],'name':'검 뒤의 창', 'hint':'낮은 발판에서도 검격과 패링이 닿는다'},
-                   {'trigger':1570,'positions':[1880,2150],'name':'산길의 끝', 'hint':'고른 스타일로 검과 창을 함께 상대하라'}],
+                   {'trigger':850,'positions':[1180,1440],'name':'검 뒤의 창', 'hint':'낮은 발판에서도 베기와 패링이 닿는다'},
+                   {'trigger':1570,'positions':[1880,2150],'name':'산길의 끝', 'hint':'고른 검술로 검과 창을 함께 상대하라'}],
      'platforms':[(500,205,220),(850,300,200),(1180,205,200),(1510,300,200),(1830,205,220)]},
     {'name':'도장 앞', 'subtitle':'선택한 힘으로 길을 열어라', 'width':2450,
      'waves':[['sword','spear'],['sword','spear','sword'],['spear','sword','sword']],
-     'encounters':[{'trigger':0,'positions':[690,970],'name':'문지기', 'hint':'증강과 스타일의 연결을 시험하라'},
+     'encounters':[{'trigger':0,'positions':[690,970],'name':'문지기', 'hint':'증강과 검술의 연결을 시험하라'},
                    {'trigger':850,'positions':[610,1190,1490],'name':'협공', 'hint':'뒤에서도 적이 온다 · 보는 방향을 확인하라'},
                    {'trigger':1600,'positions':[1950,2240,1370],'name':'마지막 문턱', 'hint':'포위되기 전에 한쪽을 먼저 돌파하라'}],
      'platforms':[(450,205,200),(820,300,200),(1170,205,230),(1530,300,200),(1870,205,230)]},
@@ -164,7 +170,7 @@ FINAL_STAGE = len(STAGES)-1
 OPENING_REST_HEAL = 24
 OPENING_PATHS = {
     'opening_rest': ('쉼터', f'추가 전투 없이 산길로\n체력 {OPENING_REST_HEAL} 회복'),
-    'opening_trial': ('창문지기', '첫 찌르기 전 정면 피해 감소\n승리 보상 · 간파\n패링 후 넓고 강한 검격 1회'),
+    'opening_trial': ('창문지기', '첫 찌르기 전 정면 피해 감소\n승리 보상 · 간파\n패링 후 넓고 강한 베기 1회'),
 }
 OPENING_TRIAL = {
     **STAGES[0],
@@ -348,7 +354,7 @@ INNER_HALLS = {
         'waves':[['spear','sword'],['sword','spear'],['sword']],
         'encounters':[
             {'trigger':0,'positions':[600,800],'name':'기둥 사이의 횡창',
-             'hint':'첫 횡창 전엔 검격을 버틴다 · 점프 또는 패링','duel':'brace_sweep'},
+             'hint':'첫 횡창 전엔 베기를 버틴다 · 점프 또는 패링','duel':'brace_sweep'},
             {'trigger':1020,'positions':[805,1400],'name':'등 뒤의 빗장',
              'hint':'뒤쪽 검이 받아칠 때는 앞으로 길을 내라','duel':'riposte'},
             {**STAGES[FINAL_STAGE-1]['encounters'][0],'trigger':1780,'positions':[2130]},
@@ -551,6 +557,11 @@ GROUND_HAZE = {
     'mountain-waterway':(22,36,42), 'watergate-courtyard':(22,36,42), 'watergate-hall':(18,32,38),
 }
 GROUND_HAZE_HEIGHT, GROUND_HAZE_ALPHA = 170., 170
+# 주인공 그림. 'v14even': v14 그림에 프레임별 밝기만 맞춘 것(tools/hero_tone_even.py).
+# '' = v14 원본. (설정화 A로 다시 그린 'v15'는 저장소에 넣지 않았다.)
+HERO_ART = 'v14even'
+# 주인공 화면 키(대기 자세, px). 그림은 148 기준으로 맞춰 두고 여기서 한 번에 줄인다. 적은 144.
+HERO_HEIGHT = 138
 ART_SET = 'v14'  # layers assets/<kind>/v14/*.json over the originals; 'legacy' shows the original art only
 
 # Combat phase 1 (docs/superpowers/specs/2026-12-09-posture-phase1-design.md).
@@ -586,7 +597,7 @@ AUGMENTS.update({
     'steady': ('부동심', '내 기세 한도 증가\n막기로 쌓이는 기세 절반'),
     'skill_spin': ('회천', '검기 기술 · 앞뒤를 동시에 벤다'),
     'skill_mirror': ('명경', '검기 기술 · 잠시 모든 막기가 정확 패링'),
-    'skill_wake': ('잔월', '검기 기술 · 다음 공격 3번이 잔영을 남긴다'),
+    'skill_wake': ('잔월', '검기 기술 · 다음 베기 3번이 잔영을 남긴다'),
 })
 SKILL_NAMES = {'skill_cut':'검기베기','skill_spin':'회천','skill_mirror':'명경','skill_wake':'잔월'}
 CRUSH_POSTURE, STEADY_POSTURE = 1.6, 50.
@@ -656,7 +667,7 @@ STAGES[:] = [
      'background':'dojo-inner-hall',
      'waves':[['spear'],['sword','spear'],['sword']],
      'encounters':[
-         {'trigger':0,'positions':[640],'name':'기둥 사이의 횡창','hint':'첫 횡창 전엔 검격을 버틴다 · 점프 또는 패링',
+         {'trigger':0,'positions':[640],'name':'기둥 사이의 횡창','hint':'첫 횡창 전엔 베기를 버틴다 · 점프 또는 패링',
           'duel':'brace_sweep'},
          {'trigger':900,'positions':[1200,760],'name':'등 뒤의 빗장','hint':'앞의 검은 받아친다 · 뒤에서 창이 온다',
           'duel':'riposte'},

@@ -20,7 +20,7 @@ class Interface:
         self.gauntlet_master_times_ms={}
         self.binding_target=None
         self.binding_status=''
-        self.settings_status='설정은 다음 실행에도 유지됩니다.'
+        self.settings_status=''
 
     @staticmethod
     def reward_cards(count):
@@ -57,12 +57,12 @@ class Interface:
             labels=[('left','왼쪽'),('right','오른쪽'),('jump','점프'),('attack','공격'),('parry','패링'),('heal','회복'),('skill','검기'),('reset_keys','기본값'),('back','돌아가기')]
             return [(a,b,390,500-i*49,500,43) for i,(a,b) in enumerate(labels)]
         if self.page=='settings':
-            labels=[('volume','효과음'),('mute','음소거'),('shake','화면 흔들림'),('hints','처음 조작 안내'),
+            labels=[('volume','효과음'),('mute','음소거'),('shake','화면 흔들림'),('hints','조작 안내 표시'),
                     ('bindings','키 설정'),('help','조작과 전투'),('back','돌아가기')]
             return [(a,b,390,440-i*56,500,48) for i,(a,b) in enumerate(labels)]
         if game.state=='title':
             if self.page=='modes':
-                labels=[('chaos','난장 · 프리즘'),('practice','검술 연습')]
+                labels=[('chaos','난장 · 오의'),('practice','검술 연습')]
                 if self.boss_practice_unlocked:labels.append(('boss_practice','도장주 대련'))
                 if self.gauntlet_unlocked:labels.append(('gauntlet','삼연전'))
                 if self.gauntlet_best_ms:labels.append(('gauntlet_master','심화 삼연전'))
@@ -229,15 +229,15 @@ def choice_detail(key,player):
     """Player-facing numbers and tradeoffs derived from actual game balance."""
     if key=='blood':return [f'최대 피해 ×{1+C.BLOOD_BONUS:.1f}', '체력이 낮을수록 강해진다', '위험을 감수하는 전투']
     if key=='moon':return [f'패링마다 체력 +{C.MOON_HEAL:g}',f'일반 적 기절 · 보스 {C.BOSS_PARRIES}회 누적','타이밍으로 흐름을 되찾는다']
-    if key=='chain':return [f'적중마다 +{C.CHAIN_BONUS*100:g}% · 최대 {C.CHAIN_CAP}중첩',f'{C.CHAIN_GRACE:g}초 미적중 후 초당 {C.CHAIN_DECAY:g} 감소','공격을 이어갈수록 강해진다']
-    if key=='counter':return [f'피해를 받고 다음 공격 ×{C.COUNTER_DAMAGE:g}','강화 1회 저장 · 공격 시작 시 소모','반월 회복보다 피해가 먼저 적용']
+    if key=='chain':return [f'적중마다 +{C.CHAIN_BONUS*100:g}% · 최대 {C.CHAIN_CAP}중첩',f'{C.CHAIN_GRACE:g}초 미적중 후 초당 {C.CHAIN_DECAY:g} 감소','베기를 이어갈수록 강해진다']
+    if key=='counter':return [f'피해를 받고 다음 베기 ×{C.COUNTER_DAMAGE:g}','강화 1회 저장 · 베기 시작 시 소모','반월 회복보다 피해가 먼저 적용']
     if key=='flow':return ['패링 다음 베기 · 적을 향해 이동','상대 반대편으로 지나가 돌아서 벤다','지상에서 가까운 적에게 발동']
-    if key=='echo':return [f'본타·잔영 각각 원래 피해의 {C.ECHO_DAMAGE*100:g}%',f'{C.ECHO_DELAY:g}초 뒤 같은 위치에 재타격','혈흔과 연결: 두 번의 출혈 갱신' if 'bleed' in player.augments else '연참과 연결: 적중 중첩을 두 번' if player.style=='chain' else '패링한 자리에서 다음 잔영 검격 발동']
+    if key=='echo':return [f'본타·잔영 각각 원래 피해의 {C.ECHO_DAMAGE*100:g}%',f'{C.ECHO_DELAY:g}초 뒤 같은 위치에 재타격','혈흔과 연결: 두 번의 출혈 갱신' if 'bleed' in player.augments else '연참과 연결: 적중 중첩을 두 번' if player.style=='chain' else '패링한 자리에서 다음 잔영 베기 발동']
     if key=='bleed':return [f'{C.BLEED_TIME:g}초 출혈 · 초당 피해 {C.BLEED_DPS:g}','패링 시 남은 출혈 피해 즉시 적용','패링과 적중을 함께 활용']
-    if key=='insight':return [f'다음 공격 피해 ×{C.INSIGHT_DAMAGE:g}',f'패링 후 공격 범위 ×{C.INSIGHT_RANGE:g}','다음 한 번의 공격에 소모']
+    if key=='insight':return [f'다음 베기 피해 ×{C.INSIGHT_DAMAGE:g}',f'패링 후 베기 범위 ×{C.INSIGHT_RANGE:g}','다음 한 번의 베기에 소모']
     if key=='unyielding':return [f'체력 1로 {C.UNYIELDING_TIME:g}초 버티기',f'버티는 동안 피해 +{C.UNYIELDING_BONUS*100:g}%','한 판 1회 · 회생보다 먼저 발동']
     if key=='revive':return ['치명상 무시 · 전체 체력 회복','한 판 1회 · 스테이지 간 소모 유지','불굴의 보호가 끝난 뒤 발동']
-    if key=='backcut':return [f'뒤쪽 {C.BACKCUT_REACH:g}px에 추가 검격',f'본타 피해의 {C.BACKCUT_DAMAGE*100:g}%','패링 후 다음 베기에서 1회']
+    if key=='backcut':return [f'뒤쪽 {C.BACKCUT_REACH:g}px에 추가 베기',f'본타 피해의 {C.BACKCUT_DAMAGE*100:g}%','패링 후 다음 베기에서 1회']
     if key=='vault':return ['높은 난간으로 한 번에 오를 수 있다','패링 후 바닥에서 첫 점프','공중에서 추가 점프는 불가']
     if key=='retreat':return [f'최대 {C.RETREAT_DISTANCE:g}px 뒤로 이동','지상에서 패링한 직후 반대 방향 입력','적이나 벽에 닿으면 멈춘다']
     if key=='stomp':return [f'주변 지상 적에 기본 피해 {C.STOMP_DAMAGE:g}',f'착지 위치 양옆 {C.STOMP_RADIUS:g}px','패링으로 준비 · 첫 착지에 소모']
@@ -264,14 +264,14 @@ def reward_sections(key,player):
         'blood':(f'피해 최대 ×{1+C.BLOOD_BONUS:.1f}','잃은 체력에 비례해 강화','회복하면 증가량도 감소'),
         'moon':(f'패링 성공 시 체력 +{C.MOON_HEAL:g}','일반 적은 즉시 기절',f'보스는 패링 {C.BOSS_PARRIES}회에 기절'),
         'chain':(f'적중마다 피해 +{C.CHAIN_BONUS*100:g}%',f'최대 {C.CHAIN_CAP}중첩까지 누적',f'{C.CHAIN_GRACE:g}초 미적중 후 점차 감소'),
-        'counter':(f'다음 공격 피해 ×{C.COUNTER_DAMAGE:g}','패링 성공 시 1회 저장','패링해도 피해를 받음'),
+        'counter':(f'다음 베기 피해 ×{C.COUNTER_DAMAGE:g}','패링 성공 시 1회 저장','패링해도 피해를 받음'),
         'flow':('적 반대편에서 베기','패링 후 전진하며 베기','지상 · 가까운 적'),
-        'echo':(f'본타·잔영 각각 {C.ECHO_DAMAGE*100:g}%',f'공격 후 {C.ECHO_DELAY:g}초 뒤 재타격','패링한 자리에 잔영'),
+        'echo':(f'본타·잔영 각각 {C.ECHO_DAMAGE*100:g}%',f'베기 후 {C.ECHO_DELAY:g}초 뒤 재타격','패링한 자리에 잔영'),
         'bleed':(f'{C.BLEED_TIME:g}초간 초당 피해 {C.BLEED_DPS:g}','공격 적중 시 출혈 부여','패링하면 남은 출혈 정산'),
-        'insight':(f'다음 공격 피해 ×{C.INSIGHT_DAMAGE:g}','정면 패링 성공 시 준비',f'1회 소모 · 범위 ×{C.INSIGHT_RANGE:g}'),
+        'insight':(f'다음 베기 피해 ×{C.INSIGHT_DAMAGE:g}','정면 패링 성공 시 준비',f'1회 소모 · 범위 ×{C.INSIGHT_RANGE:g}'),
         'unyielding':(f'체력 1로 {C.UNYIELDING_TIME:g}초 생존','치명상에서 발동 · 피해 증가','한 판 1회 · 회생보다 우선'),
         'revive':('치명상 무시 · 전체 회복','치명상에서 발동','한 판 1회 · 불굴보다 나중'),
-        'backcut':('앞과 뒤를 한 번에 벤다','패링 뒤 다음 공격','뒤쪽 검격 피해 60%'),
+        'backcut':('앞과 뒤를 한 번에 벤다','패링 뒤 다음 베기','뒤쪽 베기 피해 60%'),
         'vault':('다음 점프 높이 증가','패링 뒤 지상에서 점프','첫 점프에 충전 소모'),
         'retreat':('검을 든 채 빠르게 후퇴','지상 패링 직후 뒤로 이동','패링 성공마다 한 번'),
         'stomp':('착지하며 양옆을 벤다','패링 뒤 첫 착지','낮은 범위에만 적중'),
@@ -279,13 +279,13 @@ def reward_sections(key,player):
         'breaker':('받아치기 자세를 무너뜨린다',f'자세를 잡은 적을 정면으로 베기',f'일반 적 {C.BREAKER_STUN:g}초 · 보스 {C.BOSS_STUN:g}초 기절'),
         'crush':(f'공격 기세 ×{C.CRUSH_POSTURE:g}','모든 공격 적중','붕괴가 빨라진다'),
         'steady':(f'내 기세 한도 +{C.STEADY_POSTURE:g}','막기로 쌓이는 기세 절반','휘청임이 늦어진다'),
-        'skill_spin':('앞뒤를 동시에 벤다',f'검기 {C.SKILLS["skill_spin"]} 소모',f'양쪽 피해 ×{C.SPIN_DAMAGE:g} · 기본 기술 대체'),
-        'skill_mirror':(f'{C.MIRROR_TIME:g}초간 모든 막기가 정확',f'검기 {C.SKILLS["skill_mirror"]} 소모','틈과 기세를 확실히 · 기본 기술 대체'),
-        'skill_wake':(f'다음 공격 {C.WAKE_CHARGES}번에 잔영',f'검기 {C.SKILLS["skill_wake"]} 소모','지연 검격이 한 번 더 · 기본 기술 대체')}
+        'skill_spin':('앞뒤를 동시에 벤다',f'검기 {C.SKILLS["skill_spin"]} 소모',f'양쪽 피해 ×{C.SPIN_DAMAGE:g} · 검기베기 대체'),
+        'skill_mirror':(f'{C.MIRROR_TIME:g}초간 모든 막기가 정확',f'검기 {C.SKILLS["skill_mirror"]} 소모','빈틈과 기세를 확실히 · 검기베기 대체'),
+        'skill_wake':(f'다음 베기 {C.WAKE_CHARGES}번에 잔영',f'검기 {C.SKILLS["skill_wake"]} 소모','지연 베기가 한 번 더 · 검기베기 대체')}
     if key not in values and key in {**C.PRISMS,**C.FINAL_FORMS}:
         # Big powers: their two description lines become effect / condition; the third says what kind it is.
         first,_,second=(C.PRISMS.get(key) or C.FINAL_FORMS[key])[1].partition('\n')
-        values[key]=(first,second or '항상',('프리즘' if key in C.PRISMS else '비기')+' · 큰 힘은 한 갈래에 하나')
+        values[key]=(first,second or '항상',('오의' if key in C.PRISMS else '비기')+' · 큰 힘은 한 갈래에 하나')
     return list(zip(('효과','조건','제약'),values.get(key,())))
 
 

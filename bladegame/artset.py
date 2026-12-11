@@ -16,3 +16,16 @@ def overlay(data, kind, json_name, art_set, root):
     else:
         merged.update(extra)
     return merged
+
+
+def hero_overlay(clips, root, hero_set):
+    """Layer the hero redraw (root/player/<hero_set>/<clip>.json, one file per clip, all drawn from one
+    model sheet) over `clips` in place. Only clips that already exist are replaced, so an unfinished set
+    falls back clip by clip to the art below it. hero_set '' keeps the current art."""
+    folder=Path(root)/'player'/hero_set if hero_set else None
+    if folder is None or not folder.is_dir():
+        return clips
+    for path in sorted(folder.glob('*.json')):
+        if path.stem in clips:
+            clips[path.stem]=json.loads(path.read_text('utf-8'))
+    return clips

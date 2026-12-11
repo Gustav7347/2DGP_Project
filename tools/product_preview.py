@@ -49,8 +49,7 @@ def main():
         game.player.x=850;game.camera=338;game.enemies=[];game.wave_index=1;game.notices=[];game._spawn_wave()
         game.transition_banner=0;save('flanking-entry',game)
         game.start();game.state='reward';game.choices=['blood','moon','chain'];save('reward-style',game,(630,350))
-        assert game.choose(1) and game.choices==list(C.ROUTES)
-        save('reward-route',game,(450,350))
+        assert game.choose(1) and game.state=='playing'  # 길 선택은 본편에서 뺐다(DEVLOG 개편)
         game._enter_stage(1);game.player.style='moon';game.state='reward'
         game.choices=['counter','insight','revive'];save('reward-augment',game,(630,350))
         if hasattr(renderer,'ui'):

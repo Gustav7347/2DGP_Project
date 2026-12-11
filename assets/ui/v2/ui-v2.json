@@ -1,0 +1,186 @@
+{
+  "canvas_size": [
+    1280,
+    720
+  ],
+  "origin": "top-left",
+  "inset_order": [
+    "left",
+    "top",
+    "right",
+    "bottom"
+  ],
+  "assets": [
+    {
+      "file": "panel.png",
+      "size": [
+        192,
+        192
+      ],
+      "slice_insets": [
+        32,
+        32,
+        32,
+        32
+      ],
+      "content_insets": [
+        14,
+        14,
+        14,
+        14
+      ]
+    },
+    {
+      "file": "card.png",
+      "size": [
+        256,
+        320
+      ],
+      "slice_insets": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "content_insets": [
+        24,
+        53,
+        24,
+        23
+      ]
+    },
+    {
+      "file": "card-selected.png",
+      "size": [
+        256,
+        320
+      ],
+      "slice_insets": [
+        40,
+        40,
+        40,
+        40
+      ],
+      "content_insets": [
+        24,
+        53,
+        24,
+        23
+      ]
+    },
+    {
+      "file": "button.png",
+      "size": [
+        384,
+        64
+      ],
+      "slice_insets": [
+        24,
+        10,
+        24,
+        10
+      ],
+      "content_insets": [
+        32,
+        12,
+        26,
+        12
+      ]
+    },
+    {
+      "file": "button-selected.png",
+      "size": [
+        384,
+        64
+      ],
+      "slice_insets": [
+        24,
+        10,
+        24,
+        10
+      ],
+      "content_insets": [
+        32,
+        12,
+        26,
+        12
+      ]
+    },
+    {
+      "file": "bar-frame.png",
+      "size": [
+        320,
+        32
+      ],
+      "slice_insets": [
+        16,
+        4,
+        16,
+        4
+      ],
+      "content_insets": [
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    {
+      "file": "keycap.png",
+      "size": [
+        64,
+        40
+      ],
+      "slice_insets": [
+        12,
+        8,
+        12,
+        8
+      ],
+      "content_insets": [
+        10,
+        7,
+        10,
+        7
+      ]
+    },
+    {
+      "file": "seal.png",
+      "size": [
+        64,
+        64
+      ],
+      "slice_insets": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "content_insets": [
+        10,
+        10,
+        10,
+        10
+      ]
+    },
+    {
+      "file": "divider.png",
+      "size": [
+        512,
+        12
+      ],
+      "slice_insets": [
+        40,
+        0,
+        40,
+        0
+      ],
+      "content_insets": [
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  ]
+}

@@ -36,6 +36,8 @@ class Shape:
 class Effects:
     def __init__(self,seed=7):
         self.particles=[];self.shapes=[];self.overlay=[];self.rng=random.Random(seed)
+        # effects whose flash/arc is drawn by hand-painted art (render.ArtFx); only the particles stay procedural
+        self.art=set()
 
     # ---- spawning ------------------------------------------------------------------------------------
     def spawn(self,e):
@@ -49,10 +51,11 @@ class Effects:
 
     def hit(self,x,y,face,big=False,combo=None):
         r=self.rng;k=1.35 if big else 1.
-        self.shapes.append(Shape('flash',x,y,.09,radius=40*k,color=WHITE,edge=SPARK))
+        art='hit' in self.art
+        if not art:self.shapes.append(Shape('flash',x,y,.09,radius=40*k,color=WHITE,edge=SPARK))
         # the cut mark follows the swing: 1st falls, 2nd rises, 3rd sweeps flat; unknown sources stay random
         tilt=math.radians({0:-34,1:32,2:-6}.get(combo,r.uniform(-38,-18))+r.uniform(-5,5))
-        self.shapes.append(Shape('cut',x,y,.13,angle=tilt if face>0 else math.pi-tilt,length=150*k,width=5*k))
+        if not art:self.shapes.append(Shape('cut',x,y,.13,angle=tilt if face>0 else math.pi-tilt,length=150*k,width=5*k))
         for _ in range(int(13*k)):
             a=math.radians(r.uniform(-55,45));s=r.uniform(380,820)*k
             self.particles.append(Particle(x,y,face*math.cos(a)*s,math.sin(a)*s,r.uniform(.16,.30),'streak',
@@ -73,9 +76,10 @@ class Effects:
     def parry(self,x,y,face,strong=True,scale=1.):
         """Perfect parry: big white flash, full shock ring, screen flash. Plain block: small, quick, no ring."""
         r=self.rng;k=scale*(1.15 if strong else .6)
-        self.shapes.append(Shape('flash',x,y,.08 if strong else .06,radius=54*k,color=WHITE,edge=STEEL if strong else (150,160,175)))
+        art=strong and 'parry' in self.art
+        if not art:self.shapes.append(Shape('flash',x,y,.08 if strong else .06,radius=54*k,color=WHITE,edge=STEEL if strong else (150,160,175)))
         if strong:
-            self.shapes.append(Shape('ring',x,y,.24,radius=78*k,width=4*k,color=STEEL))
+            if not art:self.shapes.append(Shape('ring',x,y,.24,radius=78*k,width=4*k,color=STEEL))
             self.shapes.append(Shape('screen',x,y,.06,alpha=34))
         for _ in range(int(24*k)):
             a=math.radians(r.uniform(-20,200));s=r.uniform(520,1180)*k

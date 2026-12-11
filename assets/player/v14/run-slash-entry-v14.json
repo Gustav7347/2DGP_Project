@@ -1,0 +1,76 @@
+{
+  "file": "v14/run-slash-entry-v14.png",
+  "size": [
+    809,
+    304
+  ],
+  "referenceBodyHeight": 277,
+  "frames": [
+    {
+      "rect": [
+        0,
+        27,
+        321,
+        277
+      ],
+      "anchor": [
+        194.55,
+        276
+      ],
+      "grip": [
+        144.09,
+        132.03
+      ],
+      "tip": [
+        0.91,
+        119.73
+      ],
+      "swordAngleDeg": -175.09,
+      "durationMs": 45
+    },
+    {
+      "rect": [
+        321,
+        17,
+        270,
+        287
+      ],
+      "anchor": [
+        161.62,
+        286
+      ],
+      "grip": [
+        140.32,
+        55.55
+      ],
+      "tip": [
+        25.58,
+        2.82
+      ],
+      "swordAngleDeg": -155.32,
+      "durationMs": 50
+    },
+    {
+      "rect": [
+        591,
+        0,
+        218,
+        304
+      ],
+      "anchor": [
+        138.7,
+        303
+      ],
+      "grip": [
+        161,
+        18.7
+      ],
+      "tip": [
+        40.4,
+        20.6
+      ],
+      "swordAngleDeg": 179.07,
+      "durationMs": 45
+    }
+  ]
+}

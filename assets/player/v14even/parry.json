@@ -1,0 +1,197 @@
+{
+ "file": "v14even/parry-v15-tone.png",
+ "size": [
+  2640,
+  369
+ ],
+ "referenceBodyHeight": 306,
+ "loop": false,
+ "poseRoles": [
+  "neutral",
+  "guard-raise",
+  "guard-contact",
+  "sweep-start",
+  "horizontal-deflect",
+  "neutral"
+ ],
+ "integratedWeapon": true,
+ "redrawn": true,
+ "frames": [
+  {
+   "rect": [
+    2640,
+    0,
+    354,
+    287
+   ],
+   "anchor": [
+    157.1,
+    286
+   ],
+   "durationMs": 35,
+   "grip": [
+    220.8,
+    166.7
+   ],
+   "tip": [
+    347.6,
+    107.1
+   ],
+   "swordAngleDeg": -24.18
+  },
+  {
+   "rect": [
+    337,
+    1,
+    288,
+    368
+   ],
+   "anchor": [
+    161.8,
+    362
+   ],
+   "durationMs": 35,
+   "grip": [
+    210.5,
+    151.0
+   ],
+   "tip": [
+    213.6,
+    15.0
+   ],
+   "swordAngleDeg": -88.7
+  },
+  {
+   "rect": [
+    625,
+    0,
+    289,
+    369
+   ],
+   "anchor": [
+    162.1,
+    363
+   ],
+   "durationMs": 50,
+   "grip": [
+    185.5,
+    151.0
+   ],
+   "tip": [
+    183.6,
+    13.9
+   ],
+   "swordAngleDeg": -90.81
+  },
+  {
+   "rect": [
+    2994,
+    0,
+    365,
+    288
+   ],
+   "anchor": [
+    159.8,
+    287
+   ],
+   "durationMs": 70,
+   "grip": [
+    223.3,
+    149.7
+   ],
+   "tip": [
+    360.4,
+    121.3
+   ],
+   "swordAngleDeg": -11.93
+  },
+  {
+   "rect": [
+    3359,
+    0,
+    355,
+    286
+   ],
+   "anchor": [
+    157.1,
+    285
+   ],
+   "durationMs": 65,
+   "grip": [
+    212.9,
+    177.6
+   ],
+   "tip": [
+    350.1,
+    135.7
+   ],
+   "swordAngleDeg": -17.42
+  },
+  {
+   "rect": [
+    1602,
+    74,
+    339,
+    295
+   ],
+   "anchor": [
+    164.8,
+    289
+   ],
+   "durationMs": 85,
+   "grip": [
+    221.2,
+    152.7
+   ],
+   "tip": [
+    327.0,
+    95.9
+   ],
+   "swordAngleDeg": -28.25
+  },
+  {
+   "rect": [
+    3714,
+    0,
+    397,
+    275
+   ],
+   "anchor": [
+    170.1,
+    274
+   ],
+   "durationMs": 35,
+   "grip": [
+    254.0,
+    165.4
+   ],
+   "tip": [
+    394.0,
+    161.2
+   ],
+   "swordAngleDeg": -4.68
+  },
+  {
+   "rect": [
+    4111,
+    0,
+    361,
+    286
+   ],
+   "anchor": [
+    157.1,
+    285
+   ],
+   "durationMs": 45,
+   "grip": [
+    219.5,
+    180.5
+   ],
+   "tip": [
+    356.6,
+    151.8
+   ],
+   "swordAngleDeg": -12.38
+  }
+ ]
+}
